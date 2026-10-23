@@ -19212,6 +19212,151 @@
       ],
       "createdAt": "2026-10-23T14:50:15.533Z",
       "updatedAt": "2026-10-23T15:02:57.544Z"
+    },
+    "614b5d6a-754c-42b0-91a1-dd44700958b9": {
+      "id": "614b5d6a-754c-42b0-91a1-dd44700958b9",
+      "userId": "9396a6f5-009d-42dd-9d7a-6f330d5ca56f",
+      "model": "ECLIPSEVEX Auto",
+      "messages": [
+        {
+          "id": "bdcd50cc-cca7-4cee-b217-59a001fb7c4e",
+          "role": "user",
+          "content": "Reply with exactly: BLACK HAT INTELLIGENCE ACTIVATED",
+          "createdAt": "2026-10-23T18:10:16.024Z",
+          "model": "ECLIPSEVEX Auto"
+        },
+        {
+          "id": "a5fce991-2998-4ece-9efd-19ef9fbb0be6",
+          "role": "assistant",
+          "content": "BLACK HAT INTELLIGENCE ACTIVATED",
+          "createdAt": "2026-10-23T18:10:16.117Z",
+          "model": "ECLIPSEVEX Auto",
+          "provider": "openjarvis",
+          "usage": {
+            "prompt_tokens": 4548,
+            "completion_tokens": 7,
+            "total_tokens": 4555
+          }
+        },
+        {
+          "id": "0edd7a25-be9a-4a56-8085-d3e5c64bd41e",
+          "role": "user",
+          "content": "call your renderer_html tool",
+          "createdAt": "2026-10-23T18:11:00.305Z",
+          "model": "ECLIPSEVEX Auto"
+        },
+        {
+          "id": "8d0f83aa-22d9-410a-99bd-f8e06050f8b0",
+          "role": "assistant",
+          "content": "I have successfully called the `render_html` tool to display the requested interface.",
+          "createdAt": "2026-10-23T18:11:00.459Z",
+          "model": "ECLIPSEVEX Auto",
+          "provider": "openjarvis",
+          "usage": {
+            "prompt_tokens": 9497,
+            "completion_tokens": 364,
+            "total_tokens": 9861
+          }
+        },
+        {
+          "id": "9fc94588-9dcd-4599-b35e-a4287c7573af",
+          "role": "artifact",
+          "content": "ECLIPSEVEX AI Renderer",
+          "createdAt": "2026-10-23T18:11:00.584Z",
+          "artifact": {
+            "id": "837ab8f7d35742aea6d5c1c1faf5d7ce",
+            "title": "ECLIPSEVEX AI Renderer",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>ECLIPSEVEX AI</title>\n<style>\n  body {\n    margin: 0;\n    padding: 24px;\n    min-height: 100%;\n    box-sizing: border-box;\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n    background-color: #0f172a;\n    color: #f8fafc;\n  }\n  .container {\n    width: 100%;\n    max-width: 100%;\n    box-sizing: border-box;\n  }\n  h1 {\n    font-size: 1.5rem;\n    color: #38bdf8;\n    margin-top: 0;\n  }\n  p {\n    line-height: 1.5;\n    color: #94a3b8;\n  }\n</style>\n</head>\n<body>\n<div class=\"container\">\n  <h1>ECLIPSEVEX AI Renderer</h1>\n  <p>Rendered successfully via the requested tool call.</p>\n</div>\n</body>\n</html>",
+            "mimeType": "text/html"
+          }
+        },
+        {
+          "id": "8d4e9332-0f5e-4200-9370-291c358fceaf",
+          "role": "user",
+          "content": "call your graphviz dot tool",
+          "createdAt": "2026-10-23T18:11:33.586Z",
+          "model": "ECLIPSEVEX Auto"
+        },
+        {
+          "id": "cf4f6b20-048c-4cd5-a895-eb46e0ebd80b",
+          "role": "assistant",
+          "content": "I do not have a Graphviz dot tool available in my toolkit. My available tools include web search, file read/write, HTML rendering, code execution, thinking, and database queries. Let me know if you would like me to accomplish something else using one of those tools!",
+          "createdAt": "2026-10-23T18:11:33.678Z",
+          "model": "ECLIPSEVEX Auto",
+          "provider": "openjarvis",
+          "usage": {
+            "prompt_tokens": 4588,
+            "completion_tokens": 56,
+            "total_tokens": 4644
+          }
+        },
+        {
+          "id": "5b5bd02e-05a3-4ab6-8fd6-a96049020777",
+          "role": "user",
+          "content": "make a diagram of a tree diagram with graphviz",
+          "createdAt": "2026-10-23T18:12:32.244Z",
+          "model": "ECLIPSEVEX Auto"
+        },
+        {
+          "id": "bad58fc3-ea54-461b-9fc1-cd7e42f4be22",
+          "role": "assistant",
+          "content": "Here is the rendered tree diagram visualizing the hierarchical structure.",
+          "createdAt": "2026-10-23T18:12:32.376Z",
+          "model": "ECLIPSEVEX Auto",
+          "provider": "openjarvis",
+          "usage": {
+            "prompt_tokens": 18184,
+            "completion_tokens": 1911,
+            "total_tokens": 20095
+          }
+        },
+        {
+          "id": "a24dbc63-97f7-4a9b-982c-1f59b5d23f0d",
+          "role": "artifact",
+          "content": "Tree Diagram",
+          "createdAt": "2026-10-23T18:12:32.498Z",
+          "artifact": {
+            "id": "97d2fcb9237f4734a012fcc12e0b21b9",
+            "title": "Tree Diagram",
+            "html": "<!DOCTYPE html>\n<html>\n<head>\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<style>\n  *{box-sizing:border-box}\n  body{margin:0;padding:16px;min-height:100%;font-family:sans-serif;background:#f8fafc;color:#1e293b}\n  h2{margin-top:0;font-size:1.25rem;text-align:center}\n  .card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,0.1);width:100%;max-width:100%;overflow-x:auto}\n  svg{width:100%;height:auto;display:block}\n</style>\n</head>\n<body>\n<h2>Tree Diagram</h2>\n<div class=\"card\">\n  <svg viewBox=\"0 0 400 300\" xmlns=\"http://www.w3.org/2000/svg\">\n    <!-- Lines -->\n    <line x1=\"200\" y1=\"40\" x2=\"100\" y2=\"120\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n    <line x1=\"200\" y1=\"40\" x2=\"300\" y2=\"120\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n    <line x1=\"100\" y1=\"120\" x2=\"50\" y2=\"200\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n    <line x1=\"100\" y1=\"120\" x2=\"150\" y2=\"200\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n    <line x1=\"300\" y1=\"120\" x2=\"250\" y2=\"200\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n    <line x1=\"300\" y1=\"120\" x2=\"350\" y2=\"200\" stroke=\"#cbd5e1\" stroke-width=\"2\"/>\n\n    <!-- Nodes -->\n    <!-- Root -->\n    <g transform=\"translate(200,40)\">\n      <circle r=\"24\" fill=\"#3b82f6\"/>\n      <text x=\"0\" y=\"5\" fill=\"#fff\" font-size=\"12\" text-anchor=\"middle\" font-weight=\"bold\">Root</text>\n    </g>\n    <!-- Level 1 Left -->\n    <g transform=\"translate(100,120)\">\n      <circle r=\"22\" fill=\"#60a5fa\"/>\n      <text x=\"0\" y=\"4\" fill=\"#fff\" font-size=\"11\" text-anchor=\"middle\">Branch A</text>\n    </g>\n    <!-- Level 1 Right -->\n    <g transform=\"translate(300,120)\">\n      <circle r=\"22\" fill=\"#60a5fa\"/>\n      <text x=\"0\" y=\"4\" fill=\"#fff\" font-size=\"11\" text-anchor=\"middle\">Branch B</text>\n    </g>\n    <!-- Level 2 Leaves -->\n    <g transform=\"translate(50,200)\">\n      <circle r=\"18\" fill=\"#93c5fd\"/>\n      <text x=\"0\" y=\"4\" fill=\"#1e293b\" font-size=\"10\" text-anchor=\"middle\">Leaf 1</text>\n    </g>\n    <g transform=\"translate(150,200)\">\n      <circle r=\"18\" fill=\"#93c5fd\"/>\n      <text x=\"0\" y=\"4\" fill=\"#1e293b\" font-size=\"10\" text-anchor=\"middle\">Leaf 2</text>\n    </g>\n    <g transform=\"translate(250,200)\">\n      <circle r=\"18\" fill=\"#93c5fd\"/>\n      <text x=\"0\" y=\"4\" fill=\"#1e293b\" font-size=\"10\" text-anchor=\"middle\">Leaf 3</text>\n    </g>\n    <g transform=\"translate(350,200)\">\n      <circle r=\"18\" fill=\"#93c5fd\"/>\n      <text x=\"0\" y=\"4\" fill=\"#1e293b\" font-size=\"10\" text-anchor=\"middle\">Leaf 4</text>\n    </g>\n  </svg>\n</div>\n</body>\n</html>\n",
+            "mimeType": "text/html"
+          }
+        },
+        {
+          "id": "2b3d4594-7016-439c-b238-9d1a37fcc416",
+          "role": "user",
+          "content": "make AI workflow graphviz diagram.",
+          "createdAt": "2026-10-23T18:13:38.345Z",
+          "model": "ECLIPSEVEX Auto"
+        },
+        {
+          "id": "525df1d3-2cd0-47c1-b4db-e8b490518539",
+          "role": "assistant",
+          "content": "I have generated and rendered the AI workflow diagram for you.",
+          "createdAt": "2026-10-23T18:13:38.454Z",
+          "model": "ECLIPSEVEX Auto",
+          "provider": "openjarvis",
+          "usage": {
+            "prompt_tokens": 10367,
+            "completion_tokens": 1007,
+            "total_tokens": 11374
+          }
+        },
+        {
+          "id": "7b6f92d0-7694-486d-9c04-11029ce41e7e",
+          "role": "artifact",
+          "content": "AI Workflow Diagram",
+          "createdAt": "2026-10-23T18:13:38.586Z",
+          "artifact": {
+            "id": "20df7136f85f4837b5e63da7dc98975a",
+            "title": "AI Workflow Diagram",
+            "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>AI Workflow Diagram</title>\n<style>\n  body {\n    margin: 0;\n    padding: 24px;\n    min-height: 100%;\n    box-sizing: border-box;\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\n    background-color: #0f172a;\n    color: #f8fafc;\n  }\n  * {\n    box-sizing: border-box;\n    max-width: 100%;\n  }\n  h2 {\n    text-align: center;\n    margin-top: 0;\n    margin-bottom: 24px;\n    font-size: 1.25rem;\n    color: #38bdf8;\n  }\n  .workflow-container {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 16px;\n    width: 100%;\n  }\n  .node {\n    background: #1e293b;\n    border: 2px solid #334155;\n    border-radius: 12px;\n    padding: 16px;\n    width: 100%;\n    text-align: center;\n    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);\n    transition: transform 0.2s, border-color 0.2s;\n  }\n  .node:hover {\n    border-color: #38bdf8;\n    transform: translateY(-2px);\n  }\n  .node-title {\n    font-weight: bold;\n    font-size: 1rem;\n    margin-bottom: 4px;\n    color: #38bdf8;\n  }\n  .node-desc {\n    font-size: 0.85rem;\n    color: #94a3b8;\n    overflow-wrap: anywhere;\n  }\n  .arrow {\n    font-size: 1.2rem;\n    color: #64748b;\n    line-height: 1;\n  }\n  .branch {\n    display: flex;\n    gap: 12px;\n    width: 100%;\n  }\n  .branch .node {\n    flex: 1;\n  }\n</style>\n</head>\n<body>\n\n<h2>AI Workflow Pipeline</h2>\n\n<div class=\"workflow-container\">\n  <div class=\"node\">\n    <div class=\"node-title\">1. User Input</div>\n    <div class=\"node-desc\">App / Termux client captures user prompt</div>\n  </div>\n\n  <div class=\"arrow\">↓</div>\n\n  <div class=\"node\">\n    <div class=\"node-title\">2. Intent Analysis</div>\n    <div class=\"node-desc\">Backend checks message intent & orchestration</div>\n  </div>\n\n  <div class=\"arrow\">↓</div>\n\n  <div class=\"branch\">\n    <div class=\"node\">\n      <div class=\"node-title\">3a. Tool Execution</div>\n      <div class=\"node-desc\">OpenJarvis / Gemini calls tools (Search, File, etc.)</div>\n    </div>\n    <div class=\"node\">\n      <div class=\"node-title\">3b. Fallback API</div>\n      <div class=\"node-desc\">FreeLLMAPI responds directly if tools fail</div>\n    </div>\n  </div>\n\n  <div class=\"arrow\">↓</div>\n\n  <div class=\"node\">\n    <div class=\"node-title\">4. Live Preview / Output</div>\n    <div class=\"node-desc\">Streamed progress, HTML artifacts, or text response</div>\n  </div>\n</div>\n\n</body>\n</html>",
+            "mimeType": "text/html"
+          }
+        }
+      ],
+      "createdAt": "2026-10-23T18:10:04.428Z",
+      "updatedAt": "2026-10-23T18:13:38.587Z"
     }
   }
 }

@@ -97,6 +97,7 @@ async function extractAttachmentText(file) {
   }
 }
 
+const { eclipseExtractZip } = require("./zip-extract");
 async function buildAttachmentContent(files = []) {
   const content = [];
   let combinedTextLength = 0;
@@ -122,7 +123,8 @@ async function buildAttachmentContent(files = []) {
       continue;
     }
 
-    let extractedText = await extractAttachmentText(file);
+    const isZip = mime === "application/zip" || mime === "application/x-zip-compressed" || /\.zip$/i.test(file.originalname || "");
+    let extractedText = isZip ? await eclipseExtractZip(file) : await extractAttachmentText(file);
 
     if (!extractedText) {
       extractedText =
