@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA AI — Premium Landing Page</title>
+<style>
+  :root {
+    --bg-primary: #070913;
+    --bg-secondary: #0e1326;
+    --bg-card: rgba(18, 25, 48, 0.7);
+    --border-color: rgba(99, 102, 241, 0.18);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent-blue: #38bdf8;
+    --accent-violet: #818cf8;
+    --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+    --glow-shadow: 0 0 30px rgba(56, 189, 248, 0.15);
+  }
+
+  .light {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-card: rgba(255, 255, 255, 0.85);
+    --border-color: rgba(99, 102, 241, 0.15);
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --accent-blue: #0284c7;
+    --accent-violet: #6366f1;
+    --accent-gradient: linear-gradient(135deg, #0284c7 0%, #6366f1 50%, #9333ea 100%);
+    --glow-shadow: 0 0 25px rgba(2, 132, 199, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100%;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    line-height: 1.6;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Header / Navbar */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: var(--glow-shadow);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--accent-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: bold;
+    -webkit-text-fill-color: #fff;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover, .nav-links a:focus {
+    color: var(--accent-blue);
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .theme-toggle {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .theme-toggle:hover {
+    background: var(--border-color);
+  }
+
+  .btn-primary {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-secondary:hover {
+    background: var(--border-color);
+    border-color: var(--accent-blue);
+  }
+
+  .hamburger {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-main);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Mobile Nav Drawer */
+  .mobile-menu {
+    display: none;
+    position: absolute;
+    top: 80px;
+    left: 24px;
+    right: 24px;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    flex-direction: column;
+    gap: 16px;
+    z-index: 999;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  .mobile-menu.active {
+    display: flex;
+  }
+
+  .mobile-menu a {
+    color: var(--text-main);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.1rem;
+    padding: 8px 0;
+  }
+
+  /* Hero Section */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    padding: 80px 0 60px 0;
+  }
+
+  .hero-content h1 {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-content h1 span {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-content p {
+    font-size: 1.15rem;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    max-width: 520px;
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .hero-illustration {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--glow-shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dash-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 12px;
+  }
+
+  .dash-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dash-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .dash-dot:nth-child(1) { background: #ef4444; }
+  .dash-dot:nth-child(2) { background: #f59e0b; }
+  .dash-dot:nth-child(3) { background: #10b981; }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .dash-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .dash-card h4 {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .dash-card .value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+  }
+
+  .dash-chart {
+    margin-top: 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    height: 100px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .chart-bar {
+    flex: 1;
+    background: var(--accent-gradient);
+    border-radius: 4px 4px 0 0;
+    transition: height 0.5s ease;
+  }
+
+  /* Statistics Section */
+  .stats-section {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin: 40px 0 80px 0;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  /* Section Titles */
+  .section-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 50px auto;
+  }
+
+  .section-header h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .section-header p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+  }
+
+  /* Features Section */
+  .features-section {
+    margin: 80px 0;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 32px;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent-blue);
+    box-shadow: var(--glow-shadow);
+  }
+
+  .feature-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: var(--accent-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.5rem;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+  }
+
+  .feature-card h3 {
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .feature-card p {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    font-size: 1rem;
+  }
+
+  .link-btn {
+    background: none;
+    border: none;
+    color: var(--accent-blue);
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    font-size: 0.95rem;
+    transition: gap 0.2s;
+  }
+
+  .link-btn:hover {
+    gap: 12px;
+  }
+
+  /* How It Works */
+  .workflow-section {
+    margin: 100px 0;
+  }
+
+  .workflow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    position: relative;
+  }
+
+  .workflow-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    backdrop-filter: blur(10px);
+  }
+
+  .workflow-step {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--border-color);
+    color: var(--accent-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    border: 1px solid var(--accent-blue);
+  }
+
+  .workflow-card h3 {
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  .workflow-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Interactive Demo Section */
+  .demo-section {
+    margin: 100px 0;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 48px;
+    box-shadow: var(--glow-shadow);
+  }
+
+  .demo-container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .task-input-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .task-input {
+    flex: 1;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 18px;
+    color: var(--text-main);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .task-input:focus {
+    border-color: var(--accent-blue);
+  }
+
+  .task-stats {
+    display: flex;
+    justify-content: space-between;
+    background: var(--bg-secondary);
+    padding: 16px 24px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .task-item {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+  }
+
+  .task-item.completed span {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  .task-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .task-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent-blue);
+    cursor: pointer;
+  }
+
+  .task-delete {
+    background: transparent;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .task-delete:hover {
+    background: rgba(239, 68, 68, 0.1);
+  }
+
+  /* Testimonials Section */
+  .testimonials-section {
+    margin: 100px 0;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .testimonial-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    backdrop-filter: blur(10px);
+  }
+
+  .testimonial-text {
+    font-size: 1rem;
+    color: var(--text-main);
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .author-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .author-info h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .author-info p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .disclaimer-badge {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 6px;
+  }
+
+  /* Pricing Section */
+  .pricing-section {
+    margin: 100px 0;
+  }
+
+  .billing-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    font-weight: 600;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    transition: 0.3s;
+    border-radius: 28px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--accent-blue);
+    transition: 0.3s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(24px);
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .pricing-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .pricing-card.popular {
+    border-color: var(--accent-blue);
+    box-shadow: var(--glow-shadow);
+  }
+
+  .popular-badge {
+    position: absolute;
+    top: -12px;
+    right: 24px;
+    background: var(--accent-gradient);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .pricing-header h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .pricing-header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+
+  .price {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    color: var(--text-main);
+  }
+
+  .price span {
+    font-size: 1rem;
+    font-weight: normal;
+    color: var(--text-muted);
+  }
+
+  .pricing-features {
+    list-style: none;
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pricing-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .pricing-features li::before {
+    content: "✓";
+    color: var(--accent-blue);
+    font-weight: bold;
+  }
+
+  /* FAQ Section */
+  .faq-section {
+    margin: 100px 0;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .faq-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .faq-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .faq-question {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 20px 24px;
+    text-align: left;
+    color: var(--text-main);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .faq-question span {
+    transition: transform 0.3s;
+    font-size: 1.25rem;
+    color: var(--accent-blue);
+  }
+
+  .faq-item.active .faq-question span {
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 24px;
+    color: var(--text-muted);
+    font-size: 1rem;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+
+  .faq-item.active .faq-answer {
+    max-height: 200px;
+    padding: 0 24px 20px 24px;
+  }
+
+  /* CTA Section */
+  .cta-section {
+    margin: 100px 0 60px 0;
+    background: var(--accent-gradient);
+    border-radius: 28px;
+    padding: 60px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(56, 189, 248, 0.25);
+  }
+
+  .cta-section h2 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .cta-section p {
+    font-size: 1.15rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto 32px auto;
+  }
+
+  .btn-white {
+    background: #fff;
+    color: #0f172a;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border-color);
+    padding: 60px 0 40px 0;
+    margin-top: 80px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+  }
+
+  .footer-brand p {
+    color: var(--text-muted);
+    margin-top: 16px;
+    font-size: 0.95rem;
+    max-width: 320px;
+  }
+
+  .footer-links h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .footer-links ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent-blue);
+  }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 24px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .social-icons {
+    display: flex;
+    gap: 16px;
+  }
+
+  .social-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .social-icon:hover {
+    background: var(--border-color);
+    border-color: var(--accent-blue);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 500px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    animation: modalScale 0.3s ease;
+  }
+
+  @keyframes modalScale {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .modal-close:hover {
+    color: var(--text-main);
+  }
+
+  .modal-content h3 {
+    font-size: 1.8rem;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+
+  .modal-content p {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .hero {
+      grid-template-columns: 1fr;
+      text-align: center;
+      gap: 40px;
+    }
+    .hero-content p {
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-buttons {
+      justify-content: center;
+    }
+    .stats-section {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .features-grid, .workflow-grid, .testimonials-grid, .pricing-grid {
+      grid-template-columns: 1fr;
+    }
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links, .nav-actions .btn-primary {
+      display: none;
+    }
+    .hamburger {
+      display: block;
+    }
+    .hero-content h1 {
+      font-size: 2.5rem;
+    }
+    .stats-section {
+      grid-template-columns: 1fr;
+    }
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+    .footer-bottom {
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+    .cta-section {
+      padding: 40px 20px;
+    }
+    .cta-section h2 {
+      font-size: 2rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Navigation Bar -->
+  <header>
+    <a href="#" class="logo">
+      <div class="logo-icon">N</div>
+      NEXORA AI
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">Solutions</a></li>
+      <li><a href="#demo">Demo</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggleBtn" aria-label="Toggle Theme">🌙</button>
+      <a href="#demo" class="btn-primary">Get Started</a>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#features" class="mobile-nav-link">Features</a>
+    <a href="#how-it-works" class="mobile-nav-link">Solutions</a>
+    <a href="#demo" class="mobile-nav-link">Demo</a>
+    <a href="#pricing" class="mobile-nav-link">Pricing</a>
+    <a href="#faq" class="mobile-nav-link">FAQ</a>
+    <a href="#demo" class="btn-primary" style="text-align:center; margin-top: 8px;">Get Started</a>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Unlock the Power of <span>Intelligence</span>.</h1>
+      <p>Transform your workflow with Nexora AI. Empower your creativity, automate complex pipelines, and scale productivity with next-generation artificial intelligence.</p>
+      <div class="hero-buttons">
+        <a href="#demo" class="btn-primary">Get Started Free</a>
+        <a href="#features" class="btn-secondary">Explore Features</a>
+      </div>
+    </div>
+    <div class="hero-illustration">
+      <div class="dash-preview-header">
+        <div class="dash-dots">
+          <div class="dash-dot"></div>
+          <div class="dash-dot"></div>
+          <div class="dash-dot"></div>
+        </div>
+        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">NEXORA ENGINE v4.2</span>
+      </div>
+      <div class="dash-grid">
+        <div class="dash-card">
+          <h4>AI Accuracy</h4>
+          <div class="value">99.8%</div>
+        </div>
+        <div class="dash-card">
+          <h4>Active Nodes</h4>
+          <div class="value">1,248</div>
+        </div>
+      </div>
+      <div class="dash-chart">
+        <div class="chart-bar" style="height: 40%;"></div>
+        <div class="chart-bar" style="height: 65%;"></div>
+        <div class="chart-bar" style="height: 85%;"></div>
+        <div class="chart-bar" style="height: 55%;"></div>
+        <div class="chart-bar" style="height: 90%;"></div>
+        <div class="chart-bar" style="height: 100%;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistics Section -->
+  <section class="stats-section">
+    <div class="stat-card">
+      <div class="stat-number" data-target="50">0</div>
+      <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" data-target="120">0</div>
+      <div class="stat-label">Countries Supported</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" data-target="99.9">0</div>
+      <div class="stat-label">System Uptime (%)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" data-target="10">0</div>
+      <div class="stat-label">Tasks Completed</div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <h2>Engineered for Excellence</h2>
+      <p>Discover the core capabilities designed to elevate your team's output.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div>
+          <div class="feature-icon">✦</div>
+          <h3>AI Assistant</h3>
+          <p>Context-aware natural language processing that understands your unique enterprise requirements and accelerates day-to-day writing and analysis.</p>
+        </div>
+        <button class="link-btn" onclick="openModal('AI Assistant', 'Our advanced conversational AI assistant integrates seamlessly into your workflow, providing instant summaries, code generation, and contextual insights.')">Learn More →</button>
+      </div>
+      <div class="feature-card">
+        <div>
+          <div class="feature-icon">⚡</div>
+          <h3>Smart Automation</h3>
+          <p>Build robust automated pipelines and multi-step workflows without writing custom integration scripts or maintaining brittle infrastructure.</p>
+        </div>
+        <button class="link-btn" onclick="openModal('Smart Automation', 'Automate repetitive tasks, data synchronization, and event triggers with intelligent agent loops that adapt dynamically to changing states.')">Learn More →</button>
+      </div>
+      <div class="feature-card">
+        <div>
+          <div class="feature-icon">📊</div>
+          <h3>Data Intelligence</h3>
+          <p>Transform raw logs and metrics into actionable business intelligence with instant visualization and deep semantic querying.</p>
+        </div>
+        <button class="link-btn" onclick="openModal('Data Intelligence', 'Uncover hidden trends, anomalies, and predictive forecasts using high-performance vector databases and neural analytics.')">Learn More →</button>
+      </div>
+      <div class="feature-card">
+        <div>
+          <div class="feature-icon">🎨</div>
+          <h3>Creative Studio</h3>
+          <p>Generate high-fidelity visual assets, marketing copy, and multimedia content tailored to your brand guidelines in seconds.</p>
+        </div>
+        <button class="link-btn" onclick="openModal('Creative Studio', 'Empower design and marketing teams with generative media tools that maintain consistent brand voice and visual aesthetics.')">Learn More →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="workflow-section" id="how-it-works">
+    <div class="section-header">
+      <h2>How Nexora AI Works</h2>
+      <p>Three streamlined steps to revolutionary intelligence.</p>
+    </div>
+    <div class="workflow-grid">
+      <div class="workflow-card">
+        <div class="workflow-step">01</div>
+        <h3>Connect</h3>
+        <p>Link your databases, repositories, and SaaS tools securely with our zero-trust connectors in under 5 minutes.</p>
+      </div>
+      <div class="workflow-card">
+        <div class="workflow-step">02</div>
+        <h3>Create</h3>
+        <p>Deploy pre-built AI agents or prompt our engine to draft custom automation workflows tailored to your pipeline.</p>
+      </div>
+      <div class="workflow-card">
+        <div class="workflow-step">03</div>
+        <h3>Accelerate</h3>
+        <p>Watch your efficiency soar as routine tasks run autonomously while your team focuses on high-impact innovation.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Demo Section -->
+  <section class="demo-section" id="demo">
+    <div class="section-header" style="margin-bottom: 30px;">
+      <h2>Interactive Task Engine</h2>
+      <p>Test drive our real-time task manager built directly into Nexora AI.</p>
+    </div>
+    <div class="demo-container">
+      <div class="task-input-group">
+        <input type="text" id="taskInput" class="task-input" placeholder="Enter a new AI task..." />
+        <button class="btn-primary" id="addTaskBtn">Add Task</button>
+      </div>
+      <div class="task-stats">
+        <span id="totalCountText">Total Tasks: 3</span>
+        <span id="completedCountText">Completed: 1</span>
+      </div>
+      <div class="task-list" id="taskList">
+        <!-- Initial Tasks -->
+        <div class="task-item" data-id="1">
+          <div class="task-left" onclick="toggleTask(1)">
+            <input type="checkbox" class="task-checkbox" checked />
+            <span>Analyze quarterly customer sentiment report</span>
+          </div>
+          <button class="task-delete" onclick="deleteTask(1)">Delete</button>
+        </div>
+        <div class="task-item" data-id="2">
+          <div class="task-left" onclick="toggleTask(2)">
+            <input type="checkbox" class="task-checkbox" />
+            <span>Optimize vector database embedding indices</span>
+          </div>
+          <button class="task-delete" onclick="deleteTask(2)">Delete</button>
+        </div>
+        <div class="task-item" data-id="3">
+          <div class="task-left" onclick="toggleTask(3)">
+            <input type="checkbox" class="task-checkbox" />
+            <span>Generate promotional marketing graphics</span>
+          </div>
+          <button class="task-delete" onclick="deleteTask(3)">Delete</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials-section">
+    <div class="section-header">
+      <h2>Loved by Innovators</h2>
+      <p>See what forward-thinking leaders say about Nexora AI.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div>
+          <p class="testimonial-text">"Nexora AI transformed our engineering workflow. We reduced sprint planning time by 40% within the first week of deployment."</p>
+        </div>
+        <div>
+          <div class="testimonial-author">
+            <div class="author-avatar">SA</div>
+            <div class="author-info">
+              <h4>Sarah Jenkins</h4>
+              <p>VP of Engineering, CloudScale</p>
+            </div>
+          </div>
+          <div class="disclaimer-badge">Illustrative Example</div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div>
+          <p class="testimonial-text">"The automation engine is remarkably intuitive. It handles complex multi-step data pipelines without breaking a sweat."</p>
+        </div>
+        <div>
+          <div class="testimonial-author">
+            <div class="author-avatar">MR</div>
+            <div class="author-info">
+              <h4>Marcus Reynolds</h4>
+              <p>Lead Data Scientist, Nexus Corp</p>
+            </div>
+          </div>
+          <div class="disclaimer-badge">Illustrative Example</div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div>
+          <p class="testimonial-text">"An absolute game-changer for our creative studio. Generating branded content and copy has never been this streamlined."</p>
+        </div>
+        <div>
+          <div class="testimonial-author">
+            <div class="author-avatar">EL</div>
+            <div class="author-info">
+              <h4>Elena Rostova</h4>
+              <p>Creative Director, Studio V</p>
+            </div>
+          </div>
+          <div class="disclaimer-badge">Illustrative Example</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing-section" id="pricing">
+    <div class="section-header">
+      <h2>Simple, Transparent Pricing</h2>
+      <p>Choose the plan that fits your organization. All prices represent demo pricing.</p>
+    </div>
+    <div class="billing-toggle">
+      <span id="monthlyLabel" style="color: var(--accent-blue);">Monthly</span>
+      <label class="switch">
+        <input type="checkbox" id="billingToggleSwitch" onchange="toggleBilling()" />
+        <span class="slider"></span>
+      </label>
+      <span id="yearlyLabel" style="color: var(--text-muted);">Yearly <span style="font-size: 0.8rem; background: var(--border-color); padding: 2px 6px; border-radius: 6px; color: var(--accent-blue);">Save 20%</span></span>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <h3>Starter</h3>
+          <p>For individuals and small side projects.</p>
+          <div class="price"><span class="price-val" data-monthly="$29" data-yearly="$23">$29</span><span>/mo</span></div>
+        </div>
+        <ul class="pricing-features">
+          <li>10,000 AI tokens/mo</li>
+          <li>Basic workflow automation</li>
+          <li>Community support</li>
+          <li>Single user license</li>
+        </ul>
+        <button class="btn-secondary" style="width: 100%;">Get Started</button>
+      </div>
+      <div class="pricing-card popular">
+        <div class="popular-badge">Most Popular</div>
+        <div class="pricing-header">
+          <h3>Pro</h3>
+          <p>For growing teams and professional developers.</p>
+          <div class="price"><span class="price-val" data-monthly="$79" data-yearly="$63">$79</span><span>/mo</span></div>
+        </div>
+        <ul class="pricing-features">
+          <li>100,000 AI tokens/mo</li>
+          <li>Advanced smart automation</li>
+          <li>Priority 24/7 support</li>
+          <li>Up to 10 team seats</li>
+          <li>Custom integrations</li>
+        </ul>
+        <button class="btn-primary" style="width: 100%;">Get Started</button>
+      </div>
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <h3>Enterprise</h3>
+          <p>For large-scale mission-critical operations.</p>
+          <div class="price"><span class="price-val" data-monthly="$249" data-yearly="$199">$249</span><span>/mo</span></div>
+        </div>
+        <ul class="pricing-features">
+          <li>Unlimited AI tokens</li>
+          <li>Dedicated vector clusters</li>
+          <li>Custom SLA & Security</li>
+          <li>Unlimited seats</li>
+          <li>Dedicated account manager</li>
+        </ul>
+        <button class="btn-secondary" style="width: 100%;">Contact Sales</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="faq-section" id="faq">
+    <div class="section-header">
+      <h2>Frequently Asked Questions</h2>
+      <p>Got questions? We've got answers.</p>
+    </div>
+    <div class="faq-accordion">
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          What is Nexora AI? <span>+</span>
+        </button>
+        <div class="faq-answer">
+          Nexora AI is an advanced enterprise intelligence platform designed to automate workflows, accelerate data analysis, and boost productivity with high-performance artificial intelligence.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          How secure is my enterprise data? <span>+</span>
+        </button>
+        <div class="faq-answer">
+          We adhere to strict zero-trust security principles. All data is encrypted in transit and at rest, and we never use your proprietary code or documents to train public models.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Can I cancel or change my plan anytime? <span>+</span>
+        </button>
+        <div class="faq-answer">
+          Yes, you can upgrade, downgrade, or cancel your subscription at any time directly from your account dashboard with zero hidden penalties.
+        </div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-question" onclick="toggleFaq(this)">
+          Do you offer custom integrations? <span>+</span>
+        </button>
+        <div class="faq-answer">
+          Our Pro and Enterprise tiers include robust API access and custom webhook connectors to integrate effortlessly with your existing tech stack.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="cta-section">
+    <h2>Ready to Transform Your Future?</h2>
+    <p>Join thousands of high-performing teams already accelerating their workflows with Nexora AI.</p>
+    <a href="#demo" class="btn-white">Start Your Free Trial</a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" style="font-size: 1.15rem;">
+          <div class="logo-icon" style="width: 28px; height: 28px; font-size: 0.9rem;">N</div>
+          NEXORA AI
+        </a>
+        <p>Empowering the next generation of intelligent enterprise workflows and automated innovation.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">Solutions</a></li>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Security</a></li>
+          <li><a href="#">Compliance</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Nexora AI Inc. All rights reserved. Demo preview representation.</p>
+      <div class="social-icons">
+        <a href="#" class="social-icon" aria-label="Twitter">𝕏</a>
+        <a href="#" class="social-icon" aria-label="GitHub">G</a>
+        <a href="#" class="social-icon" aria-label="LinkedIn">in</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- Modal Dialog -->
+<div class="modal-overlay" id="featureModal" onclick="closeModalOutside(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h3 id="modalTitle">Feature Details</h3>
+    <p id="modalDescription">Feature description goes here.</p>
+    <button class="btn-primary" onclick="closeModal()" style="width: 100%;">Got It</button>
+  </div>
+</div>
+
+<script>
+  /* Theme Toggle */
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const htmlRoot = document.documentElement;
+
+  const savedTheme = localStorage.getItem('nexora_theme') || 'dark';
+  if (savedTheme === 'light') {
+    htmlRoot.classList.remove('dark');
+    htmlRoot.classList.add('light');
+    themeToggleBtn.textContent = '☀️';
+  } else {
+    htmlRoot.classList.add('dark');
+    themeToggleBtn.textContent = '🌙';
+  }
+
+  themeToggleBtn.addEventListener('click', () => {
+    if (htmlRoot.classList.contains('dark')) {
+      htmlRoot.classList.remove('dark');
+      htmlRoot.classList.add('light');
+      themeToggleBtn.textContent = '☀️';
+      localStorage.setItem('nexora_theme', 'light');
+    } else {
+      htmlRoot.classList.remove('light');
+      htmlRoot.classList.add('dark');
+      themeToggleBtn.textContent = '🌙';
+      localStorage.setItem('nexora_theme', 'dark');
+    }
+  });
+
+  /* Mobile Hamburger Menu */
+  const hamburgerBtn = document.getElementById('hamburgerBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  hamburgerBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('active');
+  });
+
+  document.querySelectorAll('.mobile-nav-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.remove('active');
+    });
+  });
+
+  /* Animated Stats Counter */
+  const stats = document.querySelectorAll('.stat-number');
+  let animated = false;
+
+  function runCounters() {
+    if (animated) return;
+    const scrollPos = window.scrollY + window.innerHeight;
+    const statsTop = document.querySelector('.stats-section').offsetTop;
+
+    if (scrollPos >= statsTop) {
+      animated = true;
+      stats.forEach(stat => {
+        const target = parseFloat(stat.getAttribute('data-target'));
+        const isDecimal = target % 1 !== 0;
+        let current = 0;
+        const increment = target / 40;
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          if (target === 50) {
+            stat.textContent = Math.floor(current) + 'K+';
+          } else if (target === 120) {
+            stat.textContent = Math.floor(current) + '+';
+          } else if (target === 99.9) {
+            stat.textContent = current.toFixed(1) + '%';
+          } else if (target === 10) {
+            stat.textContent = Math.floor(current) + 'M+';
+          }
+        }, 30);
+      });
+    }
+  }
+
+  window.addEventListener('scroll', runCounters);
+  window.addEventListener('load', runCounters);
+
+  /* Modal functions */
+  function openModal(title, desc) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalDescription').textContent = desc;
+    document.getElementById('featureModal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('featureModal').classList.remove('active');
+  }
+
+  function closeModalOutside(event) {
+    if (event.target === document.getElementById('featureModal')) {
+      closeModal();
+    }
+  }
+
+  /* Interactive Task Manager */
+  let tasks = [
+    { id: 1, text: 'Analyze quarterly customer sentiment report', completed: true },
+    { id: 2, text: 'Optimize vector database embedding indices', completed: false },
+    { id: 3, text: 'Generate promotional marketing graphics', completed: false }
+  ];
+
+  function renderTasks() {
+    const listEl = document.getElementById('taskList');
+    listEl.innerHTML = '';
+    tasks.forEach(task => {
+      const div = document.createElement('div');
+      div.className = `task-item ${task.completed ? 'completed' : ''}`;
+      div.setAttribute('data-id', task.id);
+      div.innerHTML = `
+        <div class="task-left" onclick="toggleTask(${task.id})">
+          <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} />
+          <span>${task.text}</span>
+        </div>
+        <button class="task-delete" onclick="deleteTask(${task.id})">Delete</button>
+      `;
+      listEl.appendChild(div);
+    });
+
+    document.getElementById('totalCountText').textContent = `Total Tasks: ${tasks.length}`;
+    const completedCount = tasks.filter(t => t.completed).length;
+    document.getElementById('completedCountText').textContent = `Completed: ${completedCount}`;
+  }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const newTask = {
+      id: Date.now(),
+      text: text,
+      completed: false
+    };
+    tasks.push(newTask);
+    input.value = '';
+    renderTasks();
+  }
+
+  document.getElementById('addTaskBtn').addEventListener('click', addTask);
+  document.getElementById('taskInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  function toggleTask(id) {
+    tasks = tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+    renderTasks();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    renderTasks();
+  }
+
+  /* Pricing Billing Toggle */
+  function toggleBilling() {
+    const isYearly = document.getElementById('billingToggleSwitch').checked;
+    const monthlyLabel = document.getElementById('monthlyLabel');
+    const yearlyLabel = document.getElementById('yearlyLabel');
+    const priceVals = document.querySelectorAll('.price-val');
+
+    if (isYearly) {
+      monthlyLabel.style.color = 'var(--text-muted)';
+      yearlyLabel.style.color = 'var(--accent-blue)';
+      priceVals.forEach(el => {
+        el.textContent = el.getAttribute('data-yearly');
+      });
+    } else {
+      monthlyLabel.style.color = 'var(--accent-blue)';
+      yearlyLabel.style.color = 'var(--text-muted)';
+      priceVals.forEach(el => {
+        el.textContent = el.getAttribute('data-monthly');
+      });
+    }
+  }
+
+  /* FAQ Accordion */
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    const isActive = item.classList.contains('active');
+    
+    document.querySelectorAll('.faq-item').forEach(el => {
+      el.classList.remove('active');
+    });
+
+    if (!isActive) {
+      item.classList.add('active');
+    }
+  }
+</script>
+</body>
+</html>

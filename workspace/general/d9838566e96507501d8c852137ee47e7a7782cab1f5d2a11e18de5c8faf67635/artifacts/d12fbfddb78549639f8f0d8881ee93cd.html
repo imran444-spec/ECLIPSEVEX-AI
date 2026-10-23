@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EclipseVex FieldManager</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --surface: #ffffff;
+    --background: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --warning: #ca8a04;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--background); color: var(--text); padding: 16px; min-height: 100%; display: flex; justify-content: center; }
+
+  .phone-frame {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-radius: 28px;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 800px;
+    border: 8px solid #1e293b;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    background: #1e293b;
+    color: white;
+    padding: 8px 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* App Header */
+  .app-header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-header h1 { font-size: 18px; font-weight: 700; }
+  .badge-tag { background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: flex;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: white;
+  }
+
+  /* Main Content Area */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    position: relative;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    transition: transform 0.1s;
+  }
+  .card:active { transform: scale(0.99); }
+
+  .job-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .job-id { font-size: 11px; font-weight: 700; color: var(--primary); background: #eff6ff; padding: 2px 6px; border-radius: 6px; }
+  .job-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+  .status-in-progress { background: #fef9c3; color: var(--warning); }
+  .status-completed { background: #dcfce7; color: var(--success); }
+  .status-pending { background: #f1f5f9; color: var(--text-muted); }
+
+  .job-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .job-client { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+
+  .job-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 10px; font-size: 12px; color: var(--text-muted); }
+
+  /* Buttons */
+  .btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-success { background: var(--success); }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+
+  /* Detail Screen Styles */
+  .detail-section { margin-bottom: 16px; }
+  .detail-section h3 { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .detail-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 14px; }
+
+  /* Signature Pad */
+  .sig-container { border: 2px dashed var(--border); border-radius: 12px; background: #fff; height: 140px; position: relative; margin-bottom: 12px; cursor: crosshair; }
+  canvas { width: 100%; height: 100%; display: block; border-radius: 10px; }
+  .sig-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--text-muted); font-size: 13px; pointer-events: none; }
+
+  /* Toast Notification */
+  .toast {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #0f172a;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: transform 0.3s ease;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Utility */
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .mt-2 { margin-top: 8px; }
+  .mt-4 { margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>📶 🔋 100%</span>
+  </div>
+
+  <!-- App Header -->
+  <div class="app-header">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span id="back-btn" style="cursor:pointer; display:none; font-size:18px;">←</span>
+      <h1 id="app-title">FieldManager Pro</h1>
+    </div>
+    <div class="badge-tag">Tech: Alex M.</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="nav-tabs" id="main-tabs">
+    <div class="nav-tab active" onclick="switchTab('jobs')">Today's Jobs (3)</div>
+    <div class="nav-tab" onclick="switchTab('dispatch')">Map / Route</div>
+    <div class="nav-tab" onclick="switchTab('parts')">Van Inventory</div>
+  </div>
+
+  <!-- Content Screens -->
+  <div class="content">
+    
+    <!-- JOBS LIST SCREEN -->
+    <div id="screen-jobs" class="screen active">
+      <div style="margin-bottom: 12px; font-size: 13px; color: var(--text-muted);">
+        Thursday, October 24 • Springfield Route
+      </div>
+
+      <!-- Job 1 -->
+      <div class="card" onclick="openJobDetail(1)">
+        <div class="job-header">
+          <span class="job-id">JOB-1042</span>
+          <span class="job-status status-in-progress">In Progress</span>
+        </div>
+        <div class="job-title">AC Unit Repair & Filter Replacement</div>
+        <div class="job-client">
+          <span>👤 Sarah Jenkins</span> • <span>📍 742 Evergreen Terrace</span>
+        </div>
+        <div class="job-footer">
+          <span>⏰ 10:00 AM - 12:00 PM</span>
+          <span style="color: var(--primary); font-weight:650;">Tap to view &rarr;</span>
+        </div>
+      </div>
+
+      <!-- Job 2 -->
+      <div class="card" onclick="openJobDetail(2)">
+        <div class="job-header">
+          <span class="job-id">JOB-1045</span>
+          <span class="job-status status-pending">Scheduled</span>
+        </div>
+        <div class="job-title">Water Heater Leak Inspection</div>
+        <div class="job-client">
+          <span>👤 Robert Vance</span> • <span>📍 104 Industrial Park</span>
+        </div>
+        <div class="job-footer">
+          <span>⏰ 01:30 PM - 03:00 PM</span>
+          <span style="color: var(--primary); font-weight:650;">Tap to view &rarr;</span>
+        </div>
+      </div>
+
+      <!-- Job 3 -->
+      <div class="card" onclick="openJobDetail(3)">
+        <div class="job-header">
+          <span class="job-id">JOB-1048</span>
+          <span class="job-status status-completed">Completed</span>
+        </div>
+        <div class="job-title">Thermostat Smart Upgrade</div>
+        <div class="job-client">
+          <span>👤 Dwight Schrute</span> • <span>📍 Schrute Farms, Route 6</span>
+        </div>
+        <div class="job-footer">
+          <span>⏰ 08:00 AM - 09:30 AM</span>
+          <span style="color: var(--success); font-weight:650;">✓ Invoiced ($245)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOB DETAIL SCREEN -->
+    <div id="screen-detail" class="screen">
+      <div class="flex-between" style="margin-bottom:12px;">
+        <span class="job-id" id="detail-id" style="font-size:13px; padding:4px 8px;">JOB-1042</span>
+        <span class="job-status status-in-progress" id="detail-status">In Progress</span>
+      </div>
+
+      <h2 id="detail-title" style="font-size:18px; font-weight:700; margin-bottom:12px;">AC Unit Repair & Filter Replacement</h2>
+
+      <div class="detail-section">
+        <h3>Client & Location</h3>
+        <div class="detail-card">
+          <div style="font-weight:600; font-size:15px;" id="detail-client">Sarah Jenkins</div>
+          <div style="color:var(--text-muted); margin-top:2px;" id="detail-phone">📞 555-0198</div>
+          <div style="color:var(--text-muted); margin-top:2px;" id="detail-address">📍 742 Evergreen Terrace, Springfield</div>
+          <div class="btn-row">
+            <button class="btn btn-outline" onclick="showToast('Calling client...')">Call Client</button>
+            <button class="btn btn-outline" onclick="showToast('Opening Google Maps navigation...')">Get Directions</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Scope of Work</h3>
+        <div class="detail-card" id="detail-desc">
+          Customer reports AC unit is blowing warm air. Check refrigerant levels and replace HEPA filter in attic unit.
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-success" onclick="openInvoiceScreen()">Complete Work & Generate Invoice</button>
+      </div>
+    </div>
+
+    <!-- INVOICE & SIGN-OFF SCREEN -->
+    <div id="screen-invoice" class="screen">
+      <h2 style="font-size:18px; font-weight:700; margin-bottom:12px;">Invoice & Sign-Off</h2>
+      
+      <div class="detail-card" style="margin-bottom:12px;">
+        <div class="flex-between" style="font-weight:600; margin-bottom:8px;">
+          <span>Line Items</span>
+          <span>Amount</span>
+        </div>
+        <div class="flex-between" style="font-size:13px; color:var(--text-muted); margin-bottom:4px;">
+          <span>Diagnostic & Labor (1.5 hrs)</span>
+          <span>$180.00</span>
+        </div>
+        <div class="flex-between" style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">
+          <span>HEPA Air Filter (Model H-20)</span>
+          <span>$45.00</span>
+        </div>
+        <div style="border-top:1px solid var(--border); padding-top:8px;" class="flex-between">
+          <span style="font-weight:700;">Total Due</span>
+          <span style="font-weight:700; color:var(--primary); font-size:16px;">$225.00</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <h3>Customer Signature Approval</h3>
+        <div class="sig-container" id="sig-box">
+          <div class="sig-placeholder" id="sig-prompt">Sign with finger or stylus here</div>
+          <canvas id="sig-canvas"></canvas>
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+          <button class="btn btn-outline" style="width:auto; padding:4px 10px; font-size:11px;" onclick="clearSignature()">Clear Signature</button>
+        </div>
+      </div>
+
+      <button class="btn btn-success" onclick="submitInvoice()">Process Payment ($225.00) & Send Receipt</button>
+    </div>
+
+    <!-- DISPATCH MAP SCREEN -->
+    <div id="screen-dispatch" class="screen">
+      <div style="background:#e2e8f0; height:240px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; margin-bottom:12px; position:relative; overflow:hidden;">
+        <!-- Simulated map background grid -->
+        <div style="position:absolute; inset:0; background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px); background-size: 16px 16px; opacity:0.6;"></div>
+        <div style="position:relative; z-index:1;">
+          <div style="font-size:32px; margin-bottom:8px;">🗺️</div>
+          <div style="font-weight:700; font-size:15px; color:#1e293b;">Springfield Route Optimization</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">3 Stops • Optimal path calculated (14.2 miles total)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700; font-size:14px; margin-bottom:8px;">Next Stop Sequence</div>
+        <div style="font-size:13px; color:var(--text-muted); line-height:1.6;">
+          1. 📍 742 Evergreen Terrace (Active)<br>
+          2. 📍 104 Industrial Park (1:30 PM)<br>
+          3. ✓ Schrute Farms (Completed)
+        </div>
+      </div>
+    </div>
+
+    <!-- PARTS INVENTORY SCREEN -->
+    <div id="screen-parts" class="screen">
+      <div style="font-weight:700; font-size:15px; margin-bottom:12px;">Van Stock - Truck #4</div>
+      <div class="card">
+        <div class="flex-between" style="font-weight:600; font-size:14px;">
+          <span>HEPA Air Filters (H-20)</span>
+          <span style="color:var(--success);">4 in stock</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Standard residential HVAC filter</div>
+      </div>
+      <div class="card">
+        <div class="flex-between" style="font-weight:600; font-size:14px;">
+          <span>R-410A Refrigerant (10lb)</span>
+          <span style="color:var(--warning);">1 cylinder</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">AC coolant refill canister</div>
+      </div>
+      <div class="card">
+        <div class="flex-between" style="font-weight:600; font-size:14px;">
+          <span>Copper Pipe Connectors (3/4")</span>
+          <span style="color:var(--success);">12 in stock</span>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Plumbing & HVAC fittings</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">Action completed successfully</div>
+</div>
+
+<script>
+  function switchTab(tabName) {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    
+    document.getElementById('back-btn').style.display = 'none';
+    document.getElementById('main-tabs').style.display = 'flex';
+
+    if (tabName === 'jobs') {
+      document.querySelectorAll('.nav-tab')[0].classList.add('active');
+      document.getElementById('screen-jobs').classList.add('active');
+    } else if (tabName === 'dispatch') {
+      document.querySelectorAll('.nav-tab')[1].classList.add('active');
+      document.getElementById('screen-dispatch').classList.add('active');
+    } else if (tabName === 'parts') {
+      document.querySelectorAll('.nav-tab')[2].classList.add('active');
+      document.getElementById('screen-parts').classList.add('active');
+    }
+  }
+
+  function openJobDetail(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('main-tabs').style.display = 'none';
+    document.getElementById('back-btn').style.display = 'block';
+    document.getElementById('screen-detail').classList.add('active');
+    document.getElementById('back-btn').onclick = () => switchTab('jobs');
+  }
+
+  function openInvoiceScreen() {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-invoice').classList.add('active');
+    document.getElementById('back-btn').onclick = () => openJobDetail(1);
+    initCanvas();
+  }
+
+  function submitInvoice() {
+    showToast('Invoice paid & receipt emailed to client!');
+    setTimeout(() => {
+      switchTab('jobs');
+    }, 1500);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.innerText = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2500);
+  }
+
+  // Signature Pad Drawing Logic
+  let canvas, ctx, isDrawing = false;
+  function initCanvas() {
+    canvas = document.getElementById('sig-canvas');
+    ctx = canvas.getContext('2d');
+    
+    // Set proper resolution
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+
+    canvas.onmousedown = startDraw;
+    canvas.onmousemove = draw;
+    canvas.onmouseup = stopDraw;
+    canvas.onmouseleave = stopDraw;
+
+    canvas.ontouchstart = (e) => { startDraw(e.touches[0]); e.preventDefault(); };
+    canvas.ontouchmove = (e) => { draw(e.touches[0]); e.preventDefault(); };
+    canvas.ontouchend = stopDraw;
+  }
+
+  function startDraw(e) {
+    isDrawing = true;
+    document.getElementById('sig-prompt').style.display = 'none';
+    const rect = canvas.getBoundingClientRect();
+    ctx.beginPath();
+    ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+  }
+
+  function draw(e) {
+    if (!isDrawing) return;
+    const rect = canvas.getBoundingClientRect();
+    ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+    ctx.stroke();
+  }
+
+  function stopDraw() {
+    isDrawing = false;
+  }
+
+  function clearSignature() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById('sig-prompt').style.display = 'block';
+  }
+</script>
+
+</body>
+</html>

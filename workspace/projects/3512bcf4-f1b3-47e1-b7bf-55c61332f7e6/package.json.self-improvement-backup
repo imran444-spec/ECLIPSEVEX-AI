@@ -1,0 +1,12 @@
+{
+  "name": "eclipsevex-agent-test",
+  "version": "1.0.0",
+  "description": "Agent test project",
+  "main": "index.js",
+  "scripts": {
+    "build": "node -e \"console.log('Build successful'); process.exit(0)\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

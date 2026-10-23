@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskMaster To-Do App</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100%;
+    background-color: #f8fafc;
+    color: #1e293b;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  .container {
+    width: 100%;
+    max-width: 100%;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    font-size: 24px;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+  header p {
+    font-size: 14px;
+    color: #64748b;
+  }
+  .task-input-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .task-input-section input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .task-input-section input:focus {
+    border-color: #3b82f6;
+  }
+  .task-input-section button {
+    width: 100%;
+    padding: 12px;
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .task-input-section button:active {
+    background-color: #2563eb;
+  }
+  .filters {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 4px;
+  }
+  .filter-btn {
+    flex: 1;
+    padding: 8px 4px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #475569;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .filter-btn.active {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+  }
+  .task-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  .task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 20px;
+  }
+  .task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    gap: 10px;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+  .task-item.completed .task-text {
+    text-decoration: line-through;
+    color: #94a3b8;
+  }
+  .task-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .task-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .task-text {
+    font-size: 14px;
+    color: #1e293b;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .task-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .action-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    color: #64748b;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+  .action-btn.edit:hover {
+    color: #2563eb;
+  }
+  .action-btn.delete:hover {
+    color: #dc2626;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+  .about-section {
+    background: #f1f5f9;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .about-section h2 {
+    font-size: 15px;
+    color: #1e293b;
+    margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>TaskMaster</h1>
+    <p>Keep your day organized</p>
+  </header>
+
+  <div class="task-input-section">
+    <input type="text" id="taskInput" placeholder="What needs to be done?" autocomplete="off">
+    <button id="addBtn">Add Task</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="active">Active</button>
+    <button class="filter-btn" data-filter="done">Done</button>
+  </div>
+
+  <div class="task-stats">
+    <span id="taskCounter">0 tasks left</span>
+    <span id="clearCompleted" style="cursor:pointer; color:#ef4444; display:none;">Clear Done</span>
+  </div>
+
+  <ul class="task-list" id="taskList">
+    <!-- Tasks will be rendered here -->
+  </ul>
+
+  <div class="empty-state" id="emptyState" style="display: none;">
+    No tasks found. Add a new task above!
+  </div>
+</div>
+
+<div class="container about-section">
+  <h2>About TaskMaster</h2>
+  <p>TaskMaster is a lightweight, responsive to-do application designed to help you track your daily goals efficiently. All data is kept securely in memory during your active session.</p>
+</div>
+
+<script>
+  let tasks = [];
+  let currentFilter = 'all';
+  let editingId = null;
+
+  const taskInput = document.getElementById('taskInput');
+  const addBtn = document.getElementById('addBtn');
+  const taskList = document.getElementById('taskList');
+  const taskCounter = document.getElementById('taskCounter');
+  const emptyState = document.getElementById('emptyState');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const clearCompletedBtn = document.getElementById('clearCompleted');
+
+  function renderTasks() {
+    taskList.innerHTML = '';
+
+    const filteredTasks = tasks.filter(task => {
+      if (currentFilter === 'active') return !task.completed;
+      if (currentFilter === 'done') return task.completed;
+      return true;
+    });
+
+    if (filteredTasks.length === 0) {
+      emptyState.style.display = 'block';
+    } else {
+      emptyState.style.display = 'none';
+    }
+
+    filteredTasks.forEach(task => {
+      const li = document.createElement('li');
+      li.className = `task-item ${task.completed ? 'completed' : ''}`;
+      
+      li.innerHTML = `
+        <div class="task-left">
+          <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id})">
+          <span class="task-text">${escapeHtml(task.text)}</span>
+        </div>
+        <div class="task-actions">
+          <button class="action-btn edit" onclick="editTask(${task.id})" title="Edit">&#9998;</button>
+          <button class="action-btn delete" onclick="deleteTask(${task.id})" title="Delete">&#128465;</button>
+        </div>
+      `;
+      taskList.appendChild(li);
+    });
+
+    updateCounter();
+  }
+
+  function updateCounter() {
+    const activeCount = tasks.filter(t => !t.completed).length;
+    const completedCount = tasks.filter(t => t.completed).length;
+    
+    taskCounter.textContent = `${activeCount} task${activeCount === 1 ? '' : 's'} left`;
+    
+    if (completedCount > 0) {
+      clearCompletedBtn.style.display = 'inline';
+    } else {
+      clearCompletedBtn.style.display = 'none';
+    }
+  }
+
+  function handleAddOrUpdate() {
+    const text = taskInput.value.trim();
+    if (!text) return;
+
+    if (editingId !== null) {
+      const task = tasks.find(t => t.id === editingId);
+      if (task) {
+        task.text = text;
+      }
+      editingId = null;
+      addBtn.textContent = 'Add Task';
+    } else {
+      const newTask = {
+        id: Date.now(),
+        text: text,
+        completed: false
+      };
+      tasks.push(newTask);
+    }
+
+    taskInput.value = '';
+    renderTasks();
+  }
+
+  function toggleTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      task.completed = !task.completed;
+      renderTasks();
+    }
+  }
+
+  function editTask(id) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      taskInput.value = task.text;
+      taskInput.focus();
+      editingId = id;
+      addBtn.textContent = 'Update Task';
+    }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    if (editingId === id) {
+      editingId = null;
+      taskInput.value = '';
+      addBtn.textContent = 'Add Task';
+    }
+    renderTasks();
+  }
+
+  clearCompletedBtn.addEventListener('click', () => {
+    tasks = tasks.filter(t => !t.completed);
+    renderTasks();
+  });
+
+  addBtn.addEventListener('click', handleAddOrUpdate);
+  taskInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      handleAddOrUpdate();
+    }
+  });
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter');
+      renderTasks();
+    });
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  // Initial render
+  renderTasks();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Creative Design Agency</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0a0a0c',
+                            800: '#121318',
+                            700: '#1a1c23',
+                        },
+                        neon: {
+                            cyan: '#00f0ff',
+                            purple: '#bd00ff',
+                            pink: '#ff007f',
+                            green: '#00ff66'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .glow-cyan {
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+        }
+        .glow-purple {
+            text-shadow: 0 0 20px rgba(189, 0, 255, 0.6);
+        }
+        .box-glow-cyan {
+            box-shadow: 0 0 30px -5px rgba(0, 240, 255, 0.3);
+        }
+        .box-glow-purple {
+            box-shadow: 0 0 30px -5px rgba(189, 0, 255, 0.3);
+        }
+        .border-gradient {
+            border-image: linear-gradient(to right, #00f0ff, #bd00ff) 1;
+        }
+        .bg-grid {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-100 font-sans antialiased selection:bg-neon-cyan selection:text-black bg-grid min-h-screen">
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-dark-950/80 backdrop-blur-md border-b border-gray-800/60">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center space-x-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-neon-cyan to-neon-purple p-[1px] flex items-center justify-center transition-transform group-hover:scale-105">
+                    <div class="w-full h-full bg-dark-900 rounded-xl flex items-center justify-center">
+                        <span class="font-mono font-bold text-neon-cyan text-lg">N</span>
+                    </div>
+                </div>
+                <span class="font-bold tracking-wider text-xl bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent">NEXUS<span class="text-neon-cyan">.</span></span>
+            </a>
+
+            <nav class="hidden md:flex items-center space-x-8 font-medium text-sm text-gray-300">
+                <a href="#services" class="hover:text-neon-cyan transition-colors">Services</a>
+                <a href="#portfolio" class="hover:text-neon-cyan transition-colors">Portfolio</a>
+                <a href="#testimonials" class="hover:text-neon-cyan transition-colors">Testimonials</a>
+                <a href="#contact" class="hover:text-neon-cyan transition-colors">Contact</a>
+            </nav>
+
+            <div class="hidden md:flex items-center space-x-4">
+                <a href="#contact" class="relative group px-6 py-2.5 rounded-full font-medium text-sm overflow-hidden border border-neon-cyan/50 transition-all duration-300 hover:border-neon-cyan box-glow-cyan">
+                    <span class="absolute inset-0 bg-gradient-to-r from-neon-cyan/20 to-neon-purple/20 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    <span class="relative text-neon-cyan group-hover:text-white transition-colors flex items-center gap-2">
+                        Let's Talk <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                    </span>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="menu-btn" class="md:hidden text-gray-300 hover:text-white focus:outline-none text-2xl">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 right-0 bg-dark-900/95 border-b border-gray-800 p-6 backdrop-blur-lg">
+            <div class="flex flex-col space-y-4 font-medium text-gray-300">
+                <a href="#services" class="hover:text-neon-cyan transition-colors mobile-link">Services</a>
+                <a href="#portfolio" class="hover:text-neon-cyan transition-colors mobile-link">Portfolio</a>
+                <a href="#testimonials" class="hover:text-neon-cyan transition-colors mobile-link">Testimonials</a>
+                <a href="#contact" class="hover:text-neon-cyan transition-colors mobile-link">Contact</a>
+                <a href="#contact" class="w-full py-3 rounded-full text-center font-medium text-sm bg-neon-cyan text-black font-semibold mt-2">Let's Talk</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
+        <!-- Glow Orbs -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-neon-cyan/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/4 w-[400px] h-[400px] bg-neon-purple/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-dark-800 border border-gray-800 text-xs font-mono text-neon-cyan mb-8">
+                    <span class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></span>
+                    NEXT-GEN DIGITAL DESIGN AGENCY
+                </div>
+                <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight leading-none mb-8">
+                    We Engineer <span class="bg-gradient-to-r from-neon-cyan via-purple-400 to-neon-purple bg-clip-text text-transparent glow-cyan">Digital Realities</span> That Dominate.
+                </h1>
+                <p class="text-lg md:text-xl text-gray-400 font-normal max-w-2xl mx-auto mb-10 leading-relaxed">
+                    We combine brutalist design aesthetics, high-performance web architecture, and neon-infused immersive branding to elevate forward-thinking brands.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#portfolio" class="w-full sm:w-auto px-8 py-4 rounded-full bg-neon-cyan text-black font-bold text-sm tracking-wide transition-all duration-300 hover:bg-white box-glow-cyan flex items-center justify-center gap-3">
+                        EXPLORE WORKS <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                    <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-full bg-dark-800 border border-gray-700 text-white font-medium text-sm tracking-wide transition-all duration-300 hover:border-neon-purple hover:bg-dark-700 flex items-center justify-center gap-3">
+                        START PROJECT <i class="fa-regular fa-paper-plane"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hero Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 pt-16 border-t border-gray-800/80">
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-extrabold text-white font-mono mb-1">98<span class="text-neon-cyan">%</span></div>
+                    <div class="text-xs text-gray-400 uppercase tracking-wider">Client Satisfaction</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-extrabold text-white font-mono mb-1">150<span class="text-neon-purple">+</span></div>
+                    <div class="text-xs text-gray-400 uppercase tracking-wider">Projects Shipped</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-extrabold text-white font-mono mb-1">24<span class="text-neon-pink">M</span></div>
+                    <div class="text-xs text-gray-400 uppercase tracking-wider">User Impressions</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-extrabold text-white font-mono mb-1">12</div>
+                    <div class="text-xs text-gray-400 uppercase tracking-wider">Global Design Awards</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 bg-dark-950/60 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16">
+                <div>
+                    <span class="text-neon-cyan font-mono text-xs uppercase tracking-widest block mb-3">// WHAT WE DO</span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight">Capabilities & Expertise</h2>
+                </div>
+                <p class="text-gray-400 max-w-md mt-4 md:mt-0 text-sm md:text-base">
+                    From initial strategic positioning to ultra-polished front-end engineering, we handle the entire digital product lifecycle.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Service 1 -->
+                <div class="group bg-dark-900 border border-gray-800 hover:border-neon-cyan p-8 rounded-2xl transition-all duration-300 hover:box-glow-cyan relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-neon-cyan/5 rounded-bl-full pointer-events-none transition-transform group-hover:scale-125"></div>
+                    <div class="w-14 h-14 rounded-xl bg-dark-800 border border-gray-700 flex items-center justify-center text-neon-cyan text-2xl mb-6 group-hover:border-neon-cyan transition-colors">
+                        <i class="fa-solid fa-paintbrush"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white group-hover:text-neon-cyan transition-colors">UI/UX Design Systems</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Custom digital interfaces crafted with precision, accessibility, and high-conversion heuristics in Figma and scalable design systems.
+                    </p>
+                    <ul class="space-y-2 text-xs font-mono text-gray-300">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon-cyan"></i> Wireframing & Prototyping</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon-cyan"></i> Design Token Architecture</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon-cyan"></i> User Testing & Research</li>
+                    </ul>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="group bg-dark-900 border border-gray-800 hover:border-neon-purple p-8 rounded-2xl transition-all duration-300 hover:box-glow-purple relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-neon-purple/5 rounded-bl-full pointer-events-none transition-transform group-hover:scale-125"></div>
+                    <div class="w-14 h-14 rounded-xl bg-dark-800 border border-gray-700 flex items-center justify-center text-neon-purple text-2xl mb-6 group-hover:border-neon-purple transition-colors">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white group-hover:text-neon-purple transition-colors">Full-Stack Development</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Blazing-fast websites and applications engineered using modern stacks like React, Next.js, Tailwind, and robust backend infrastructure.
+                    </p>
+                    <ul class="space-y-2 text-xs font-mono text-gray-300">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon-purple"></i> Custom Web Applications</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon-purple"></i> Headless CMS Integration</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-check text-neon-purple"></i> WebGL & Micro-animations</li>
+                    </ul>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="group bg-dark-900 border border-gray-800 hover:border-neon-pink p-8 rounded-2xl transition-all duration-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-neon-pink/5 rounded-bl-full pointer-events-none transition-transform group-hover:scale-125"></div>
+                    <div class="w-14 h-14 rounded-xl bg-dark-800 border border-gray-700 flex items-center justify-center text-neon-pink text-2xl mb-6 group-hover:border-neon-pink transition-colors">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-white group-hover:text-neon-pink transition-colors">Brand Identity & Strategy</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">
+                        Stand out in saturated

@@ -1,0 +1,87 @@
+const crypto = require("crypto");
+const openmontage = require("./openmontage");
+
+const jobs = new Map();
+
+function createProductionJob({
+  userId,
+  projectId,
+  title,
+  pipelineType = "animation"
+}) {
+  if (!userId) {
+    throw new Error("Production job requires a user ID");
+  }
+
+  const jobId = crypto.randomUUID();
+
+  const job = {
+    id: jobId,
+    userId,
+    projectId: projectId || null,
+    title: String(title || "ECLIPSEVEX Production").trim(),
+    pipelineType,
+    status: "created",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  jobs.set(jobId, job);
+
+  return job;
+}
+
+function getProductionJob(jobId, userId) {
+  const job = jobs.get(jobId);
+
+  if (!job || job.userId !== userId) {
+    return null;
+  }
+
+  return job;
+}
+
+async function inspectRuntime() {
+  return openmontage.runtime();
+}
+
+async function inspectPipeline(pipelineType) {
+  return openmontage.pipeline(pipelineType);
+}
+
+async function initializeJob(job) {
+  const result = await openmontage.initProject({
+    projectId: `eclipsevex-${job.id}`,
+    title: job.title,
+    pipelineType: job.pipelineType
+  });
+
+  job.openmontageProjectId = `eclipsevex-${job.id}`;
+  job.status = "initialized";
+  job.updatedAt = new Date().toISOString();
+
+  return {
+    job,
+    openmontage: result
+  };
+}
+
+async function getJobCheckpoint(job) {
+  if (!job.openmontageProjectId) {
+    throw new Error("Production job has not been initialized");
+  }
+
+  return openmontage.checkpoint({
+    projectId: job.openmontageProjectId,
+    pipelineType: job.pipelineType
+  });
+}
+
+module.exports = {
+  createProductionJob,
+  getProductionJob,
+  inspectRuntime,
+  inspectPipeline,
+  initializeJob,
+  getJobCheckpoint
+};

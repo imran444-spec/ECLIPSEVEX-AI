@@ -1,0 +1,9 @@
+# The Senior Developer Optimization
+
+*Senior Developer:* "I optimized the legacy database query! It runs 400% faster now!"
+
+*Manager:* "Amazing! What did you change?"
+
+*Senior Developer:* "I deleted the database and returned `404 Not Found` immediately. Instant performance."
+
+*Manager:* "...Promote this man."

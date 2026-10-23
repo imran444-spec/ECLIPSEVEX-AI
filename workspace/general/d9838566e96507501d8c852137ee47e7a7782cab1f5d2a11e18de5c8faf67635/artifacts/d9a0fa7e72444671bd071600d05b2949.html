@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherOps - AI Workflow Command Center</title>
+<style>
+  :root {
+    --bg-color: #0b1020;
+    --card-bg: #131b31;
+    --card-border: rgba(99, 102, 241, 0.2);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --indigo: #6366f1;
+    --violet: #8b5cf6;
+    --cyan: #06b6d4;
+    --green: #10b981;
+    --red: #ef4444;
+    --glow-indigo: rgba(99, 102, 241, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 24px;
+    padding-top: 80px; /* space for sticky bar */
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Sticky Top Bar */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 60px;
+    background-color: #0b1020;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 1000;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--indigo), var(--cyan));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 16px;
+    color: white;
+    box-shadow: 0 0 12px var(--glow-indigo);
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  .menu-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 24px;
+    height: 18px;
+    padding: 0;
+  }
+
+  .menu-btn span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--text-primary);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  /* Drawer Menu */
+  .drawer {
+    position: fixed;
+    top: 60px;
+    right: -100%;
+    width: 100%;
+    max-width: 360px;
+    height: calc(100% - 60px);
+    background-color: #0b1020;
+    border-left: 1px solid var(--card-border);
+    transition: transform 0.3s ease-in-out;
+    z-index: 999;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .drawer.open {
+    transform: translateX(-100%);
+  }
+
+  .drawer a {
+    color: var(--text-primary);
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 500;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: color 0.2s;
+  }
+
+  .drawer a:hover {
+    color: var(--cyan);
+  }
+
+  /* Main Container */
+  .container {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Cards general style */
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), 0 0 15px var(--glow-indigo);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  .card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Header Section */
+  .hero {
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .hero h1 {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--text-primary), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #34d399;
+    margin-bottom: 16px;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .btn-gradient {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--indigo), var(--violet));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .btn-gradient:active {
+    transform: scale(0.98);
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .kpi-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .kpi-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .kpi-title {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+  }
+
+  .kpi-trend {
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  /* Workflow Routing Map */
+  .workflow-map-card h3 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .workflow-map-card p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+  }
+
+  .svg-container {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .flow-line {
+    stroke: var(--cyan);
+    stroke-width: 2;
+    fill: none;
+    stroke-dasharray: 6 4;
+    animation: dashFlow 1.5s linear infinite;
+  }
+
+  @keyframes dashFlow {
+    to {
+      stroke-dashoffset: -20;
+    }
+  }
+
+  .legend {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Approval Queue */
+  .approval-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .approval-header h3 {
+    font-size: 16px;
+  }
+
+  .badge-pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .approval-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .approval-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .approval-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .approval-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .status-chip {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .status-chip.needs-review {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+  }
+
+  .status-chip.approved {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--green);
+  }
+
+  .status-chip.escalated {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--red);
+  }
+
+  .approval-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-sm {
+    flex: 1;
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+  }
+
+  .btn-approve {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--green);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+  }
+
+  .btn-reject {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--red);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+
+  .btn-sm:active {
+    opacity: 0.7;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 24px 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--card-border);
+    margin-top: 12px;
+  }
+
+  /* Reduced Motion */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <a href="#" class="brand">
+      <div class="logo-mark">A</div>
+      <span class="brand-title">AetherOps</span>
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- Drawer Menu -->
+  <nav class="drawer" id="drawer">
+    <a href="#overview" class="drawer-link">Overview</a>
+    <a href="#workflows" class="drawer-link">Workflows</a>
+    <a href="#approvals" class="drawer-link">Approvals</a>
+  </nav>
+
+  <div class="container" id="overview">
+    
+    <!-- Header Section -->
+    <section class="hero card" style="opacity:1; transform:none;">
+      <h1>AI Workflow Command Center</h1>
+      <p>Autonomous agent orchestration and real-time path routing.</p>
+      <div>
+        <span class="status-pill">
+          <span class="pulse-dot"></span>
+          Platform status: all systems operational
+        </span>
+      </div>
+      <a href="#workflows" class="btn-gradient">Open Console</a>
+    </section>
+
+    <!-- KPI Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card" data-target="48320" data-prefix="$" data-comma="true">
+        <div class="kpi-title">Monthly Spend</div>
+        <div class="kpi-value">$0</div>
+        <div class="kpi-trend">+12.4% vs last mo</div>
+      </div>
+      <div class="kpi-card" data-target="98.6" data-suffix="%" data-decimals="1">
+        <div class="kpi-title">Workflow Health</div>
+        <div class="kpi-value">0%</div>
+        <div class="kpi-trend">Optimal</div>
+      </div>
+      <div class="kpi-card" data-target="94" data-suffix="%">
+        <div class="kpi-title">Approval Rate</div>
+        <div class="kpi-value">0%</div>
+        <div class="kpi-trend">+2.1% this week</div>
+      </div>
+      <div class="kpi-card" data-target="18">
+        <div class="kpi-title">Active Agents</div>
+        <div class="kpi-value">0</div>
+        <div class="kpi-trend">Fully synced</div>
+      </div>
+    </div>
+
+    <!-- Workflow Routing Map -->
+    <section class="card workflow-map-card" id="workflows">
+      <h3>Workflow Routing Map</h3>
+      <p>Autonomous distribution across 5 core intelligent nodes.</p>
+      
+      <div class="svg-container">
+        <svg viewBox="0 0 320 120" width="100%" height="120">
+          <defs>
+            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6366f1" />
+              <stop offset="100%" stop-color="#06b6d4" />
+            </linearGradient>
+          </defs>
+          <!-- Connecting Flow Paths -->
+          <path d="M 35 60 Q 65 30 95 45" class="flow-line" />
+          <path d="M 95 45 Q 130 60 160 50" class="flow-line" />
+          <path d="M 160 50 Q 195 40 225 55" class="flow-line" />
+          <path d="M 225 55 Q 260 70 285 60" class="flow-line" />
+
+          <!-- Nodes -->
+          <!-- Intake -->
+          <circle cx="35" cy="60" r="14" fill="#131b31" stroke="#6366f1" stroke-width="2" />
+          <text x="35" y="64" font-size="8" fill="#f8fafc" text-anchor="middle">Intake</text>
+
+          <!-- Classify -->
+          <circle cx="95" cy="45" r="14" fill="#131b31" stroke="#8b5cf6" stroke-width="2" />
+          <text x="95" y="49" font-size="8" fill="#f8fafc" text-anchor="middle">Class</text>
+
+          <!-- Review -->
+          <circle cx="160" cy="50" r="14" fill="#131b31" stroke="#06b6d4" stroke-width="2" />
+          <text x="160" y="54" font-size="8" fill="#f8fafc" text-anchor="middle">Review</text>
+
+          <!-- Fallback -->
+          <circle cx="225" cy="55" r="14" fill="#131b31" stroke="#f59e0b" stroke-width="2" />
+          <text x="225" y="59" font-size="8" fill="#f8fafc" text-anchor="middle">Fall</text>
+
+          <!-- Deliver -->
+          <circle cx="285" cy="60" r="14" fill="#131b31" stroke="#10b981" stroke-width="2" />
+          <text x="285" y="64" font-size="8" fill="#f8fafc" text-anchor="middle">Deliver</text>
+        </svg>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--indigo);"></div>
+          Primary 68%
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: var(--cyan);"></div>
+          Secondary 22%
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #f59e0b;"></div>
+          Fallback 10%
+        </div>
+      </div>
+    </section>
+
+    <!-- Approval Queue -->
+    <section class="card" id="approvals">
+      <div class="approval-header">
+        <h3>Approval Queue</h3>
+        <span class="badge-pending" id="pendingCounter">1 Pending</span>
+      </div>
+
+      <div class="approval-list">
+        <!-- Row 1 -->
+        <div class="approval-item" data-id="1">
+          <div class="approval-info">
+            <span class="approval-title">Contract Review</span>
+            <span class="status-chip needs-review">Needs review</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-sm btn-approve" onclick="handleApproval(this, 'approved')">Approve</button>
+            <button class="btn-sm btn-reject" onclick="handleApproval(this, 'rejected')">Reject</button>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="approval-item" data-id="2">
+          <div class="approval-info">
+            <span class="approval-title">Invoice Agent</span>
+            <span class="status-chip approved">Approved</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-sm btn-approve" onclick="handleApproval(this, 'approved')" disabled style="opacity:0.5;">Approve</button>
+            <button class="btn-sm btn-reject" onclick="handleApproval(this, 'rejected')" disabled style="opacity:0.5;">Reject</button>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="approval-item" data-id="3">
+          <div class="approval-info">
+            <span class="approval-title">Support Copilot</span>
+            <span class="status-chip escalated">Escalated</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-sm btn-approve" onclick="handleApproval(this, 'approved')" disabled style="opacity:0.5;">Approve</button>
+            <button class="btn-sm btn-reject" onclick="handleApproval(this, 'rejected')" disabled style="opacity:0.5;">Reject</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      &copy; 2025 AetherOps Inc. All rights reserved.
+    </footer>
+
+  </div>
+
+<script>
+  // Mobile Menu Toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const drawer = document.getElementById('drawer');
+  
+  menuBtn.addEventListener('click', () => {
+    drawer.classList.toggle('open');
+  });
+
+  document.querySelectorAll('.drawer-link').forEach(link => {
+    link.addEventListener('click', () => {
+      drawer.classList.remove('open');
+    });
+  });
+
+  // Intersection Observer for scroll fade-in
+  const observerOptions = {
+    threshold: 0.1
+  };
+
+  const observer = new IntersectionObserver((entries, obs) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        
+        // Trigger count up if KPI card
+        if (entry.target.classList.contains('kpi-card')) {
+          startCountUp(entry.target);
+        }
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.card, .kpi-card').forEach(card => {
+    observer.observe(card);
+  });
+
+  // Count Up Animation
+  function startCountUp(card) {
+    if (card.dataset.counted) return;
+    card.dataset.counted = "true";
+
+    const valueEl = card.querySelector('.kpi-value');
+    const target = parseFloat(card.dataset.target);
+    const prefix = card.dataset.prefix || '';
+    const suffix = card.dataset.suffix || '';
+    const decimals = parseInt(card.dataset.decimals || '0');
+    const comma = card.dataset.comma === "true";
+
+    let startTimestamp = null;
+    const duration = 1200; // ms
+
+    function step(timestamp) {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      // easeOutExpo
+      const current = progress === 1 ? target : target * (-Math.pow(2, -10 * progress) + 1);
+
+      let formattedVal = current.toFixed(decimals);
+      if (comma) {
+        const parts = formattedVal.split('.');
+        parts[0] = parseInt(parts[0]).toLocaleString();
+        formattedVal = parts.join('.');
+      }
+
+      valueEl.textContent = prefix + formattedVal + suffix;
+
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        let finalVal = target.toFixed(decimals);
+        if (comma) {
+          const parts = finalVal.split('.');
+          parts[0] = parseInt(parts[0]).toLocaleString();
+          finalVal = parts.join('.');
+        }
+        valueEl.textContent = prefix + finalVal + suffix;
+      }
+    }
+
+    window.requestAnimationFrame(step);
+  }
+
+  // Approval Actions
+  function handleApproval(btn, action) {
+    const item = btn.closest('.approval-item');
+    const chip = item.querySelector('.status-chip');
+    const actions = item.querySelectorAll('.btn-sm');
+
+    // Update chip style and text
+    chip.className = 'status-chip ' + (action === 'approved' ? 'approved' : 'escalated');
+    chip.textContent = action === 'approved' ? 'Approved' : 'Rejected';
+
+    // Disable action buttons
+    actions.forEach(b => {
+      b.disabled = true;
+      b.style.opacity = '0.5';
+    });
+
+    updatePendingCounter();
+  }
+
+  function updatePendingCounter() {
+    const pendingChips = document.querySelectorAll('.status-chip.needs-review');
+    const counterEl = document.getElementById('pendingCounter');
+    const count = pendingChips.length;
+    counterEl.textContent = count + (count === 1 ? ' Pending' : ' Pending');
+  }
+</script>
+
+</body>
+</html>

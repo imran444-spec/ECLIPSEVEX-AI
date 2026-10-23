@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Coffee Roasters</title>
+<style>
+  :root {
+    --bg: #12100e;
+    --card-bg: #1a1614;
+    --card-border: #2a231f;
+    --text: #f3efe6;
+    --text-muted: #b8af9f;
+    --accent: #d4a373;
+    --accent-hover: #faedcd;
+    --accent-dark: #3a2e2b;
+    --error: #e06d53;
+    --success: #6bb382;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  /* Sticky Nav */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: rgba(18, 16, 14, 0.95);
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+  }
+
+  .nav-toggle {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.4rem;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+    display: none;
+    flex-direction: column;
+    padding: 12px 16px;
+  }
+
+  nav.active {
+    display: flex;
+  }
+
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 0;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  nav a:last-child {
+    border-bottom: none;
+  }
+
+  nav a:hover {
+    color: var(--accent);
+  }
+
+  /* Container */
+  .container {
+    padding: 24px 16px;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  /* Hero Section */
+  .hero {
+    text-align: center;
+    padding: 32px 0;
+  }
+
+  .hero h1 {
+    font-size: 1.8rem;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  .hero p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .btn {
+    display: inline-block;
+    background-color: var(--accent);
+    color: var(--bg);
+    padding: 12px 24px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: 4px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    width: 100%;
+    text-align: center;
+  }
+
+  .btn:hover {
+    background-color: var(--accent-hover);
+  }
+
+  /* Section Headings */
+  .section-title {
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+    text-align: center;
+    color: var(--accent);
+  }
+
+  .section-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  /* Feature Cards */
+  .features {
+    padding: 32px 0;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .card-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  /* Menu Section */
+  .menu {
+    padding: 32px 0;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .menu-item {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .menu-item-info h4 {
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+    color: var(--text);
+  }
+
+  .menu-item-info span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .menu-item-price {
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.95rem;
+  }
+
+  /* Testimonials */
+  .testimonials {
+    padding: 32px 0;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .testimonial-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .testimonial-card cite {
+    display: block;
+    margin-top: 10px;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  /* Contact Form */
+  .contact {
+    padding: 32px 0;
+    border-top: 1px solid var(--card-border);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 10px 12px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .error-msg {
+    font-size: 0.75rem;
+    color: var(--error);
+    margin-top: 4px;
+    display: none;
+  }
+
+  .form-group.error .form-control {
+    border-color: var(--error);
+  }
+
+  .form-group.error .error-msg {
+    display: block;
+  }
+
+  .form-success {
+    background-color: var(--accent-dark);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* Footer */
+  footer {
+    background-color: var(--card-bg);
+    border-top: 1px solid var(--card-border);
+    padding: 24px 16px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  footer p {
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Sticky Nav -->
+  <header>
+    <a href="#" class="logo">Nova Coffee</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle Navigation">&#9776;</button>
+    <nav id="navMenu">
+      <a href="#hero">Home</a>
+      <a href="#features">Craft</a>
+      <a href="#menu">Menu</a>
+      <a href="#testimonials">Reviews</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    
+    <!-- Hero Section -->
+    <section id="hero" class="hero">
+      <h1>Freshly Roasted, Artfully Brewed</h1>
+      <p>Experience ethically sourced beans roasted in small batches for the ultimate cup of coffee.</p>
+      <a href="#menu" class="btn">Explore Menu</a>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+      <h2 class="section-title">Why Nova</h2>
+      <p class="section-subtitle">Our commitment to quality in every sip</p>
+      <div class="card-grid">
+        <div class="card">
+          <h3>Single Origin</h3>
+          <p>Carefully sourced beans from renowned high-altitude farms across the globe.</p>
+        </div>
+        <div class="card">
+          <h3>Small Batch</h3>
+          <p>Roasted daily in small quantities to guarantee maximum freshness and flavor profile.</p>
+        </div>
+        <div class="card">
+          <h3>Expertly Brewed</h3>
+          <p>Crafted by passionate baristas dedicated to the art and science of extraction.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="menu">
+      <h2 class="section-title">Our Menu</h2>
+      <p class="section-subtitle">Handcrafted beverages & fresh pastries</p>
+      <div class="menu-list">
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <h4>Espresso</h4>
+            <span>Rich & balanced double shot</span>
+          </div>
+          <div class="menu-item-price">$3.50</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <h4>Cappuccino</h4>
+            <span>Espresso with velvety microfoam</span>
+          </div>
+          <div class="menu-item-price">$4.50</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <h4>Pour Over</h4>
+            <span>Single origin daily rotation</span>
+          </div>
+          <div class="menu-item-price">$5.00</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <h4>Cold Brew</h4>
+            <span>Steeped for 18 hours</span>
+          </div>
+          <div class="menu-item-price">$4.75</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <h4>Almond Croissant</h4>
+            <span>Baked fresh every morning</span>
+          </div>
+          <div class="menu-item-price">$4.00</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials">
+      <h2 class="section-title">What People Say</h2>
+      <p class="section-subtitle">Loved by coffee enthusiasts</p>
+      <div class="testimonial-card">
+        &ldquo;Nova's pour over is absolute perfection. The staff is knowledgeable and the atmosphere is wonderfully warm.&rdquo;
+        <cite>&mdash; Sarah M.</cite>
+      </div>
+      <div class="testimonial-card">
+        &ldquo;The best single origin beans in town. I buy a bag every week and my morning routine is forever changed.&rdquo;
+        <cite>&mdash; David L.</cite>
+      </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section id="contact" class="contact">
+      <h2 class="section-title">Get in Touch</h2>
+      <p class="section-subtitle">Questions or wholesale inquiries?</p>
+      
+      <div id="formSuccess" class="form-success">Thank you! Your message has been sent successfully.</div>
+      
+      <form id="contactForm" novalidate>
+        <div class="form-group" id="groupName">
+          <label for="name">Name</label>
+          <input type="text" id="name" class="form-control" placeholder="Your name">
+          <div class="error-msg">Please enter your name.</div>
+        </div>
+
+        <div class="form-group" id="groupEmail">
+          <label for="email">Email</label>
+          <input type="email" id="email" class="form-control" placeholder="Your email">
+          <div class="error-msg">Please enter a valid email address.</div>
+        </div>
+
+        <div class="form-group" id="groupMessage">
+          <label for="message">Message</label>
+          <textarea id="message" class="form-control" placeholder="How can we help you?"></textarea>
+          <div class="error-msg">Please enter your message (at least 5 characters).</div>
+        </div>
+
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Nova Coffee Roasters</p>
+    <p>All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Toggle mobile navigation
+    const navToggle = document.getElementById('navToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    navToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('active');
+    });
+
+    // Close nav when clicking a link
+    navMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('active');
+      });
+    });
+
+    // Contact Form Validation
+    const contactForm = document.getElementById('contactForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const messageInput = document.getElementById('message');
+    const formSuccess = document.getElementById('formSuccess');
+
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let isValid = true;
+
+      // Reset errors & success message
+      formSuccess.style.display = 'none';
+      document.querySelectorAll('.form-group').forEach(group => group.classList.remove('error'));
+
+      // Validate Name
+      if (nameInput.value.trim() === '') {
+        document.getElementById('groupName').classList.add('error');
+        isValid = false;
+      }
+
+      // Validate Email
+      if (!validateEmail(emailInput.value.trim())) {
+        document.getElementById('groupEmail').classList.add('error');
+        isValid = false;
+      }
+
+      // Validate Message
+      if (messageInput.value.trim().length < 5) {
+        document.getElementById('groupMessage').classList.add('error');
+        isValid = false;
+      }
+
+      if (isValid) {
+        formSuccess.style.display = 'block';
+        contactForm.reset();
+      }
+    });
+  </script>
+</body>
+</html>

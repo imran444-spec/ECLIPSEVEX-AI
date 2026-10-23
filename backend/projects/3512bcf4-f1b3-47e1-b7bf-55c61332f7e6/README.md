@@ -1,0 +1,2 @@
+# ECLIPSEVEX Agent Test
+FILE_READ_TEST_OK

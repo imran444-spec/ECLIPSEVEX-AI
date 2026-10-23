@@ -1,0 +1,40 @@
+{
+  "projects": {
+    "7e3c806b-ed7e-41f0-a42d-a4ac674a2d53": {
+      "id": "7e3c806b-ed7e-41f0-a42d-a4ac674a2d53",
+      "userId": "9396a6f5-009d-42dd-9d7a-6f330d5ca56f",
+      "name": "ECLIPSEVEX Project",
+      "description": "",
+      "files": [],
+      "createdAt": "2026-10-01T20:05:10.423Z",
+      "updatedAt": "2026-10-02T06:00:38.461Z"
+    },
+    "3512bcf4-f1b3-47e1-b7bf-55c61332f7e6": {
+      "id": "3512bcf4-f1b3-47e1-b7bf-55c61332f7e6",
+      "userId": "9396a6f5-009d-42dd-9d7a-6f330d5ca56f",
+      "name": "Agent Workflow Test 2",
+      "description": "Testing the ECLIPSEVEX agent project layer",
+      "files": [],
+      "createdAt": "2026-10-01T20:07:25.534Z",
+      "updatedAt": "2026-10-01T20:07:25.534Z"
+    },
+    "391843e3-2205-4699-a77d-29872b926222": {
+      "id": "391843e3-2205-4699-a77d-29872b926222",
+      "userId": "7a1d4828-d6d4-438f-86b2-d8e96634a72e",
+      "name": "Self Improvement Runtime Test",
+      "description": "Temporary runtime test project",
+      "files": [],
+      "createdAt": "2026-10-04T18:58:38.446Z",
+      "updatedAt": "2026-10-04T18:58:38.446Z"
+    },
+    "95da3a18-0db8-4f04-b4bf-4b6d9dc5829c": {
+      "id": "95da3a18-0db8-4f04-b4bf-4b6d9dc5829c",
+      "userId": "d90fc11a-bd77-4c91-a938-ad2924320b7c",
+      "name": "Live Agent Integration Test",
+      "description": "Temporary test project",
+      "files": [],
+      "createdAt": "2026-10-04T19:02:31.064Z",
+      "updatedAt": "2026-10-04T19:02:31.064Z"
+    }
+  }
+}

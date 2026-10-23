@@ -1,0 +1,4 @@
+ECLIPSEVEX AI — FILE ATTACHMENT TEST 02
+Status: File creation verification successful.
+Purpose: Test actual file generation, backend delivery, and Android attachment handling.
+Expected result: The generated file must be attached directly to your chat reply.

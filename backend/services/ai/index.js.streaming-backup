@@ -1,0 +1,73 @@
+const mockProvider = require("./mock");
+const freellmapiProvider = require("./freellmapi");
+const openjarvisProvider = require("./openjarvis");
+const visionProvider = require("./vision");
+
+const providers = {
+  mock: mockProvider,
+  freellmapi: freellmapiProvider,
+  openjarvis: openjarvisProvider,
+  vision: visionProvider,
+};
+
+async function generateResponse({
+  message,
+  model,
+  provider: requestedProvider,
+  file,
+  files = [],
+  history
+}) {
+  const providerName =
+    requestedProvider ||
+    process.env.AI_PROVIDER ||
+    "mock";
+
+  const provider = providers[providerName];
+
+  if (!provider) {
+    throw new Error(`Unknown AI provider: ${providerName}`);
+  }
+
+  return provider.generateResponse({
+    message,
+    model,
+    file,
+    files,
+    history,
+  });
+}
+
+async function getProviderStatus() {
+  const active = process.env.AI_PROVIDER || "mock";
+
+  const status = {
+    active,
+    available: Object.keys(providers),
+  };
+
+  for (const [name, provider] of Object.entries(providers)) {
+    if (typeof provider.getStatus === "function") {
+      try {
+        status[name] = await provider.getStatus();
+      } catch {
+        status[name] = {
+          configured: name === "mock",
+          connected: false,
+        };
+      }
+    } else {
+      status[name] = {
+        configured: name === "mock" || name === "freellmapi",
+        connected: name === "mock",
+      };
+    }
+  }
+
+  return status;
+}
+
+module.exports = {
+  generateResponse,
+  getProviderStatus,
+};

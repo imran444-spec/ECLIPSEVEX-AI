@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI Counter Panel</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            min-height: 100%;
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px -5px rgba(0, 229, 255, 0.1), 0 8px 10px -6px rgba(0, 229, 255, 0.1);
+            text-align: center;
+        }
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #00e5ff;
+            margin: 0 0 8px 0;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .subtitle {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-bottom: 24px;
+        }
+        .counter-display {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 32px;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+            font-variant-numeric: tabular-nums;
+        }
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        button {
+            background-color: #1f2937;
+            color: #00e5ff;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            background-color: rgba(0, 229, 255, 0.1);
+            border-color: #00e5ff;
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+            transform: translateY(-1px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .btn-reset {
+            grid-column: span 2;
+            background-color: transparent;
+            color: #94a3b8;
+            border-color: #374151;
+        }
+        .btn-reset:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: #ef4444;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ECLIPSEVEX AI</h1>
+        <div class="subtitle">Interactive Counter Panel</div>
+        <div id="counter" class="counter-display">0</div>
+        <div class="button-group">
+            <button onclick="updateCount(-1)">Decrease</button>
+            <button onclick="updateCount(1)">Increase</button>
+            <button class="btn-reset" onclick="resetCount()">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        const counterEl = document.getElementById('counter');
+
+        function updateCount(amount) {
+            count += amount;
+            counterEl.textContent = count;
+        }
+
+        function resetCount() {
+            count = 0;
+            counterEl.textContent = count;
+        }
+    </script>
+</body>
+</html>

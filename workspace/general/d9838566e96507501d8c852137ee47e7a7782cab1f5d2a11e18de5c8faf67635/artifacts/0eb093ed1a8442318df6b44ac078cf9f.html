@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Premium Copy Symbol</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100%;
+    background: #0f1117;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .copy-btn {
+    position: relative;
+    background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f3f4f6;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .copy-btn:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99, 102, 241, 0.5);
+    box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  }
+  .copy-btn:active {
+    transform: translateY(0);
+  }
+  .copy-btn.success {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    border-color: rgba(52, 211, 153, 0.5);
+    box-shadow: 0 15px 30px -5px rgba(16, 185, 129, 0.4);
+  }
+  svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    position: absolute;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .icon-copy {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .icon-check {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  .success .icon-copy {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  .success .icon-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+</style>
+</head>
+<body>
+
+<button class="copy-btn" id="copyBtn" aria-label="Copy" onclick="triggerCopy()">
+  <!-- Copy Icon -->
+  <svg class="icon-copy" viewBox="0 0 24 24">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+  </svg>
+  <!-- Check Icon -->
+  <svg class="icon-check" viewBox="0 0 24 24">
+    <polyline points="20 6 9 17 4 12"></polyline>
+  </svg>
+</button>
+
+<script>
+  let timeoutId = null;
+  function triggerCopy() {
+    const btn = document.getElementById('copyBtn');
+    
+    // Copy dummy text or actual symbol content to clipboard
+    navigator.clipboard.writeText("ECLIPSEVEX AI").catch(() => {});
+
+    if (timeoutId) clearTimeout(timeoutId);
+
+    btn.classList.add('success');
+
+    timeoutId = setTimeout(() => {
+      btn.classList.remove('success');
+    }, 1500);
+  }
+</script>
+
+</body>
+</html>

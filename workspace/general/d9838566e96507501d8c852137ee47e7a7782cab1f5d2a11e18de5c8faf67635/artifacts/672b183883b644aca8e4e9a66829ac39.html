@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI Live Operations Dashboard</title>
+    <style>
+        :root {
+            --bg-base: #07090e;
+            --bg-surface: #0f1420;
+            --bg-surface-hover: #161d31;
+            --bg-card: #121826;
+            --border-color: #1e293b;
+            --border-glow: rgba(0, 243, 255, 0.2);
+            --cyan: #00f3ff;
+            --violet: #a855f7;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            --radius: 8px;
+            --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.4);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 24px;
+            min-height: 100%;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.05) 0%, transparent 40%);
+        }
+
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(18, 24, 38, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-subtle);
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            gap: 16px;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 20px;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+            position: relative;
+            animation: pulse-glow 3s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 243, 255, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(0, 243, 255, 0.5); }
+        }
+
+        .brand-title h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title p {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box input {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 8px 12px 8px 36px;
+            color: var(--text-primary);
+            font-size: 13px;
+            width: 220px;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            width: 260px;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.15);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 10px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--text-muted);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--emerald);
+            border-radius: 50%;
+            position: relative;
+        }
+
+        .pulse-dot::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border: 1px solid var(--emerald);
+            border-radius: 50%;
+            animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes ping {
+            75%, 100% {
+                transform: scale(2.2);
+                opacity: 0;
+            }
+        }
+
+        .btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--bg-surface-hover);
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.15), rgba(168, 85, 247, 0.15));
+            border-color: rgba(0, 243, 255, 0.4);
+            color: var(--cyan);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.25), rgba(168, 85, 247, 0.25));
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+
+        /* Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+
+        .col-span-12 { grid-column: span 12; }
+        .col-span-8 { grid-column: span 8; }
+        .col-span-6 { grid-column: span 6; }
+        .col-span-4 { grid-column: span 4; }
+        .col-span-3 { grid-column: span 3; }
+
+        @media (max-width: 1200px) {
+            .col-span-8, .col-span-6, .col-span-4, .col-span-3 { grid-column: span 12; }
+        }
+
+        /* Panel Common */
+        .panel {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--cyan);
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* System Overview KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .kpi-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+        }
+
+        .kpi-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .kpi-value-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .kpi-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-trend {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .trend-up { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
+        .trend-down { background: rgba(244, 63, 94, 0.15); color: var(--rose); }
+
+        .mini-progress {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-base);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--violet));
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Live Activity Panel */
+        .activity-log {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .activity-log::-webkit-scrollbar {
+            width: 4px;
+        }
+        .activity-log::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .log-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            animation: fadeIn 0.3s ease;
+            transition: var(--transition);
+        }
+
+        .log-item:hover {
+            border-color: var(--text-muted);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .log-info { display: flex; align-items: center; gap: 10px; }
+        .log-time { color: var(--text-muted); font-family: monospace; font-size: 11px; }
+        .log-msg { color: var(--text-primary); }
+
+        .tag {
+            font-size: 10px;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .tag-sys { background: rgba(0, 243, 255, 0.15); color: var(--cyan); }
+        .tag-warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+        .tag-err { background: rgba(244, 63, 94, 0.15); color: var(--rose); }
+        .tag-ok { background: rgba(16, 185, 129, 0.15); color: var(--emerald); }
+
+        /* Workflow Canvas */
+        .workflow-canvas-wrap {
+            position: relative;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            height: 260px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .workflow-svg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .workflow-nodes {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 30px;
+            z-index: 2;
+        }
+
+        .wf-node {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            width: 140px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            transition: var(--transition);
+        }
+
+        .wf-node:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+        }
+
+        .wf-node-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .wf-node-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .wf-node-status {
+            font-size: 10px;
+            color: var(--emerald);
+            margin-top: 2px;
+        }
+
+        .flow-line {
+            stroke: var(--border-color);
+            stroke-width: 2;
+            stroke-dasharray: 6 6;
+            animation: dash 1.5s linear infinite;
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: -12; }
+        }
+
+        /* Analytics Chart Panel */
+        .chart-container {
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 10px 0 0 10px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .chart-bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+            gap: 8px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .chart-bar {
+            width: 100%;
+            background: linear-gradient(180deg, var(--cyan), rgba(168, 85, 247, 0.5));
+            border-radius: 4px 4px 0 0;
+            transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;
+            position: relative;
+        }
+
+        .chart-bar:hover {
+            background: linear-gradient(180deg, #fff, var(--cyan));
+        }
+
+        .chart-bar-group:hover .chart-tooltip {
+            opacity: 1;
+            transform: translateY(-4px);
+            pointer-events: auto;
+        }
+
+        .chart-tooltip {
+            position: absolute;
+            bottom: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--cyan);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            color: var(--text-primary);
+            white-space: nowrap;
+            opacity: 0;
+            transition: var(--transition);
+            pointer-events: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .chart-label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Task Management Panel */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            transition: var(--transition);
+        }
+
+        .task-item:hover {
+            border-color: var(--border-glow);
+        }
+
+        .task-details h4 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .task-details p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+
+        .btn-approve { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border-color: rgba(16, 185, 129, 0.3); }
+        .btn-approve:hover { background: rgba(16, 185, 129, 0.3); color: #fff; }
+
+        .btn-reject { background: rgba(244, 63, 94, 0.15); color: var(--rose); border-color: rgba(244, 63, 94, 0.3); }
+        .btn-reject:hover { background: rgba(244, 63, 94, 0.3); color: #fff; }
+
+        .btn-dismiss { background: rgba(100, 116, 139, 0.15); color: var(--text-muted); border-color: rgba(100, 116, 139, 0.3); }
+        .btn-dismiss:hover { background: rgba(100, 116, 139, 0.3); color: #fff; }
+
+        /* Monitoring / Alerts Panel */
+        .alert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-surface);
+            border-left: 3px solid var(--amber);
+            padding: 10px 14px;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            font-size: 12px;
+        }
+        .alert-item.danger { border-left-color: var(--rose); }
+        .alert-item.success { border-left-color: var(--emerald); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(7, 9, 14, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--cyan);
+            border-radius: var(--radius);
+            width: 400px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 10px 30px rgba(0, 243, 255, 0.2);
+            transform: scale(0.95);
+            transition: transform 0.2s ease;
+        }
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        /* Toast notification */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 2000;
+        }
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--cyan);
+            padding: 12px 18px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease forwards;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        footer {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 10px 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- SYSTEM STATUS HEADER -->
+    <header class="glass">
+        <div class="brand-section">
+            <div class="brand-logo">EV</div>
+            <div class="brand-title">
+                <h1>ECLIPSEVEX AI</h1>
+                <p>Live Operations Core v4.8</p>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <div class="status-badge">
+                <div class="pulse-dot" id="systemPulse"></div>
+                <span id="connectionStatusText">Live Feed Active</span>
+            </div>
+
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="globalSearch" placeholder="Filter metrics, logs, tasks..." oninput="handleSearch(this.value)">
+            </div>
+
+            <button class="btn btn-primary" id="pauseResumeBtn" onclick="togglePauseState()">
+                <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <span id="pauseBtnText">Pause Stream</span>
+            </button>
+
+            <button class="btn" onclick="openConfigModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Config
+            </button>
+        </div>
+    </header>
+
+    <!-- DASHBOARD GRID -->
+    <div class="dashboard-grid">
+
+        <!-- SYSTEM OVERVIEW KPIs (Full Width) -->
+        <div class="col-span-12 glass panel" style="padding: 16px;">
+            <div class="panel-header" style="border: none; padding-bottom: 0;">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    System Overview & Key Performance Indicators
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted);" id="clockDisplay">UTC 00:00:00</div>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-label">CPU Utilization</span>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiCpu">34.2%</span>
+                        <span class="kpi-trend trend-up">+2.4%</span>
+                    </div>
+                    <div class="mini-progress"><div class="mini-progress-fill" id="barCpu" style="width: 34.2%;"></div></div>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Memory Allocation</span>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiMem">68.4%</span>
+                        <span class="kpi-trend trend-down">-1.1%</span>
+                    </div>
+                    <div class="mini-progress"><div class="mini-progress-fill" id="barMem" style="width: 68.4%;"></div></div>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Active Processes</span>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiProc">1,248</span>
+                        <span class="kpi-trend trend-up">+14</span>
+                    </div>
+                    <div class="mini-progress"><div class="mini-progress-fill" style="width: 78%;"></div></div>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">Inference Latency</span>
+                    <div class="kpi-value-row">
+                        <span class="kpi-value" id="kpiLat">12.4ms</span>
+                        <span class="kpi-trend trend-up">-0.8ms</span>
+                    </div>
+                    <div class="mini-progress"><div class="mini-progress-fill" style="width: 45%;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LIVE ACTIVITY PANEL -->
+        <div class="col-span-6 glass panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Live Activity Stream
+                </div>
+                <div class="panel-actions">
+                    <button class="btn btn-sm" onclick="clearLogs()">Clear</button>
+                </div>
+            </div>
+            <div class="activity-log" id="activityLogContainer">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+
+        <!-- INTERACTIVE WORKFLOW PANEL -->
+        <div class="col-span-6 glass panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                    Neural Workflow Pipeline
+                </div>
+                <div class="panel-actions">
+                    <button class="btn btn-sm" onclick="triggerWorkflowStep()">Trigger Step</button>
+                </div>
+            </div>
+            <div class="workflow-canvas-wrap">
+                <svg class="workflow-svg">
+                    <line x1="20%" y1="50%" x2="50%" y2="50%" class="flow-line" />
+                    <line x1="50%" y1="50%" x2="80%" y2="50%" class="flow-line" />
+                </svg>
+                <div class="workflow-nodes">
+                    <div class="wf-node" id="node1">
+                        <div class="wf-node-icon">📥</div>
+                        <div class="wf-node-title">Ingest Stream</div>
+                        <div class="wf-node-status" id="status1">Active (1.2 GB/s)</div>
+                    </div>
+                    <div class="wf-node" id="node2">
+                        <div class="wf-node-icon">⚡</div>
+                        <div class="wf-node-title">Transformer Engine</div>
+                        <div class="wf-node-status" id="status2">Processing</div>
+                    </div>
+                    <div class="wf-node" id="node3">
+                        <div class="wf-node-icon">🚀</div>
+                        <div class="wf-node-title">Dispatch Action</div>
+                        <div class="wf-node-status" id="status3">Optimized</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALYTICS PANEL -->
+        <div class="col-span-8 glass panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    Performance Analytics & Throughput (24h)
+                </div>
+                <div class="panel-actions">
+                    <span style="font-size: 11px; color: var(--cyan);">Peak: 99.4%</span>
+                </div>
+            </div>
+            <div class="chart-container" id="chartContainer">
+                <!-- Dynamically populated chart bars -->
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); padding: 0 4px;">
+                <span>00:00</span>
+                <span>04:00</span>
+                <span>08:00</span>
+                <span>12:00</span>
+                <span>16:00</span>
+                <span>20:00</span>
+                <span>Now</span>
+            </div>
+        </div>
+
+        <!-- MONITORING & ALERTS PANEL -->
+        <div class="col-span-4 glass panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    System Health & Alerts
+                </div>
+                <div class="panel-actions">
+                    <span class="tag tag-ok">All Systems Nominal</span>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;" id="alertsContainer">
+                <div class="alert-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <div>
+                        <div style="font-weight: 600;">Cluster Rebalance Scheduled</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">Auto-scaling node pool in 15m</div>
+                    </div>
+                </div>
+                <div class="alert-item success">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <div>
+                        <div style="font-weight: 600;">Model Checkpoint Saved</div>
+                        <div style="font-size: 11px; color: var(--text-muted);">Secure S3 Sync completed successfully</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TASK MANAGEMENT PANEL (Full Width) -->
+        <div class="col-span-12 glass panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                    Pending Operations & Approval Queue
+                </div>
+                <div style="font-size: 11px; color: var(--text-muted);" id="pendingTaskCount">3 Pending Tasks</div>
+            </div>
+            <div class="task-list" id="taskList">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        ECLIPSEVEX AI Enterprise Operations &bull; Simulated Real-Time Environment &bull; Secure Protocol Active
+    </footer>
+</div>
+
+<!-- CONFIG MODAL -->
+<div class="modal-overlay" id="configModal">
+    <div class="modal-card">
+        <h3 style="font-size: 16px; font-weight: 600; color: var(--cyan);">Operations Configuration</h3>
+        <p style="font-size: 12px; color: var(--text-muted);">Adjust node thresholds, telemetry intervals, and alert notification channels.</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+                Telemetry Interval
+                <select style="background: var(--bg-surface); color: #fff; border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px;">
+                    <option>1000ms (High Frequency)</option>
+                    <option selected>2000ms (Standard)</option>
+                    <option>5000ms (Power Saver)</option>
+                </select>
+            </label>
+            <label style="display: flex; justify-content: space-between; align-items: center;">
+                Auto-Approval Threshold
+                <input type="range" min="50" max="99" value="85" style="accent-color: var(--cyan);">
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" checked style="accent-color: var(--cyan);"> Enable Neural Packet Encryption
+            </label>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px;">
+            <button class="btn" onclick="closeConfigModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveConfig()">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST NOTIFICATION CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // State management
+    let isPaused = false;
+    let searchQuery = '';
+    
+    const logs = [
+        { time: '14:22:01', msg: 'Core initialized successfully on Node-Alpha', type: 'sys' },
+        { time: '14:22:04', msg: 'Memory allocation stable at 68.4%', type: 'ok' },
+        { time: '14:22:10', msg: 'Incoming telemetry stream verified from Edge-7', type: 'sys' },
+        { time: '14:22:15', msg: 'High packet rate detected on Port 8080', type: 'warn' }
+    ];
+
+    const tasks = [
+        { id: 1, title: 'Deploy Weights v4.9 to Production Cluster', desc: 'Requires multi-sig verification from lead engineer.' },
+        { id: 2, title: 'Purge Temporary Edge Cache (Region EU-West)', desc: 'Scheduled maintenance routine.' },
+        { id: 3, title: 'Authorize SSL Certificate Renewal for API Gateway', desc: 'Automated check completed successfully.' }
+    ];
+
+    const chartData = [
+        { label: '00:00', val: 45 }, { label: '02:00', val: 52 }, { label: '04:00', val: 38 },
+        { label: '06:00', val: 65 }, { label: '08:00', val: 82 }, { label: '10:00', val: 94 },
+        { label: '12:00', val: 78 }, { label: '14:00', val: 88 }, { label: '16:00', val: 92 },
+        { label: '18:00', val: 70 }, { label: '20:00', val: 62 }, { label: '22:00', val: 75 }
+    ];
+
+    // Clock updater
+    function updateClock() {
+        const now = new Date();
+        const timeStr = now.toISOString().replace('T', ' UTC ').substring(0, 19);
+        document.getElementById('clockDisplay').textContent = timeStr;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Render Live Activity Logs
+    function renderLogs() {
+        const container = document.getElementById('activityLogContainer');
+        const filtered = logs.filter(l => l.msg.toLowerCase().includes(searchQuery.toLowerCase()));
+        
+        container.innerHTML = filtered.map(l => `
+            <div class="log-item">
+                <div class="log-info">
+                    <span class="log-time">[${l.time}]</span>
+                    <span class="log-msg">${l.msg}</span>
+                </div>
+                <span class="tag tag-${l.type}">${l.type.toUpperCase()}</span>
+            </div>
+        `).join('');
+    }
+
+    // Render Tasks
+    function renderTasks() {
+        const container = document.getElementById('taskList');
+        const filtered = tasks.filter(t => t.title.toLowerCase().includes(searchQuery.toLowerCase()) || t.desc.toLowerCase().includes(searchQuery.toLowerCase()));
+        
+        document.getElementById('pendingTaskCount').textContent = `${tasks.length} Pending Tasks`;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div style="text-align:center; padding: 20px; color: var(--text-muted); font-size: 12px;">No pending tasks match filter.</div>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(t => `
+            <div class="task-item" id="task-${t.id}">
+                <div class="task-details">
+                    <h4>${t.title}</h4>
+                    <p>${t.desc}</p>
+                </div>
+                <div class="task-actions">
+                    <button class="btn btn-sm btn-approve" onclick="handleTask(${t.id}, 'approved')">Approve</button>
+                    <button class="btn btn-sm btn-reject" onclick="handleTask(${t.id}, 'rejected')">Reject</button>
+                    <button class="btn btn-sm btn-dismiss" onclick="handleTask(${t.id}, 'dismissed')">Dismiss</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Render Chart
+    function renderChart() {
+        const container = document.getElementById('chartContainer');
+        container.innerHTML = chartData.map(d => `
+            <div class="chart-bar-group">
+                <div class="chart-tooltip">${d.label} &bull; Load: ${d.val}%</div>
+                <div class="chart-bar" style="height: ${d.val}%;"></div>
+                <span class="chart-label">${d.label.split(':')[0]}</span>
+            </div>
+        `).join('');
+    }
+
+    // Real-Time Simulator Tick
+    setInterval(() => {
+        if (isPaused) return;
+
+        // Randomize CPU & Mem slightly
+        const cpu = (30 + Math.random() * 15).toFixed(1);
+        const mem = (65 + Math.random() * 5).toFixed(1);
+        const lat = (10 + Math.random() * 5).toFixed(1);
+
+        document.getElementById('kpiCpu').textContent = cpu + '%';
+        document.getElementById('barCpu').style.width = cpu + '%';
+        document.getElementById('kpiMem').textContent = mem + '%';
+        document.getElementById('barMem').style.width = mem + '%';
+        document.getElementById('kpiLat').textContent = lat + 'ms';
+
+        // Occasionally push new simulated log
+        if (Math.random() < 0.4) {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            const sampleMsgs = [
+                { msg: 'Synchronized telemetry ledger with edge node', type: 'sys' },
+                { msg: 'Minor memory fluctuation detected on Worker-4', type: 'warn' },
+                { msg: 'Neural inference batch completed in 11.2ms', type: 'ok' },
+                { msg: 'Inbound API request validated successfully', type: 'ok' }
+            ];
+            const randomMsg = sampleMsgs[Math.floor(Math.random() * sampleMsgs.length)];
+            logs.unshift({ time: timeStr, ...randomMsg });
+            if (logs.length > 20) logs.pop();
+            renderLogs();
+        }
+    }, 2500);
+
+    // Controls & Interactions
+    function togglePauseState() {
+        isPaused = !isPaused;
+        const btnText = document.getElementById('pauseBtnText');
+        const pulse = document.getElementById('systemPulse');
+        const connText = document.getElementById('connectionStatusText');
+        const icon = document.getElementById('pauseIcon');
+
+        if (isPaused) {
+            btnText.textContent = 'Resume Stream';
+            pulse.style.backgroundColor = 'var(--amber)';
+            connText.textContent = 'Stream Paused';
+            icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+            showToast('Live stream paused by operator.', 'warn');
+        } else {
+            btnText.textContent = 'Pause Stream';
+            pulse.style.backgroundColor = 'var(--emerald)';
+            connText.textContent = 'Live Feed Active';
+            icon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+            showToast('Live stream resumed.', 'success');
+        }
+    }
+
+    function clearLogs() {
+        logs.length = 0;
+        renderLogs();
+        showToast('Activity log cleared.', 'info');
+    }
+
+    function triggerWorkflowStep() {
+        showToast('Manual pipeline trigger sent to Neural Core.', 'success');
+        const node = document.getElementById('node2');
+        node.style.borderColor = 'var(--cyan)';
+        setTimeout(() => { node.style.borderColor = 'var(--border-color)'; }, 1000);
+    }
+
+    function handleTask(id, action) {
+        const index = tasks.findIndex(t => t.id === id);
+        if (index !== -1) {
+            const taskTitle = tasks[index].title;
+            tasks.splice(index, 1);
+            renderTasks();
+            showToast(`Task "${taskTitle}" was ${action}.`, action === 'approved' ? 'success' : 'warn');
+        }
+    }
+
+    function handleSearch(val) {
+        searchQuery = val.trim();
+        renderLogs();
+        renderTasks();
+    }
+
+    function openConfigModal() {
+        document.getElementById('configModal').classList.add('active');
+    }
+
+    function closeConfigModal() {
+        document.getElementById('configModal').classList.remove('active');
+    }
+
+    function saveConfig() {
+        closeConfigModal();
+        showToast('Configuration settings updated successfully.', 'success');
+    }
+
+    function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        
+        let color = 'var(--cyan)';
+        if (type === 'warn') color = 'var(--amber)';
+        if (type === 'success') color = 'var(--emerald)';
+
+        toast.style.borderColor = color;
+        toast.innerHTML = `<span style="width: 8px; height: 8px; background: ${color}; border-radius: 50%;"></span> <span>${message}</span>`;
+        
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    // Initial render calls
+    renderLogs();
+    renderTasks();
+    renderChart();
+</script>
+
+</body>
+</html>

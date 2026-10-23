@@ -1,0 +1,22 @@
+ECLIPSEVEX AI — TOOL CAPABILITY TEST
+===================================
+
+Status: File creation test
+Provider: PicoClaw
+Purpose: Verify real tool execution and file-writing capability
+
+Test results:
+- Tool invocation: Record whether a tool was actually called.
+- File creation: Record whether the file was successfully created.
+- File writing: Record whether the exact content was written.
+- Verification: Read the file back using an available tool and verify its contents.
+
+Instructions:
+1. Inspect your available tools and identify a tool that can create or write files.
+2. Use that tool to create eclipsevex_tool_test.txt in an appropriate writable workspace.
+3. Write the complete content above into the file.
+4. Use an available tool to read the file back and verify that its contents match.
+5. Report the exact file path, the tools used, and whether creation and verification succeeded.
+6. If you cannot access a file-writing tool, explain the limitation honestly. Do not pretend that a file was created.
+
+Important: Actually execute the operations using tools. A textual explanation or simulated tool call does not count as a successful test.

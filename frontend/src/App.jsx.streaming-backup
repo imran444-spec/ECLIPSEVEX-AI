@@ -1,0 +1,2466 @@
+import { useEffect, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import { marked } from "marked";
+import DOMPurify from "dompurify";
+import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import "./index.css";
+import "./App.css";
+
+const API_BASE = "";
+
+const features = [
+  {
+    icon: "💬",
+    name: "Chat",
+    description: "Talk with ECLIPSEVEX AI",
+  },
+  {
+    icon: "💻",
+    name: "Coding",
+    description: "Build and debug code",
+  },
+  {
+    icon: "🎨",
+    name: "Image",
+    description: "Create AI images",
+  },
+  {
+    icon: "🎬",
+    name: "Video",
+    description: "Create AI videos",
+  },
+  {
+    icon: "📁",
+    name: "Files",
+    description: "Analyze your files",
+  },
+  {
+    icon: "🔎",
+    name: "Research",
+    description: "Research with AI",
+  },
+];
+
+function Icon({ name, size = 20 }) {
+  const icons = {
+    back: (
+      <>
+        <path d="M19 12H5" />
+        <path d="m12 19-7-7 7-7" />
+      </>
+    ),
+
+    plus: (
+      <>
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </>
+    ),
+
+    send: (
+      <>
+        <path d="M22 2 11 13" />
+        <path d="m22 2-7 20-4-9-9-4Z" />
+      </>
+    ),
+
+    paperclip: (
+      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 1 1-2.83-2.83l8.49-8.48" />
+    ),
+
+    mic: (
+      <>
+        <rect x="9" y="2" width="6" height="12" rx="3" />
+        <path d="M5 10a7 7 0 0 0 14 0" />
+        <path d="M12 21v-4" />
+        <path d="M8 21h8" />
+      </>
+    ),
+
+    copy: (
+      <>
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </>
+    ),
+
+    refresh: (
+      <>
+        <path d="M20 11a8.1 8.1 0 0 0-15.5-2" />
+        <path d="M4 4v5h5" />
+        <path d="M4 13a8.1 8.1 0 0 0 15.5 2" />
+        <path d="M20 20v-5h-5" />
+      </>
+    ),
+
+    chevron: <path d="m6 9 6 6 6-6" />,
+
+    sparkles: (
+      <>
+        <path d="m12 3-1.2 4.3a3 3 0 0 1-2.1 2.1L4.5 10.5l4.2 1.2a3 3 0 0 1 2.1 2.1L12 18l1.2-4.2a3 3 0 0 1 2.1-2.1l4.2-1.2-4.2-1.1a3 3 0 0 1-2.1-2.1Z" />
+        <path d="m19 3-.5 1.8a1.5 1.5 0 0 1-1 1L16 6.2l1.5.4a1.5 1.5 0 0 1 1 1L19 9l.5-1.4a1.5 1.5 0 0 1-1-1l-1.5-.4 1.5-.4a1.5 1.5 0 0 1 1-1Z" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
+
+function Logo({ small = false }) {
+  return (
+    <div className={small ? "mini-avatar" : "logo-mark"}>
+      E
+    </div>
+  );
+}
+
+/* =========================
+   AUTH
+========================= */
+
+function AuthPage({ onLogin }) {
+  const [mode, setMode] = useState("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const handleGoogleCredential = async (credential) => {
+    setError("");
+    setGoogleLoading(true);
+
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/google`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          idToken: credential,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.error || "Google authentication failed"
+        );
+      }
+
+      localStorage.setItem(
+        "eclipsevex_session",
+        data.token
+      );
+
+      localStorage.setItem(
+        "eclipsevex_user",
+        JSON.stringify(data.user)
+      );
+
+      onLogin(data.user);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  const startGoogleLogin = () => {
+    setError("");
+
+    if (!window.google?.accounts?.id) {
+      setError("Google Sign-In is still loading. Please try again.");
+      return;
+    }
+
+    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+
+    if (!clientId) {
+      setError("Google Sign-In is not configured in the frontend.");
+      return;
+    }
+
+    window.google.accounts.id.initialize({
+      client_id: clientId,
+      callback: (response) => {
+        if (!response?.credential) {
+          setError("Google did not return an ID token.");
+          return;
+        }
+
+        handleGoogleCredential(response.credential);
+      },
+    });
+
+    window.google.accounts.id.prompt();
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      const endpoint =
+        mode === "login"
+          ? "/api/auth/login"
+          : "/api/auth/register";
+
+      const body =
+        mode === "login"
+          ? { email, password }
+          : { name, email, password };
+
+      const response = await fetch(`${API_BASE}${endpoint}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.error || "Authentication failed"
+        );
+      }
+
+      if (mode === "login") {
+        localStorage.setItem(
+          "eclipsevex_session",
+          data.token
+        );
+
+        localStorage.setItem(
+          "eclipsevex_user",
+          JSON.stringify(data.user)
+        );
+
+        onLogin(data.user);
+      } else {
+        setMode("login");
+        setPassword("");
+        setError(
+          "Account created successfully. Please sign in."
+        );
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-logo">
+          <Logo />
+        </div>
+
+        <h1>ECLIPSEVEX AI</h1>
+
+        <p className="auth-subtitle">
+          {mode === "login"
+            ? "Sign in to your AI workspace"
+            : "Create your ECLIPSEVEX AI account"}
+        </p>
+
+        {error && (
+          <div className="auth-message">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={submit}>
+          {mode === "register" && (
+            <label>
+              Name
+              <input
+                type="text"
+                value={name}
+                onChange={(event) =>
+                  setName(event.target.value)
+                }
+                placeholder="Your name"
+                autoComplete="name"
+                required
+              />
+            </label>
+          )}
+
+          <label>
+            Email
+            <input
+              type="email"
+              value={email}
+              onChange={(event) =>
+                setEmail(event.target.value)
+              }
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
+          </label>
+
+          <label>
+            Password
+            <input
+              type="password"
+              value={password}
+              onChange={(event) =>
+                setPassword(event.target.value)
+              }
+              placeholder="At least 8 characters"
+              autoComplete={
+                mode === "login"
+                  ? "current-password"
+                  : "new-password"
+              }
+              minLength={8}
+              required
+            />
+          </label>
+
+          <button
+            className="auth-submit"
+            type="submit"
+            disabled={loading}
+          >
+            {loading
+              ? "Please wait..."
+              : mode === "login"
+                ? "Sign in"
+                : "Create account"}
+          </button>
+        </form>
+
+        {mode === "login" && (
+          <>
+            <div className="auth-divider">
+              <span>OR</span>
+            </div>
+
+            <button
+              type="button"
+              className="auth-google-button"
+              onClick={startGoogleLogin}
+              disabled={loading || googleLoading}
+            >
+              {googleLoading
+                ? "Signing in with Google..."
+                : "Continue with Google"}
+            </button>
+          </>
+        )}
+
+        <div className="auth-switch">
+          {mode === "login" ? (
+            <>
+              Don't have an account?{" "}
+              <button
+                onClick={() => {
+                  setMode("register");
+                  setError("");
+                }}
+              >
+                Create one
+              </button>
+            </>
+          ) : (
+            <>
+              Already have an account?{" "}
+              <button
+                onClick={() => {
+                  setMode("login");
+                  setError("");
+                }}
+              >
+                Sign in
+              </button>
+            </>
+          )}
+        </div>
+
+        <p className="auth-security">
+          Your password is never stored by the frontend.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* =========================
+   HOME
+========================= */
+
+function Home({ openPage }) {
+  return (
+    <>
+      <section className="hero">
+        <div className="orb">
+          <Icon name="sparkles" size={30} />
+        </div>
+
+        <p className="eyebrow">
+          YOUR INTELLIGENT AI PLATFORM
+        </p>
+
+        <h1>
+          Welcome to
+          <br />
+          <span>ECLIPSEVEX AI</span>
+        </h1>
+
+        <p className="subtitle">
+          Chat, code, create, research and work with your files
+          <br />
+          through one intelligent AI workspace.
+        </p>
+
+        <button
+          className="start-button"
+          onClick={() => openPage("Chat")}
+        >
+          Start a conversation
+          <span>→</span>
+        </button>
+      </section>
+
+      <section className="workspace">
+        <div className="section-title">
+          <h2>AI Workspace</h2>
+          <p>Choose what you want to do</p>
+        </div>
+
+        <div className="cards">
+          {features.map((feature) => (
+            <button
+              className="feature-card"
+              key={feature.name}
+              onClick={() => openPage(feature.name)}
+            >
+              <div className="feature-icon">
+                {feature.icon}
+              </div>
+
+              <div className="feature-text">
+                <h3>{feature.name}</h3>
+                <p>{feature.description}</p>
+              </div>
+
+              <span className="arrow">→</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* =========================
+   CHAT
+========================= */
+
+function MarkdownCodeBlock({ className, children }) {
+  const [copied, setCopied] = useState(false);
+
+  const code = String(children ?? "").replace(/\n$/, "");
+  const match = /language-([^\s]+)/.exec(className || "");
+  const isBlock = Boolean(match);
+
+  if (!isBlock) {
+    return (
+      <code className="message-inline-code">
+        {children}
+      </code>
+    );
+  }
+
+  const languageKey = match[1].toLowerCase();
+
+  const languageMap = {
+    js: "JavaScript",
+    javascript: "JavaScript",
+    jsx: "JSX",
+    ts: "TypeScript",
+    typescript: "TypeScript",
+    tsx: "TSX",
+    py: "Python",
+    python: "Python",
+    html: "HTML",
+    xml: "HTML",
+    css: "CSS",
+    json: "JSON",
+    bash: "Bash",
+    sh: "Shell",
+    shell: "Shell",
+    sql: "SQL",
+    java: "Java",
+    cpp: "C++",
+    c: "C",
+    go: "Go",
+    rust: "Rust",
+    php: "PHP",
+    text: "Code",
+  };
+
+  const language = languageMap[languageKey] || languageKey;
+
+  const cleanCode =
+    code.length >= 2 &&
+    code.startsWith("`") &&
+    code.endsWith("`")
+      ? code.slice(1, -1)
+      : code;
+
+
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(cleanCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1400);
+    } catch {
+      // Clipboard unavailable.
+    }
+  };
+
+  return (
+    <div className="markdown-code-block">
+      <div className="code-block-toolbar">
+        <span>{language}</span>
+
+        <button onClick={copyCode} type="button">
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+
+      <div className="markdown-code-scroll">
+        <SyntaxHighlighter
+          style={oneDark}
+          language={languageKey}
+          PreTag="div"
+          customStyle={{
+            margin: 0,
+            padding: "14px 16px",
+            background: "transparent",
+            minWidth: "max-content",
+            fontSize: "13px",
+            lineHeight: 1.65,
+          }}
+        >
+          {cleanCode}
+        </SyntaxHighlighter>
+      </div>
+    </div>
+  );
+}
+
+
+function normalizeMarkdown(text) {
+  let value = String(text ?? "");
+
+  // Repair malformed fenced code where the language and code
+  // were returned on the same line.
+  value = value.replace(
+    /```([A-Za-z0-9_+-]+)[ \t]+([^\r\n`]+(?:\r?\n[^\r\n`]*)*)```?/g,
+    (_, language, code) => {
+      const clean = code.trim();
+      return "```" + language + "\n" + clean + "\n```";
+    }
+  );
+
+  return value;
+}
+
+function MarkdownRenderer({ text }) {
+  return (
+    <ReactMarkdown
+      components={{
+        code({ className, children }) {
+          return (
+            <MarkdownCodeBlock
+              className={className}
+            >
+              {children}
+            </MarkdownCodeBlock>
+          );
+        },
+
+      }}
+    >
+      {normalizeMarkdown(text)}
+    </ReactMarkdown>
+  );
+}
+
+function MessageActions({ text }) {
+  const copyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Clipboard may be unavailable.
+    }
+  };
+
+  return (
+    <div className="message-actions">
+      <button onClick={copyMessage} title="Copy">
+        <Icon name="copy" size={15} />
+      </button>
+
+      <button title="Regenerate">
+        <Icon name="refresh" size={15} />
+      </button>
+    </div>
+  );
+}
+
+function Chat({
+  goHome,
+  openPage,
+  handleLogout,
+  user,
+  conversationId,
+  onConversationIdChange,
+}) {
+  const storageKey =
+    `eclipsevex_chat_${user.id}`;
+
+  const conversationStorageKey =
+    `eclipsevex_conversation_${user.id}`;
+
+  const [message, setMessage] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [attachmentPreviewUrl, setAttachmentPreviewUrl] = useState("");
+  const [attachmentPreviewOpen, setAttachmentPreviewOpen] = useState(false);
+  const [textEditorOpen, setTextEditorOpen] = useState(false);
+  const messageInputRef = useRef(null);
+
+  const LARGE_TEXT_THRESHOLD = 12000;
+
+  useEffect(() => {
+    if (!selectedFile || !selectedFile.type?.startsWith("image/")) {
+      setAttachmentPreviewUrl("");
+      return;
+    }
+
+    const url = URL.createObjectURL(selectedFile);
+    setAttachmentPreviewUrl(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [selectedFile]);
+
+  const [messages, setMessages] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem(storageKey) || "[]"
+      );
+    } catch {
+      return [];
+    }
+  });
+
+  const [modelOpen, setModelOpen] = useState(false);
+  const [dashboardMenuOpen, setDashboardMenuOpen] = useState(false);
+  const [historyPanelOpen, setHistoryPanelOpen] = useState(false);
+  const [model, setModel] =
+    useState("ECLIPSEVEX Auto");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify(messages)
+    );
+  }, [messages, storageKey]);
+
+  useEffect(() => {
+    if (!conversationId) return;
+
+    const token =
+      localStorage.getItem("eclipsevex_session");
+
+    if (!token) return;
+
+    let cancelled = false;
+
+    fetch(
+      `${API_BASE}/api/conversations/${encodeURIComponent(
+        conversationId
+      )}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    )
+      .then(async (response) => {
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error ||
+            "Failed to load conversation"
+          );
+        }
+
+        return data;
+      })
+      .then((data) => {
+        if (cancelled || !data.conversation) return;
+
+        setMessages((currentMessages) => {
+        const currentById = new Map(
+          currentMessages.map((item) => [item.id, item])
+        );
+
+        return (data.conversation.messages || []).map((item) => {
+          const existing = currentById.get(item.id) || currentMessages.find(
+            (message) => message.role === item.role && message.text === item.content
+          );
+
+          return {
+            id: item.id,
+            role: item.role,
+            text: item.content,
+            provider: existing?.provider || null,
+            usage: existing?.usage || null,
+            complexity: existing?.complexity || null,
+            attachment: existing?.attachment || null,
+            fileName: existing?.fileName || null,
+          };
+        });
+      })
+
+        setMessages(restoredMessages);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          console.error(
+            "Conversation load error:",
+            error
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [conversationId]);
+
+  const sendMessage = async () => {
+    const text = message.trim();
+    const file = selectedFile;
+
+    if ((!text && !file) || loading) return;
+
+    let previewUrl = null;
+
+    if (file && file.type.startsWith("image/")) {
+      previewUrl = await new Promise((resolve) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(
+          typeof reader.result === "string"
+            ? reader.result
+            : null
+        );
+
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const userMessage = {
+      id: `${Date.now()}-user`,
+      role: "user",
+      text: text || `Analyze this file: ${file.name}`,
+      fileName: file?.name || null,
+      attachment: file
+        ? {
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            size: file.size,
+            previewUrl,
+          }
+        : null,
+    };
+
+    setMessages((current) => [
+      ...current,
+      userMessage,
+    ]);
+
+    setMessage("");
+    setSelectedFile(null);
+
+    if (messageInputRef.current) {
+      messageInputRef.current.style.height = "auto";
+      messageInputRef.current.style.overflowY = "hidden";
+    }
+
+    setLoading(true);
+
+    const formData = new FormData();
+
+    if (text) {
+      formData.append("message", text);
+    }
+
+    formData.append("model", model);
+
+    if (conversationId) {
+      formData.append(
+        "conversationId",
+        conversationId
+      );
+    }
+
+    if (file) {
+      formData.append("file", file);
+    }
+
+    fetch(`${API_BASE}/api/chat`, {
+      method: "POST",
+      headers: {
+        ...(localStorage.getItem(
+          "eclipsevex_session"
+        )
+          ? {
+              Authorization:
+                `Bearer ${localStorage.getItem(
+                  "eclipsevex_session"
+                )}`,
+            }
+          : {}),
+      },
+      body: formData,
+    })
+      .then(async (response) => {
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error ||
+            "Backend request failed"
+          );
+        }
+
+        return data;
+      })
+      .then((data) => {
+        if (data.conversationId) {
+          onConversationIdChange(
+            data.conversationId
+          );
+        }
+
+        setMessages((current) => [
+          ...current,
+          {
+            id: `${Date.now()}-assistant`,
+            role: "assistant",
+            text: data.response,
+            provider: data.provider || null,
+            usage: data.usage || null,
+            complexity: data.complexity || null,
+          },
+        ]);
+      })
+      .catch((error) => {
+        console.error(
+          "ECLIPSEVEX backend error:",
+          error
+        );
+
+        setMessages((current) => [
+          ...current,
+          {
+            id: `${Date.now()}-assistant-error`,
+            role: "assistant",
+            text:
+              `I couldn't process the request: ${error.message}`,
+          },
+        ]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  const newChat = () => {
+    setMessages([]);
+    onConversationIdChange("");
+    setMessage("");
+    setLoading(false);
+  };
+
+  const useSuggestion = (text) => {
+    setMessage(text);
+  };
+
+  return (
+    <section className="chat-page">
+      <div className="chat-header">
+        <button
+          className="icon-button"
+          onClick={goHome}
+          title="Back"
+        >
+          <Icon name="back" />
+        </button>
+
+        <div className="chat-brand">
+          <Logo small />
+
+          <div>
+            <div className="chat-title">
+              ECLIPSEVEX AI
+            </div>
+
+            <button
+              className="model-selector"
+              onClick={() =>
+                setModelOpen(!modelOpen)
+              }
+            >
+              <span className="model-dot" />
+              {model}
+              <Icon
+                name="chevron"
+                size={14}
+              />
+            </button>
+
+            {modelOpen && (
+              <div className="model-menu">
+                <button
+                  onClick={() => {
+                    setModel(
+                      "ECLIPSEVEX Auto"
+                    );
+                    setModelOpen(false);
+                  }}
+                >
+                  <span className="model-dot" />
+                  <span>
+                    ECLIPSEVEX Auto
+                  </span>
+                  <small>
+                    Automatic model routing
+                  </small>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setModel(
+                      "ECLIPSEVEX Fast"
+                    );
+                    setModelOpen(false);
+                  }}
+                >
+                  <span className="model-dot purple" />
+                  <span>
+                    ECLIPSEVEX Fast
+                  </span>
+                  <small>
+                    Fast responses
+                  </small>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="chat-dashboard-menu">
+          <button
+            className="icon-button new-chat-button"
+            onClick={() =>
+              setDashboardMenuOpen(
+                !dashboardMenuOpen
+              )
+            }
+            title="Dashboard menu"
+            aria-label="Dashboard menu"
+          >
+            ☰
+          </button>
+
+          {dashboardMenuOpen && (
+            <div className="chat-dashboard-dropdown">
+              <button
+                onClick={() => {
+                  goHome();
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>⌂</span>
+                <span>Home</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openPage("Chat");
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>◉</span>
+                <span>Chat</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setHistoryPanelOpen(true);
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>↶</span>
+                <span>History</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openPage("Coding");
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>&lt;/&gt;</span>
+                <span>Coding</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openPage("Image");
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>▧</span>
+                <span>Image</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openPage("Video");
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>▶</span>
+                <span>Video</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openPage("Files");
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>□</span>
+                <span>Files</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openPage("Research");
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>⌕</span>
+                <span>Research</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  openPage("Account Settings");
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>⚙</span>
+                <span>Account Settings</span>
+              </button>
+
+              <div className="chat-dashboard-divider" />
+
+              <button
+                onClick={() => {
+                  newChat();
+                  setDashboardMenuOpen(false);
+                }}
+              >
+                <span>＋</span>
+                <span>New Chat</span>
+              </button>
+
+              <button
+                className="chat-dashboard-logout"
+                onClick={() => {
+                  setDashboardMenuOpen(false);
+                  handleLogout();
+                }}
+              >
+                <span>↪</span>
+                <span>Sign out</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="chat-messages">
+        {messages.length === 0 ? (
+          <div className="empty-chat">
+            <div className="large-avatar">
+              <span>E</span>
+              <div className="avatar-glow" />
+            </div>
+
+            <h1>How can I help?</h1>
+
+            <p>
+              Ask ECLIPSEVEX AI anything, or choose a
+              suggestion below.
+            </p>
+
+            <div className="suggestions">
+              <button
+                onClick={() =>
+                  useSuggestion(
+                    "Explain something to me step by step"
+                  )
+                }
+              >
+                <span className="suggestion-icon">
+                  ✦
+                </span>
+
+                <span>
+                  <strong>
+                    Explain something
+                  </strong>
+                  <small>
+                    Understand a topic step by step
+                  </small>
+                </span>
+              </button>
+
+              <button
+                onClick={() =>
+                  useSuggestion(
+                    "Help me write and debug code"
+                  )
+                }
+              >
+                <span className="suggestion-icon">
+                  {"</>"}
+                </span>
+
+                <span>
+                  <strong>
+                    Help me code
+                  </strong>
+                  <small>
+                    Write, debug or explain code
+                  </small>
+                </span>
+              </button>
+
+              <button
+                onClick={() =>
+                  useSuggestion(
+                    "Research this topic for me"
+                  )
+                }
+              >
+                <span className="suggestion-icon">
+                  ⌕
+                </span>
+
+                <span>
+                  <strong>
+                    Research a topic
+                  </strong>
+                  <small>
+                    Explore information with AI
+                  </small>
+                </span>
+              </button>
+
+              <button
+                onClick={() =>
+                  useSuggestion(
+                    "Analyze this file for me"
+                  )
+                }
+              >
+                <span className="suggestion-icon">
+                  □
+                </span>
+
+                <span>
+                  <strong>
+                    Analyze a file
+                  </strong>
+                  <small>
+                    Work with your documents
+                  </small>
+                </span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="conversation">
+            {messages.map((item) => (
+              <div
+                className={`message-row ${
+                  item.role === "user"
+                    ? "user-row"
+                    : "assistant-row"
+                }`}
+                key={item.id}
+              >
+<div
+                  className={`message-bubble ${
+                    item.role === "user"
+                      ? "user-bubble"
+                      : "assistant-bubble"
+                  }`}
+                >
+                  {item.role === "user" && (
+                    <div className="message-label">
+                      You
+                    </div>
+                  )}
+
+                  {item.role === "user" && item.attachment && (
+                    <div className="message-attachment">
+                      {item.attachment.previewUrl &&
+                      item.attachment.type.startsWith("image/") ? (
+                        <img
+                          src={item.attachment.previewUrl}
+                          alt={item.attachment.name}
+                          className="message-attachment-image"
+                        />
+                      ) : (
+                        <div className="message-attachment-file">
+                          <span className="message-attachment-icon">
+                            📎
+                          </span>
+                          <div>
+                            <strong>{item.attachment.name}</strong>
+                            <small>
+                              {item.attachment.type || "File"} ·{" "}
+                              {Math.max(
+                                1,
+                                Math.round(item.attachment.size / 1024)
+                              )} KB
+                            </small>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="message-text">
+                    {item.role === "assistant" ? (
+                      <MarkdownRenderer text={item.text} />
+                    ) : (
+                      item.text
+                    )}
+                  </div>
+
+                  {item.role === "assistant" && (item.usage || item.complexity) && (
+                    <div className="message-metadata">
+                      {item.provider && (
+                        <span className="message-metadata-item">
+                          {item.provider}
+                        </span>
+                      )}
+                      {item.usage?.total_tokens != null && (
+                        <span className="message-metadata-item">
+                          {item.usage.total_tokens} tokens
+                        </span>
+                      )}
+                      {item.complexity?.tier && (
+                        <span className="message-metadata-item">
+                          {item.complexity.tier}
+                        </span>
+                      )}
+                      {item.complexity?.score != null && (
+                        <span className="message-metadata-item">
+                          complexity {item.complexity.score}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {item.role === "assistant" && (
+                    <MessageActions
+                      text={item.text}
+                    />
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {loading && (
+              <div className="message-row assistant-row">
+                <div className="message-bubble assistant-bubble">
+                  <div className="message-text">
+                    <span className="typing">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {historyPanelOpen && (
+        <div
+          className="chat-history-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Chat History"
+        >
+          <div className="chat-history-panel-header">
+            <button
+              type="button"
+              className="chat-history-back"
+              onClick={() => setHistoryPanelOpen(false)}
+              title="Back to Chat"
+              aria-label="Back to Chat"
+            >
+              <Icon name="back" size={18} />
+            </button>
+
+            <strong>Chat History</strong>
+          </div>
+
+          <div className="chat-history-panel-body">
+            <History
+              user={user}
+              currentConversationId={conversationId}
+              onOpenConversation={(id) => {
+                onConversationIdChange(id);
+                setHistoryPanelOpen(false);
+              }}
+              onDeleted={() => {
+                onConversationIdChange("");
+                setHistoryPanelOpen(false);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      <div className="composer-wrapper">
+
+
+        <div className={`composer${selectedFile || message.length > LARGE_TEXT_THRESHOLD ? " composer-expanded" : ""}`}>
+          {selectedFile && (
+            <button
+              type="button"
+              className="composer-micro-preview"
+              onClick={() => setAttachmentPreviewOpen(true)}
+              title="Open preview"
+              aria-label="Open attachment preview"
+            >
+              {selectedFile.type?.startsWith("image/") &&
+              attachmentPreviewUrl ? (
+                <img
+                  src={attachmentPreviewUrl}
+                  alt=""
+                />
+              ) : (
+                <span className="composer-micro-file-shape">
+                  {selectedFile.type?.includes("pdf") ? "PDF" :
+                   selectedFile.type?.includes("word") ||
+                   selectedFile.name?.toLowerCase().endsWith(".docx") ||
+                   selectedFile.name?.toLowerCase().endsWith(".doc")
+                     ? "DOC" :
+                   selectedFile.name?.toLowerCase().endsWith(".csv")
+                     ? "CSV" :
+                   "TXT"}
+                </span>
+              )}
+            </button>
+          )}
+
+          {!selectedFile &&
+            message.length > LARGE_TEXT_THRESHOLD && (
+              <button
+                type="button"
+                className="composer-micro-preview"
+                onClick={() => setTextEditorOpen(true)}
+                title="Open text editor"
+                aria-label="Open large text editor"
+              >
+                <span className="composer-micro-code-shape">
+                  &lt;/&gt;
+                </span>
+              </button>
+            )}
+
+          {(selectedFile || message.length > LARGE_TEXT_THRESHOLD) && (
+            <button
+              type="button"
+              className="composer-micro-remove"
+              onClick={() => {
+                if (selectedFile) {
+                  setSelectedFile(null);
+                  setAttachmentPreviewOpen(false);
+                } else {
+                  setMessage("");
+                  setTextEditorOpen(false);
+                }
+              }}
+              title="Remove"
+              aria-label="Remove preview"
+            >
+              ×
+            </button>
+          )}
+
+          <input
+            id="eclipsevex-file-input"
+            type="file"
+            accept="image/*,.pdf,.doc,.docx,.csv,.txt"
+            style={{ display: "none" }}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+
+              if (file) {
+                setSelectedFile(file);
+              }
+
+              event.target.value = "";
+            }}
+          />
+
+          <button
+            className="composer-icon"
+            title="Attach file"
+            type="button"
+            onClick={() =>
+              document
+                .getElementById("eclipsevex-file-input")
+                ?.click()
+            }
+          >
+            <Icon
+              name="paperclip"
+              size={20}
+            />
+          </button>
+
+          <textarea
+            ref={messageInputRef}
+            value={message}
+            rows="1"
+            onChange={(event) => {
+              const value = event.target.value;
+              setMessage(value);
+
+              const textarea = event.target;
+              textarea.style.height = "auto";
+              textarea.style.height = `${Math.min(
+                textarea.scrollHeight,
+                260
+              )}px`;
+              textarea.style.overflowY =
+                textarea.scrollHeight > 260
+                  ? "auto"
+                  : "hidden";
+            }}
+            onKeyDown={() => {
+              // Enter always creates a new line.
+              // Messages are sent using the Send button.
+            }}
+            placeholder="Message ECLIPSEVEX AI..."
+          />
+
+          <button
+            className="composer-icon mic-button"
+            title="Voice input"
+          >
+            <Icon name="mic" size={19} />
+          </button>
+
+          <button
+            className="send-button"
+            onClick={sendMessage}
+            disabled={
+              (!message.trim() && !selectedFile) || loading
+            }
+            title="Send"
+          >
+            <Icon name="send" size={19} />
+          </button>
+        </div>
+
+        {attachmentPreviewOpen && selectedFile && (
+          <div
+            className="eclipsevex-modal-backdrop"
+            role="presentation"
+            onClick={() => setAttachmentPreviewOpen(false)}
+          >
+            <div
+              className="eclipsevex-preview-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Attachment preview"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="eclipsevex-modal-header">
+                <strong>{selectedFile.name}</strong>
+
+                <button
+                  type="button"
+                  onClick={() => setAttachmentPreviewOpen(false)}
+                  title="Close preview"
+                >
+                  ×
+                </button>
+              </div>
+
+              <div className="eclipsevex-modal-content">
+                {selectedFile.type?.startsWith("image/") &&
+                attachmentPreviewUrl ? (
+                  <img
+                    className="eclipsevex-expanded-image"
+                    src={attachmentPreviewUrl}
+                    alt={selectedFile.name}
+                  />
+                ) : (
+                  <div className="eclipsevex-expanded-file">
+                    <div className="eclipsevex-expanded-file-icon">
+                      📎
+                    </div>
+                    <strong>{selectedFile.name}</strong>
+                    <span>
+                      {selectedFile.type || "Unknown file type"}
+                    </span>
+                    <span>
+                      {Math.max(
+                        1,
+                        Math.round(selectedFile.size / 1024)
+                      )} KB
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {textEditorOpen && (
+          <div
+            className="eclipsevex-modal-backdrop"
+            role="presentation"
+            onClick={() => setTextEditorOpen(false)}
+          >
+            <div
+              className="eclipsevex-text-editor-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Large text editor"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="eclipsevex-modal-header">
+                <div>
+                  <strong>Edit large text</strong>
+                  <span className="eclipsevex-editor-count">
+                    {message.length.toLocaleString()} characters
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setTextEditorOpen(false)}
+                  title="Close editor"
+                >
+                  ×
+                </button>
+              </div>
+
+              <textarea
+                className="eclipsevex-large-text-editor"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                autoFocus
+                spellCheck="false"
+              />
+
+              <div className="eclipsevex-editor-footer">
+                <span>
+                  Edits are kept in the message composer.
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setTextEditorOpen(false)}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="composer-tools">
+          <div>
+            <button>＋ Tools</button>
+            <button>◈ Deep Research</button>
+          </div>
+
+          <span>
+            Enter to send · Shift + Enter for new line
+          </span>
+        </div>
+
+        <p className="chat-disclaimer">
+          ECLIPSEVEX AI can make mistakes. Check important
+          information.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* =========================
+   WORKSPACE
+========================= */
+
+function History({
+  user,
+  currentConversationId,
+  onOpenConversation,
+  onDeleted,
+}) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadHistory = async () => {
+    const token =
+      localStorage.getItem("eclipsevex_session");
+
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/api/conversations`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+          "Failed to load conversation history"
+        );
+      }
+
+      setItems(
+        Array.isArray(data.conversations)
+          ? data.conversations
+          : []
+      );
+    } catch (error) {
+      console.error(
+        "Conversation history error:",
+        error
+      );
+
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadHistory();
+  }, []);
+
+  const formatDate = (value) => {
+    if (!value) return "";
+
+    try {
+      return new Intl.DateTimeFormat(
+        undefined,
+        {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }
+      ).format(new Date(value));
+    } catch {
+      return "";
+    }
+  };
+
+  const openConversation = (id) => {
+    onOpenConversation(id);
+  };
+
+  const deleteConversation = async (id) => {
+    if (
+      !window.confirm(
+        "Delete this conversation permanently?"
+      )
+    ) {
+      return;
+    }
+
+    const token =
+      localStorage.getItem("eclipsevex_session");
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/api/conversations/${encodeURIComponent(id)}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+          "Failed to delete conversation"
+        );
+      }
+
+      setItems((current) =>
+        current.filter(
+          (item) => item.id !== id
+        )
+      );
+
+      if (id === currentConversationId) {
+        onDeleted();
+      }
+    } catch (error) {
+      console.error(
+        "Conversation delete error:",
+        error
+      );
+
+      setError(error.message);
+    }
+  };
+
+  return (
+    <section className="history-page">
+      <div className="history-header">
+        <div>
+          <p className="history-eyebrow">
+            CONVERSATIONS
+          </p>
+
+          <h1>Chat History</h1>
+
+          <p>
+            Open a previous conversation or remove
+            it from your saved history.
+          </p>
+        </div>
+
+        <button
+          className="history-refresh"
+          onClick={loadHistory}
+          disabled={loading}
+        >
+          ↻ Refresh
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="history-empty">
+          <strong>Loading history...</strong>
+          <span>Retrieving your saved conversations.</span>
+        </div>
+      ) : error ? (
+        <div className="history-empty history-error">
+          <strong>Couldn't load history</strong>
+          <span>{error}</span>
+
+          <button
+            className="history-refresh"
+            onClick={loadHistory}
+          >
+            Try again
+          </button>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="history-empty">
+          <strong>No saved conversations yet</strong>
+          <span>
+            Start a chat and it will appear here
+            automatically.
+          </span>
+        </div>
+      ) : (
+        <div className="history-list">
+          {items.map((item) => (
+            <article
+              className={
+                item.id === currentConversationId
+                  ? "history-card current"
+                  : "history-card"
+              }
+              key={item.id}
+            >
+              <button
+                className="history-card-main"
+                onClick={() =>
+                  openConversation(item.id)
+                }
+              >
+                <div className="history-card-icon">
+                  💬
+                </div>
+
+                <div className="history-card-content">
+                  <strong>{item.title}</strong>
+
+                  <span>
+                    {item.preview ||
+                      "No message preview"}
+                  </span>
+
+                  <small>
+                    {formatDate(item.updatedAt)}
+                    {" · "}
+                    {item.messageCount}{" "}
+                    {item.messageCount === 1
+                      ? "message"
+                      : "messages"}
+                  </small>
+                </div>
+              </button>
+
+              <button
+                className="history-delete"
+                onClick={() =>
+                  deleteConversation(item.id)
+                }
+                aria-label="Delete conversation"
+                title="Delete conversation"
+              >
+                🗑
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function WorkspacePage({ name, goHome }) {
+  const descriptions = {
+    Coding:
+      "Write, debug and understand code with ECLIPSEVEX AI.",
+    Image:
+      "Create and manage AI image generation workflows.",
+    Video:
+      "Create and manage AI video generation workflows.",
+    Files:
+      "Upload and analyze documents and files.",
+    Research:
+      "Research topics and organize useful information.",
+  };
+
+  return (
+    <section className="coming-soon">
+      <div className="orb">
+        <Icon name="sparkles" size={30} />
+      </div>
+
+      <h1>{name}</h1>
+
+      <p>
+        {descriptions[name] ||
+          `${name} workspace is being built for ECLIPSEVEX AI.`}
+      </p>
+
+      <button
+        className="start-button"
+        onClick={goHome}
+      >
+        ← Back to Home
+      </button>
+    </section>
+  );
+}
+
+/* =========================
+   APP
+========================= */
+
+
+function AccountSettings({
+  user,
+  handleLogout,
+  onBackToChat,
+}) {
+  const initial =
+    user?.name?.charAt(0)?.toUpperCase() || "E";
+
+  return (
+    <section className="account-settings-page">
+      <div className="account-settings-shell">
+
+        <div className="account-settings-topbar">
+          <button
+            type="button"
+            className="account-back-button"
+            onClick={onBackToChat}
+          >
+            <span>←</span>
+            <span>Back to Chat</span>
+          </button>
+
+          <div className="account-settings-status">
+            <span className="account-status-dot" />
+            <span>Account</span>
+          </div>
+        </div>
+
+        <header className="account-settings-header">
+          <div>
+            <span className="account-settings-eyebrow">
+              ECLIPSEVEX AI
+            </span>
+
+            <h1>Account Settings</h1>
+
+            <p>
+              Manage your profile, security, and account session.
+            </p>
+          </div>
+        </header>
+
+        <div className="account-settings-grid">
+
+          <section className="account-profile-hero">
+            <div className="account-profile-avatar">
+              {initial}
+            </div>
+
+            <div className="account-profile-main">
+              <span className="account-profile-label">
+                ECLIPSEVEX ACCOUNT
+              </span>
+
+              <h2>
+                {user?.name || "ECLIPSEVEX User"}
+              </h2>
+
+              <p>
+                {user?.email || "Email not available"}
+              </p>
+
+              <div className="account-profile-badge">
+                <span className="account-status-dot" />
+                Authenticated
+              </div>
+            </div>
+          </section>
+
+          <section className="account-settings-card">
+            <div className="account-settings-card-header">
+              <div>
+                <span className="account-section-kicker">
+                  PROFILE
+                </span>
+                <h2>Personal information</h2>
+                <p>
+                  Your current ECLIPSEVEX AI account information.
+                </p>
+              </div>
+            </div>
+
+            <div className="account-settings-fields">
+
+              <div className="account-settings-field">
+                <div className="account-field-icon">A</div>
+
+                <div>
+                  <span>Name</span>
+                  <strong>
+                    {user?.name || "Not provided"}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="account-settings-field">
+                <div className="account-field-icon">@</div>
+
+                <div>
+                  <span>Email address</span>
+                  <strong>
+                    {user?.email || "Not provided"}
+                  </strong>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <section className="account-settings-card">
+            <div className="account-settings-card-header">
+              <div>
+                <span className="account-section-kicker">
+                  SECURITY
+                </span>
+                <h2>Session security</h2>
+                <p>
+                  Your current session is protected by the
+                  ECLIPSEVEX authentication system.
+                </p>
+              </div>
+            </div>
+
+            <div className="account-security-panel">
+              <div className="account-security-icon">
+                ✓
+              </div>
+
+              <div>
+                <strong>Authenticated session</strong>
+                <span>
+                  You are currently signed in securely.
+                </span>
+              </div>
+
+              <span className="account-security-active">
+                Active
+              </span>
+            </div>
+          </section>
+
+          <section className="account-settings-card account-actions-card">
+            <div className="account-settings-card-header">
+              <div>
+                <span className="account-section-kicker">
+                  ACCOUNT
+                </span>
+                <h2>Account actions</h2>
+                <p>
+                  Return to your workspace or sign out of this
+                  ECLIPSEVEX AI session.
+                </p>
+              </div>
+            </div>
+
+            <div className="account-actions-row">
+              <button
+                type="button"
+                className="account-primary-action"
+                onClick={onBackToChat}
+              >
+                <span>←</span>
+                Back to Chat
+              </button>
+
+              <button
+                type="button"
+                className="account-signout-button"
+                onClick={handleLogout}
+              >
+                Sign out
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [checkingAuth, setCheckingAuth] =
+    useState(true);
+  const [active, setActive] =
+    useState("Home");
+
+  const [currentConversationId, setCurrentConversationId] =
+    useState("");
+
+  useEffect(() => {
+    const token = localStorage.getItem(
+      "eclipsevex_session"
+    );
+
+    if (!token) {
+      setCheckingAuth(false);
+      return;
+    }
+
+    fetch(`${API_BASE}/api/auth/me`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(
+            "Session expired"
+          );
+        }
+
+        return response.json();
+      })
+      .then((data) => {
+        if (!data.success) {
+          throw new Error(
+            "Invalid session"
+          );
+        }
+
+        setUser(data.user);
+
+        try {
+          setCurrentConversationId(
+            localStorage.getItem(
+              `eclipsevex_conversation_${data.user.id}`
+            ) || ""
+          );
+        } catch {
+          setCurrentConversationId("");
+        }
+
+        localStorage.setItem(
+          "eclipsevex_user",
+          JSON.stringify(data.user)
+        );
+      })
+      .catch(() => {
+        localStorage.removeItem(
+          "eclipsevex_session"
+        );
+
+        localStorage.removeItem(
+          "eclipsevex_user"
+        );
+
+        setUser(null);
+      })
+      .finally(() => {
+        setCheckingAuth(false);
+      });
+  }, []);
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem(
+      "eclipsevex_session"
+    );
+
+    try {
+      await fetch(
+        `${API_BASE}/api/auth/logout`,
+        {
+          method: "POST",
+          headers: token
+            ? {
+                Authorization:
+                  `Bearer ${token}`,
+              }
+            : {},
+        }
+      );
+    } catch {
+      // Local logout still happens.
+    }
+
+    localStorage.removeItem(
+      "eclipsevex_session"
+    );
+
+    localStorage.removeItem(
+      "eclipsevex_user"
+    );
+
+    setUser(null);
+    setActive("Home");
+  };
+
+  if (checkingAuth) {
+    return (
+      <div className="auth-loading">
+        <Logo />
+        <h2>ECLIPSEVEX AI</h2>
+        <p>Checking your session...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthPage
+        onLogin={(loggedInUser) => {
+          setUser(loggedInUser);
+
+          try {
+            setCurrentConversationId(
+              localStorage.getItem(
+                `eclipsevex_conversation_${loggedInUser.id}`
+              ) || ""
+            );
+          } catch {
+            setCurrentConversationId("");
+          }
+
+          setActive("Home");
+        }}
+      />
+    );
+  }
+
+  const openPage = (page) => {
+    setActive(page);
+  };
+
+  const goHome = () => {
+    setActive("Home");
+  };
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="logo">
+          <Logo />
+
+          <div>
+            <div className="logo-name">
+              ECLIPSEVEX
+            </div>
+
+            <div className="logo-ai">
+              AI
+            </div>
+          </div>
+        </div>
+
+        <nav>
+          <button
+            className={
+              active === "Home"
+                ? "nav active"
+                : "nav"
+            }
+            onClick={goHome}
+          >
+            🏠 <span>Home</span>
+          </button>
+
+          <button
+            className={
+              active === "Chat"
+                ? "nav active"
+                : "nav"
+            }
+            onClick={() =>
+              openPage("Chat")
+            }
+          >
+            💬 <span>Chat</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() =>
+              openPage("Coding")
+            }
+          >
+            💻 <span>Coding</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() =>
+              openPage("Image")
+            }
+          >
+            🎨 <span>Image</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() =>
+              openPage("Video")
+            }
+          >
+            🎬 <span>Video</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() =>
+              openPage("Files")
+            }
+          >
+            📁 <span>Files</span>
+          </button>
+
+          <button
+            className={
+              active === "History"
+                ? "nav active"
+                : "nav"
+            }
+            onClick={() =>
+              openPage("History")
+            }
+          >
+            📚 <span>History</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() =>
+              openPage("Research")
+            }
+          >
+            🔎 <span>Research</span>
+          </button>
+        </nav>
+
+        <div className="sidebar-account">
+          <div className="account-avatar">
+            {user.name?.charAt(0)?.toUpperCase() ||
+              "E"}
+          </div>
+
+          <div className="account-info">
+            <strong>{user.name}</strong>
+            <small>{user.email}</small>
+          </div>
+        </div>
+
+        <button
+          className="settings"
+          onClick={handleLogout}
+        >
+          🚪 <span>Sign out</span>
+        </button>
+      </aside>
+
+      <main className="main">
+        {active !== "Chat" && (
+          <header className="topbar">
+            <div className="mobile-logo">
+              <Logo />
+              <strong>
+                ECLIPSEVEX AI
+              </strong>
+            </div>
+
+            <div className="status">
+              <span className="status-dot" />
+              AI System Ready
+            </div>
+          </header>
+        )}
+
+        {active === "Home" && (
+          <Home
+            openPage={openPage}
+          />
+        )}
+
+        {active === "Chat" && (
+          <Chat
+            goHome={goHome}
+            openPage={openPage}
+            handleLogout={handleLogout}
+            user={user}
+            conversationId={currentConversationId}
+            onConversationIdChange={
+              setCurrentConversationId
+            }
+          />
+        )}
+
+        {active === "Account Settings" && (
+          <AccountSettings
+            user={user}
+            handleLogout={handleLogout}
+            onBackToChat={() => setActive("Chat")}
+          />
+        )}
+
+        {active === "History" && (
+          <History
+            user={user}
+            currentConversationId={
+              currentConversationId
+            }
+            onOpenConversation={(id) => {
+              setCurrentConversationId(id);
+              setActive("Chat");
+            }}
+            onDeleted={() => {
+              setCurrentConversationId("");
+              setActive("Chat");
+            }}
+          />
+        )}
+
+        {active !== "Home" &&
+          active !== "Chat" &&
+          active !== "History" && (
+            <WorkspacePage
+              name={active}
+              goHome={goHome}
+            />
+          )}
+      </main>
+    </div>
+  );
+}
+
+export default App;

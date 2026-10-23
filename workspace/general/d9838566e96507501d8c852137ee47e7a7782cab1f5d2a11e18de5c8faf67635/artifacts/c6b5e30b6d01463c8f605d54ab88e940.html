@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI - Command Center & Chat</title>
+    <style>
+        :root {
+            --bg-base: #0a0e17;
+            --bg-surface: #111827;
+            --bg-card: #1f2937;
+            --bg-hover: #374151;
+            --border-color: #374151;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-violet: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-width: 260px;
+            --header-height: 64px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.18);
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f3f4f6;
+            --bg-surface: #ffffff;
+            --bg-card: #f9fafb;
+            --bg-hover: #e5e7eb;
+            --border-color: #d1d5db;
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --accent-cyan: #0891b2;
+            --accent-purple: #7c3aed;
+            --accent-violet: #6d28d9;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .app-layout {
+            display: flex;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            min-height: 85vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-menu {
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-hover);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(139, 92, 246, 0.15));
+            color: var(--accent-cyan);
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-base);
+            min-width: 0;
+        }
+
+        /* Header */
+        .header {
+            height: var(--header-height);
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .header-search {
+            position: relative;
+            width: 320px;
+        }
+
+        .header-search input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .header-search input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .header-search svg {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 16px;
+            height: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+        }
+
+        .badge-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+        }
+
+        /* Views Body */
+        .view-container {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+            display: none;
+        }
+
+        .view-container.active {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .metric-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .metric-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .metric-change {
+            font-size: 0.8rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* Dashboard Sections */
+        .card-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Lists and Tables */
+        .activity-list, .project-list, .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .activity-item, .project-item, .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        .activity-info, .project-info, .task-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .activity-text, .task-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .activity-time, .task-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge.active { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); }
+        .status-badge.completed { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-badge.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            width: 120px;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 4px;
+        }
+
+        /* Chat System UI inside View */
+        .chat-layout {
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .chat-bubble.ai {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-top-left-radius: 2px;
+        }
+
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: white;
+            border-top-right-radius: 2px;
+        }
+
+        .chat-input-bar {
+            padding: 16px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input-bar input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .chat-input-bar input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        /* Modals & Notifications Drawer */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-title { font-size: 1.2rem; font-weight: 600; }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Notifications Panel */
+        .notifications-drawer {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            width: 320px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: none;
+            flex-direction: column;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .notifications-drawer.open { display: flex; }
+
+        .notif-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notif-body {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notif-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .notif-item span { color: var(--text-muted); font-size: 0.75rem; }
+
+        @media(max-width: 768px) {
+            .app-layout { flex-direction: column; min-height: 100vh; }
+            .sidebar { width: 100%; height: auto; flex-direction: row; overflow-x: auto; }
+            .sidebar-brand { display: none; }
+            .sidebar-menu { flex-direction: row; padding: 12px; }
+            .header { padding: 0 16px; }
+            .header-search { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">ECLIPSEVEX AI</div>
+        <nav class="sidebar-menu">
+            <button class="nav-item active" onclick="switchView('overview', this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                Overview
+            </button>
+            <button class="nav-item" onclick="switchView('chat', this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                AI Chat
+            </button>
+            <button class="nav-item" onclick="switchView('projects', this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                Projects
+            </button>
+            <button class="nav-item" onclick="switchView('tasks', this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                Task Manager
+            </button>
+            <button class="nav-item" onclick="switchView('activity', this)">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Activity Log
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-search">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="globalSearch" placeholder="Search projects, tasks, activity..." oninput="handleSearch(event)">
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="toggleNotifications()" title="Notifications">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <div class="badge-dot"></div>
+                </button>
+                <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">
+                    <svg id="themeIcon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Overview View -->
+        <div id="view-overview" class="view-container active">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-title">Active Projects</span>
+                    <span class="metric-value" id="statActiveProjects">4</span>
+                    <span class="metric-change">+1 this week</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-title">Tasks Completed</span>
+                    <span class="metric-value" id="statCompletedTasks">18</span>
+                    <span class="metric-change">+4 today</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-title">Pending Tasks</span>
+                    <span class="metric-value" id="statPendingTasks">3</span>
+                    <span class="metric-change">-2 since yesterday</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-title">System Health</span>
+                    <span class="metric-value">99.9%</span>
+                    <span class="metric-change">Optimal</span>
+                </div>
+            </div>
+
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">Recent Activity</h3>
+                </div>
+                <div class="activity-list" id="overviewActivityList">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat View -->
+        <div id="view-chat" class="view-container">
+            <div class="chat-layout">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-bubble ai">Hello! I am ECLIPSEVEX AI. How can I help you manage your projects or tasks today?</div>
+                </div>
+                <div class="chat-input-bar">
+                    <input type="text" id="chatInput" placeholder="Type a message to ECLIPSEVEX AI..." onkeypress="handleChatKey(event)">
+                    <button class="btn-primary" onclick="sendChatMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects View -->
+        <div id="view-projects" class="view-container">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">Active Projects</h3>
+                </div>
+                <div class="project-list" id="projectsListContainer">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Manager View -->
+        <div id="view-tasks" class="view-container">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">Task Management</h3>
+                    <button class="btn-primary" onclick="openAddTaskModal()">+ Add Task</button>
+                </div>
+                <div class="task-list" id="taskListContainer">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log View -->
+        <div id="view-activity" class="view-container">
+            <div class="card-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">System Activity Log</h3>
+                </div>
+                <div class="activity-list" id="fullActivityList">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal-overlay" id="addTaskModal">
+    <div class="modal-card">
+        <h3 class="modal-title">Create New Task</h3>
+        <input type="text" id="newTaskName" class="modal-input" placeholder="Task title...">
+        <input type="text" id="newTaskSub" class="modal-input" placeholder="Project / Category...">
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeAddTaskModal()">Cancel</button>
+            <button class="btn-primary" onclick="confirmAddTask()">Add Task</button>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications Drawer -->
+<div class="notifications-drawer" id="notificationsDrawer">
+    <div class="notif-header">
+        <span>Notifications</span>
+        <button class="btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;" onclick="toggleNotifications()">Close</button>
+    </div>
+    <div class="notif-body" id="notifBody">
+        <div class="notif-item">Neural core initialized successfully. <span>10m ago</span></div>
+        <div class="notif-item">Project Alpha milestone reached. <span>1h ago</span></div>
+        <div class="notif-item">System security sync complete. <span>3h ago</span></div>
+    </div>
+</div>
+
+<script>
+    // State Management
+    let state = {
+        theme: localStorage.getItem('eclipsevex_theme') || 'dark',
+        tasks: [
+            { id: 1, title: 'Implement OAuth authentication', sub: 'Security Core', completed: true },
+            { id: 2, title: 'Optimize neural query response time', sub: 'AI Engine', completed: false },
+            { id: 3, title: 'Refactor mobile dashboard layout', sub: 'Frontend UI', completed: false },
+            { id: 4, title: 'Deploy v2.4 updates to cluster', sub: 'DevOps', completed: false }
+        ],
+        projects: [
+            { name: 'Neural Core v3', status: 'Active', progress: 85, sub: 'AI Processing Engine' },
+            { name: 'Autonomous API Gateway', status: 'Active', progress: 60, sub: 'Microservices' },
+            { name: 'Quantum UI Redesign', status: 'Completed', progress: 100, sub: 'Design System' },
+            { name: 'Security Matrix Audit', status: 'Pending', progress: 30, sub: 'Compliance' }
+        ],
+        activity: [
+            { text: 'Completed task: Implement OAuth authentication', time: '12m ago' },
+            { text: 'New project initialized: Neural Core v3', time: '1h ago' },
+            { text: 'System configuration updated by Admin', time: '3h ago' },
+            { text: 'Database index optimized successfully', time: '5h ago' },
+            { text: 'User permissions modified for workspace', time: 'Yesterday' },
+            { text: 'Automated backup completed without errors', time: 'Yesterday' }
+        ]
+    };
+
+    // Initialize Theme
+    document.documentElement.setAttribute('data-theme', state.theme);
+
+    function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        localStorage.setItem('eclipsevex_theme', state.theme);
+    }
+
+    // View Switching
+    function switchView(viewId, btnElement) {
+        document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+        document.getElementById('view-' + viewId).classList.add('active');
+        btnElement.classList.add('active');
+    }
+
+    // Render Data
+    function renderApp() {
+        // Render Metrics
+        const completedCount = state.tasks.filter(t => t.completed).length;
+        const pendingCount = state.tasks.filter(t => t.completed === false).length;
+        document.getElementById('statCompletedTasks').innerText = completedCount;
+        document.getElementById('statPendingTasks').innerText = pendingCount;
+        document.getElementById('statActiveProjects').innerText = state.projects.filter(p => p.status === 'Active').length;
+
+        // Render Tasks
+        const taskContainer = document.getElementById('taskListContainer');
+        if (state.tasks.length === 0) {
+            taskContainer.innerHTML = '<div style="color:var(--text-muted); text-align:center; padding:20px;">No tasks available.</div>';
+        } else {
+            taskContainer.innerHTML = state.tasks.map(t => `
+                <div class="task-item">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTask(${t.id})" style="width:18px; height:18px; cursor:pointer;">
+                        <div class="task-info">
+                            <span class="task-name" style="${t.completed ? 'text-decoration: line-through; opacity: 0.6;' : ''}">${t.title}</span>
+                            <span class="task-sub">${t.sub}</span>
+                        </div>
+                    </div>
+                    <button class="btn-secondary" style="color:var(--danger); border-color:var(--danger); padding:4px 10px; font-size:0.8rem;" onclick="deleteTask(${t.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        // Render Projects
+        const projContainer = document.getElementById('projectsListContainer');
+        projContainer.innerHTML = state.projects.map(p => `
+            <div class="project-item">
+                <div class="project-info">
+                    <span class="task-name">${p.name}</span>
+                    <span class="task-sub">${p.sub}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:20px;">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" style="width: ${p.progress}%;"></div>
+                    </div>
+                    <span class="status-badge ${p.status.toLowerCase()}">${p.status}</span>
+                </div>
+            </div>
+        `).join('');
+
+        // Render Activity
+        const actHtml = state.activity.map(a => `
+            <div class="activity-item">
+                <div class="activity-info">
+                    <span class="activity-text">${a.text}</span>
+                    <span class="activity-time">${a.time}</span>
+                </div>
+            </div>
+        `).join('');
+        document.getElementById('overviewActivityList').innerHTML = actHtml;
+        document.getElementById('fullActivityList').innerHTML = actHtml;
+    }
+
+    // Task Actions
+    function toggleTask(id) {
+        const task = state.tasks.find(t => t.id === id);
+        if (task) {
+            task.completed = !task.completed;
+            renderApp();
+        }
+    }
+
+    function deleteTask(id) {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        renderApp();
+    }
+
+    function openAddTaskModal() {
+        document.getElementById('newTaskName').value = '';
+        document.getElementById('newTaskSub').value = '';
+        document.getElementById('addTaskModal').classList.add('open');
+    }
+
+    function closeAddTaskModal() {
+        document.getElementById('addTaskModal').classList.remove('open');
+    }
+
+    function confirmAddTask() {
+        const title = document.getElementById('newTaskName').value.trim();
+        const sub = document.getElementById('newTaskSub').value.trim() || 'General';
+        if (!title) return;
+
+        state.tasks.unshift({
+            id: Date.now(),
+            title: title,
+            sub: sub,
+            completed: false
+        });
+
+        state.activity.unshift({
+            text: `Created task: ${title}`,
+            time: 'Just now'
+        });
+
+        closeAddTaskModal();
+        renderApp();
+    }
+
+    // Notifications & Drawer
+    function toggleNotifications() {
+        const drawer = document.getElementById('notificationsDrawer');
+        drawer.classList.toggle('open');
+    }
+
+    // Search filter
+    function handleSearch(e) {
+        const query = e.target.value.toLowerCase();
+        // Simple filter effect on active view items
+        const items = document.querySelectorAll('.task-item, .project-item, .activity-item');
+        items.forEach(item => {
+            const text = item.innerText.toLowerCase();
+            item.style.display = text.includes(query) ? 'flex' : 'none';
+        });
+    }
+
+    // Chat System Logic with Typebar & Input support
+    function handleChatKey(e) {
+        if (e.key === 'Enter') {
+            sendChatMessage();
+        }
+    }
+
+    function sendChatMessage() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const chatMessages = document.getElementById('chatMessages');
+
+        // Append User Message
+        chatMessages.innerHTML += `<div class="chat-bubble user">${escapeHtml(text)}</div>`;
+        input.value = '';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // Simulate AI Response
+        setTimeout(() => {
+            let aiReply = "I've processed your command and updated the active workspace parameters.";
+            const lower = text.toLowerCase();
+            if (lower.includes('task') || lower.includes('todo')) {
+                aiReply = `You currently have ${state.tasks.filter(t => !t.completed).length} pending tasks in your queue.`;
+            } else if (lower.includes('project') || lower.includes('status')) {
+                aiReply = `All systems nominal. ${state.projects.filter(p => p.status === 'Active').length} active projects running smoothly.`;
+            } else if (lower.includes('hello') || lower.includes('hi')) {
+                aiReply = "Greetings! ECLIPSEVEX AI command center is online and ready.";
+            }
+
+            chatMessages.innerHTML += `<div class="chat-bubble ai">${aiReply}</div>`;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }, 500);
+    }
+
+    function escapeHtml(string) {
+        return string.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Initial render
+    renderApp();
+</script>
+
+</body>
+</html>

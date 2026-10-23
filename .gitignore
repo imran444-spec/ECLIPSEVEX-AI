@@ -1,0 +1,5 @@
+node_modules/
+*.bak*
+*.backup*
+backend/server.js.*
+backups/

@@ -1,0 +1,720 @@
+import { useState } from "react";
+import "./index.css";
+
+const features = [
+  {
+    icon: "💬",
+    name: "Chat",
+    description: "Talk with ECLIPSEVEX AI",
+  },
+  {
+    icon: "💻",
+    name: "Coding",
+    description: "Build and debug code",
+  },
+  {
+    icon: "🎨",
+    name: "Image",
+    description: "Create AI images",
+  },
+  {
+    icon: "🎬",
+    name: "Video",
+    description: "Create AI videos",
+  },
+  {
+    icon: "📁",
+    name: "Files",
+    description: "Analyze your files",
+  },
+  {
+    icon: "🔎",
+    name: "Research",
+    description: "Research with AI",
+  },
+];
+
+function Icon({ name, size = 20 }) {
+  const icons = {
+    back: (
+      <>
+        <path d="M19 12H5" />
+        <path d="m12 19-7-7 7-7" />
+      </>
+    ),
+
+    plus: (
+      <>
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </>
+    ),
+
+    send: (
+      <>
+        <path d="M22 2 11 13" />
+        <path d="m22 2-7 20-4-9-9-4Z" />
+      </>
+    ),
+
+    paperclip: (
+      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 1 1-2.83-2.83l8.49-8.48" />
+    ),
+
+    mic: (
+      <>
+        <rect x="9" y="2" width="6" height="12" rx="3" />
+        <path d="M5 10a7 7 0 0 0 14 0" />
+        <path d="M12 21v-4" />
+        <path d="M8 21h8" />
+      </>
+    ),
+
+    copy: (
+      <>
+        <rect x="9" y="9" width="11" height="11" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </>
+    ),
+
+    refresh: (
+      <>
+        <path d="M20 11a8.1 8.1 0 0 0-15.5-2" />
+        <path d="M4 4v5h5" />
+        <path d="M4 13a8.1 8.1 0 0 0 15.5 2" />
+        <path d="M20 20v-5h-5" />
+      </>
+    ),
+
+    chevron: <path d="m6 9 6 6 6-6" />,
+
+    sparkles: (
+      <>
+        <path d="m12 3-1.2 4.3a3 3 0 0 1-2.1 2.1L4.5 10.5l4.2 1.2a3 3 0 0 1 2.1 2.1L12 18l1.2-4.2a3 3 0 0 1 2.1-2.1l4.2-1.2-4.2-1.1a3 3 0 0 1-2.1-2.1Z" />
+        <path d="m19 3-.5 1.8a1.5 1.5 0 0 1-1 1L16 6.2l1.5.4a1.5 1.5 0 0 1 1 1L19 9l.5-1.4a1.5 1.5 0 0 1-1-1l-1.5-.4 1.5-.4a1.5 1.5 0 0 1 1-1Z" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
+
+function Logo({ small = false }) {
+  return (
+    <div className={small ? "mini-avatar" : "logo-mark"}>
+      E
+    </div>
+  );
+}
+
+function Home({ openPage }) {
+  return (
+    <>
+      <section className="hero">
+        <div className="orb">
+          <Icon name="sparkles" size={30} />
+        </div>
+
+        <p className="eyebrow">YOUR INTELLIGENT AI PLATFORM</p>
+
+        <h1>
+          Welcome to
+          <br />
+          <span>ECLIPSEVEX AI</span>
+        </h1>
+
+        <p className="subtitle">
+          Chat, code, create, research and work with your files
+          <br />
+          through one intelligent AI workspace.
+        </p>
+
+        <button
+          className="start-button"
+          onClick={() => openPage("Chat")}
+        >
+          Start a conversation
+          <span>→</span>
+        </button>
+      </section>
+
+      <section className="workspace">
+        <div className="section-title">
+          <h2>AI Workspace</h2>
+          <p>Choose what you want to do</p>
+        </div>
+
+        <div className="cards">
+          {features.map((feature) => (
+            <button
+              className="feature-card"
+              key={feature.name}
+              onClick={() => openPage(feature.name)}
+            >
+              <div className="feature-icon">
+                {feature.icon}
+              </div>
+
+              <div className="feature-text">
+                <h3>{feature.name}</h3>
+                <p>{feature.description}</p>
+              </div>
+
+              <span className="arrow">→</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function MessageActions({ text }) {
+  const copyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Clipboard may be unavailable.
+    }
+  };
+
+  return (
+    <div className="message-actions">
+      <button onClick={copyMessage} title="Copy">
+        <Icon name="copy" size={15} />
+      </button>
+
+      <button title="Regenerate">
+        <Icon name="refresh" size={15} />
+      </button>
+    </div>
+  );
+}
+
+function Chat({ goHome }) {
+  const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [modelOpen, setModelOpen] = useState(false);
+  const [model, setModel] = useState("ECLIPSEVEX Auto");
+  const [loading, setLoading] = useState(false);
+
+  const sendMessage = () => {
+    const text = message.trim();
+
+    if (!text || loading) return;
+
+    const userMessage = {
+      id: `${Date.now()}-user`,
+      role: "user",
+      text,
+    };
+
+    setMessages((current) => [...current, userMessage]);
+    setMessage("");
+    setLoading(true);
+
+    fetch(`${window.location.protocol}//${window.location.hostname}:3000/api/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        message: text,
+        model,
+      }),
+    })
+      .then(async (response) => {
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Backend request failed");
+        }
+
+        return data;
+      })
+      .then((data) => {
+        const assistantMessage = {
+          id: `${Date.now()}-assistant`,
+          role: "assistant",
+          text: data.response,
+        };
+
+        setMessages((current) => [
+          ...current,
+          assistantMessage,
+        ]);
+      })
+      .catch((error) => {
+        console.error("ECLIPSEVEX backend error:", error);
+
+        setMessages((current) => [
+          ...current,
+          {
+            id: `${Date.now()}-assistant-error`,
+            role: "assistant",
+            text:
+              "I couldn't connect to the ECLIPSEVEX AI backend. Please make sure the backend is running on port 3000.",
+          },
+        ]);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
+
+  const newChat = () => {
+    setMessages([]);
+    setMessage("");
+    setLoading(false);
+  };
+
+  const useSuggestion = (text) => {
+    setMessage(text);
+  };
+
+  return (
+    <section className="chat-page">
+      <div className="chat-header">
+        <button
+          className="icon-button"
+          onClick={goHome}
+          title="Back"
+        >
+          <Icon name="back" />
+        </button>
+
+        <div className="chat-brand">
+          <Logo small />
+
+          <div>
+            <div className="chat-title">
+              ECLIPSEVEX AI
+            </div>
+
+            <button
+              className="model-selector"
+              onClick={() => setModelOpen(!modelOpen)}
+            >
+              <span className="model-dot" />
+              {model}
+              <Icon name="chevron" size={14} />
+            </button>
+
+            {modelOpen && (
+              <div className="model-menu">
+                <button
+                  onClick={() => {
+                    setModel("ECLIPSEVEX Auto");
+                    setModelOpen(false);
+                  }}
+                >
+                  <span className="model-dot" />
+                  <span>ECLIPSEVEX Auto</span>
+                  <small>Automatic model routing</small>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setModel("ECLIPSEVEX Fast");
+                    setModelOpen(false);
+                  }}
+                >
+                  <span className="model-dot purple" />
+                  <span>ECLIPSEVEX Fast</span>
+                  <small>Fast responses</small>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <button
+          className="icon-button new-chat-button"
+          onClick={newChat}
+          title="New chat"
+        >
+          <Icon name="plus" />
+        </button>
+      </div>
+
+      <div className="chat-messages">
+        {messages.length === 0 ? (
+          <div className="empty-chat">
+            <div className="large-avatar">
+              <span>E</span>
+              <div className="avatar-glow" />
+            </div>
+
+            <h1>How can I help?</h1>
+
+            <p>
+              Ask ECLIPSEVEX AI anything, or choose a
+              suggestion below.
+            </p>
+
+            <div className="suggestions">
+              <button
+                onClick={() =>
+                  useSuggestion("Explain something to me step by step")
+                }
+              >
+                <span className="suggestion-icon">✦</span>
+
+                <span>
+                  <strong>Explain something</strong>
+                  <small>
+                    Understand a topic step by step
+                  </small>
+                </span>
+              </button>
+
+              <button
+                onClick={() =>
+                  useSuggestion("Help me write and debug code")
+                }
+              >
+                <span className="suggestion-icon">
+                  {"</>"}
+                </span>
+
+                <span>
+                  <strong>Help me code</strong>
+                  <small>
+                    Write, debug or explain code
+                  </small>
+                </span>
+              </button>
+
+              <button
+                onClick={() =>
+                  useSuggestion("Research this topic for me")
+                }
+              >
+                <span className="suggestion-icon">⌕</span>
+
+                <span>
+                  <strong>Research a topic</strong>
+                  <small>
+                    Explore information with AI
+                  </small>
+                </span>
+              </button>
+
+              <button
+                onClick={() =>
+                  useSuggestion("Analyze this file for me")
+                }
+              >
+                <span className="suggestion-icon">□</span>
+
+                <span>
+                  <strong>Analyze a file</strong>
+                  <small>
+                    Work with your documents
+                  </small>
+                </span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="conversation">
+            {messages.map((item) => (
+              <div
+                className={`message-row ${
+                  item.role === "user"
+                    ? "user-row"
+                    : "assistant-row"
+                }`}
+                key={item.id}
+              >
+                {item.role === "assistant" && (
+                  <div className="message-avatar">
+                    E
+                  </div>
+                )}
+
+                <div
+                  className={`message-bubble ${
+                    item.role === "user"
+                      ? "user-bubble"
+                      : "assistant-bubble"
+                  }`}
+                >
+                  <div className="message-label">
+                    {item.role === "user"
+                      ? "You"
+                      : "ECLIPSEVEX AI"}
+                  </div>
+
+                  <div className="message-text">
+                    {item.text}
+                  </div>
+
+                  {item.role === "assistant" && (
+                    <MessageActions text={item.text} />
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {loading && (
+              <div className="message-row assistant-row">
+                <div className="message-avatar">E</div>
+
+                <div className="message-bubble assistant-bubble">
+                  <div className="message-label">
+                    ECLIPSEVEX AI
+                  </div>
+
+                  <div className="message-text">
+                    <span className="typing">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="composer-wrapper">
+        <div className="composer">
+          <button
+            className="composer-icon"
+            title="Attach file"
+          >
+            <Icon name="paperclip" size={20} />
+          </button>
+
+          <textarea
+            value={message}
+            rows="1"
+            onChange={(event) =>
+              setMessage(event.target.value)
+            }
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey
+              ) {
+                event.preventDefault();
+                sendMessage();
+              }
+            }}
+            placeholder="Message ECLIPSEVEX AI..."
+          />
+
+          <button
+            className="composer-icon mic-button"
+            title="Voice input"
+          >
+            <Icon name="mic" size={19} />
+          </button>
+
+          <button
+            className="send-button"
+            onClick={sendMessage}
+            disabled={!message.trim() || loading}
+            title="Send"
+          >
+            <Icon name="send" size={19} />
+          </button>
+        </div>
+
+        <div className="composer-tools">
+          <div>
+            <button>＋ Tools</button>
+            <button>◈ Deep Research</button>
+          </div>
+
+          <span>
+            Enter to send · Shift + Enter for new line
+          </span>
+        </div>
+
+        <p className="chat-disclaimer">
+          ECLIPSEVEX AI can make mistakes. Check important
+          information.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+function WorkspacePage({ name, goHome }) {
+  const descriptions = {
+    Coding: "Write, debug and understand code with ECLIPSEVEX AI.",
+    Image: "Create and manage AI image generation workflows.",
+    Video: "Create and manage AI video generation workflows.",
+    Files: "Upload and analyze documents and files.",
+    Research: "Research topics and organize useful information.",
+  };
+
+  return (
+    <section className="coming-soon">
+      <div className="orb">
+        <Icon name="sparkles" size={30} />
+      </div>
+
+      <h1>{name}</h1>
+
+      <p>
+        {descriptions[name] ||
+          `${name} workspace is being built for ECLIPSEVEX AI.`}
+      </p>
+
+      <button
+        className="start-button"
+        onClick={goHome}
+      >
+        ← Back to Home
+      </button>
+    </section>
+  );
+}
+
+function App() {
+  const [active, setActive] = useState("Home");
+
+  const openPage = (page) => {
+    setActive(page);
+  };
+
+  const goHome = () => {
+    setActive("Home");
+  };
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="logo">
+          <Logo />
+
+          <div>
+            <div className="logo-name">
+              ECLIPSEVEX
+            </div>
+
+            <div className="logo-ai">
+              AI
+            </div>
+          </div>
+        </div>
+
+        <nav>
+          <button
+            className={
+              active === "Home"
+                ? "nav active"
+                : "nav"
+            }
+            onClick={goHome}
+          >
+            🏠 <span>Home</span>
+          </button>
+
+          <button
+            className={
+              active === "Chat"
+                ? "nav active"
+                : "nav"
+            }
+            onClick={() => openPage("Chat")}
+          >
+            💬 <span>Chat</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() => openPage("Coding")}
+          >
+            💻 <span>Coding</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() => openPage("Image")}
+          >
+            🎨 <span>Image</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() => openPage("Video")}
+          >
+            🎬 <span>Video</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() => openPage("Files")}
+          >
+            📁 <span>Files</span>
+          </button>
+
+          <button
+            className="nav"
+            onClick={() => openPage("Research")}
+          >
+            🔎 <span>Research</span>
+          </button>
+        </nav>
+
+        <button className="settings">
+          ⚙️ <span>Settings</span>
+        </button>
+      </aside>
+
+      <main className="main">
+        {active !== "Chat" && (
+          <header className="topbar">
+            <div className="mobile-logo">
+              <Logo />
+              <strong>ECLIPSEVEX AI</strong>
+            </div>
+
+            <div className="status">
+              <span className="status-dot" />
+              AI System Ready
+            </div>
+          </header>
+        )}
+
+        {active === "Home" && (
+          <Home openPage={openPage} />
+        )}
+
+        {active === "Chat" && (
+          <Chat goHome={goHome} />
+        )}
+
+        {active !== "Home" &&
+          active !== "Chat" && (
+            <WorkspacePage
+              name={active}
+              goHome={goHome}
+            />
+          )}
+      </main>
+    </div>
+  );
+}
+
+export default App;

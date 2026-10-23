@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS // Premium Design Agency</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0a0a0c',
+                        cardBg: '#121216',
+                        neonCyan: '#00f0ff',
+                        neonPurple: '#b026ff',
+                        neonGreen: '#39ff14',
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 20px rgba(0, 240, 255, 0.4)',
+                        'neon-purple': '0 0 20px rgba(176, 38, 255, 0.4)',
+                        'neon-green': '0 0 20px rgba(57, 255, 20, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-darkBg text-gray-100 font-sans selection:bg-neonCyan selection:text-black overflow-x-hidden">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-darkBg/80 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-neonCyan to-neonPurple flex items-center justify-center shadow-neon-cyan">
+                    <i data-lucide="hexagon" class="w-6 h-6 text-black"></i>
+                </div>
+                <span class="text-xl font-black tracking-wider bg-gradient-to-r from-neonCyan to-neonPurple bg-clip-text text-transparent">NEXUS</span>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-300">
+                <a href="#services" class="hover:text-neonCyan transition-colors">Services</a>
+                <a href="#work" class="hover:text-neonCyan transition-colors">Work</a>
+                <a href="#process" class="hover:text-neonCyan transition-colors">Process</a>
+                <a href="#pricing" class="hover:text-neonCyan transition-colors">Pricing</a>
+            </div>
+            <div>
+                <a href="#contact" class="relative group inline-block p-px rounded-full overflow-hidden">
+                    <span class="absolute inset-0 bg-gradient-to-r from-neonCyan to-neonPurple animate-pulse"></span>
+                    <span class="relative block px-6 py-2.5 rounded-full bg-darkBg text-sm font-semibold text-white group-hover:bg-opacity-80 transition-all">
+                        Let's Talk
+                    </span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
+        <!-- Glow backgrounds -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-neonCyan/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/4 w-[400px] h-[400px] bg-neonPurple/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 text-center relative z-10">
+            <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-neonGreen animate-ping"></span>
+                <span class="text-xs uppercase tracking-widest text-gray-300 font-semibold">Next-Gen Design Agency</span>
+            </div>
+            
+            <h1 class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight max-w-5xl mx-auto leading-tight mb-8">
+                We craft digital experiences that <span class="bg-gradient-to-r from-neonCyan via-neonPurple to-neonGreen bg-clip-text text-transparent">dominate</span> the future.
+            </h1>
+            
+            <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-12">
+                High-end UI/UX design, immersive branding, and high-performance web development for visionary tech companies.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-neonCyan text-black font-bold hover:shadow-neon-cyan transition-all transform hover:-translate-y-0.5">
+                    Start Your Project
+                </a>
+                <a href="#work" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-white/5 border border-white/10 hover:border-neonCyan/50 font-semibold transition-all backdrop-blur-sm">
+                    View Selected Work
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trusted By -->
+    <section class="py-12 border-y border-white/5 bg-cardBg/30 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-8">Trusted by industry pioneers</p>
+            <div class="flex flex-wrap items-center justify-center gap-12 opacity-50 grayscale hover:grayscale-0 transition-all">
+                <span class="text-xl font-bold tracking-wider font-mono">CYBERIX</span>
+                <span class="text-xl font-bold tracking-wider font-mono">SYNAPSE.AI</span>
+                <span class="text-xl font-bold tracking-wider font-mono">QUANTUM</span>
+                <span class="text-xl font-bold tracking-wider font-mono">VORTEX LABS</span>
+                <span class="text-xl font-bold tracking-wider font-mono">NEOBANK</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bento Grid Services -->
+    <section id="services" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl md:text-5xl font-black mb-4">Engineered for <span class="text-neonCyan">Impact</span></h2>
+                <p class="text-gray-400">Our multidisciplinary team blends creative audacity with data-driven precision.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div class="md:col-span-2 p-8 rounded-2xl bg-cardBg border border-white/10 relative overflow-hidden group hover:border-neonCyan/50 transition-all">
+                    <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-neonCyan/10 rounded-full blur-3xl group-hover:bg-neonCyan/20 transition-all"></div>
+                    <div class="w-12 h-12 rounded-xl bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center text-neonCyan mb-6">
+                        <i data-lucide="layout" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">UI/UX Product Design</h3>
+                    <p class="text-gray-400 max-w-md">We design intuitive, gorgeous software interfaces that users fall in love with at first click. Conversion-focused, pixel-perfect.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="p-8 rounded-2xl bg-cardBg border border-white/10 relative overflow-hidden group hover:border-neonPurple/50 transition-all">
+                    <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-neonPurple/10 rounded-full blur-3xl group-hover:bg-neonPurple/20 transition-all"></div>
+                    <div class="w-12 h-12 rounded-xl bg-neonPurple/10 border border-neonPurple/30 flex items-center justify-center text-neonPurple mb-6">
+                        <i data-lucide="cpu" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Brand Identity</h3>
+                    <p class="text-gray-400">Memorable logos, custom typography, and high-tech visual identity systems.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="p-8 rounded-2xl bg-cardBg border border-white/10 relative overflow-hidden group hover:border-neonGreen/50 transition-all">
+                    <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-neonGreen/10 rounded-full blur-3xl group-hover:bg-neonGreen/20 transition-all"></div>
+                    <div class="w-12 h-12 rounded-xl bg-neonGreen/10 border border-neonGreen/30 flex items-center justify-center text-neonGreen mb-6">
+                        <i data-lucide="code" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Frontend Dev</h3>
+                    <p class="text-gray-400">Blazing fast Webflow & React development with smooth micro-interactions.</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="md:col-span-2 p-8 rounded-2xl bg-cardBg border border-white/10 relative overflow-hidden group hover:border-neonCyan/50 transition-all">
+                    <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-neonCyan/10 rounded-full blur-3xl group-hover:bg-neonCyan/20 transition-all"></div>
+                    <div class="w-12 h-12 rounded-xl bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center text-neonCyan mb-6">
+                        <i data-lucide="zap" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-3">Growth & Optimization</h3>
+                    <p class="text-gray-400 max-w-md">Continuous A/B testing, speed optimization, and UX audits to turn traffic into paying enterprise customers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer / Contact -->
+    <footer id="contact" class="border-t border-white/10 bg-cardBg/50 py-20">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <h2 class="text-4xl md:text-5xl font-black mb-6">Ready to elevate your brand?</h2>
+            <p class="text-gray-400 max-w-xl mx-auto mb-8">Let's build something legendary together. Book an intro call or drop us a line.</p>
+            <a href="mailto:hello@nexusdesign.io" class="inline-block text-xl md:text-2xl font-bold text-neonCyan hover:underline mb-12">
+                hello@nexusdesign.io
+            </a>
+            <div class="flex items-center justify-center space-x-6 text-gray-400 mb-8">
+                <a href="#" class="hover:text-neonCyan transition-colors">Twitter / X</a>
+                <a href="#" class="hover:text-neonCyan transition-colors">Dribbble</a>
+                <a href="#" class="hover:text-neonCyan transition-colors">LinkedIn</a>
+                <a href="#" class="hover:text-neonCyan transition-colors">GitHub</a>
+            </div>
+            <p class="text-xs text-gray-600">&copy; 2025 NEXUS Design Agency. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+"use strict";
+
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { execFile } = require("child_process");
+const { promisify } = require("util");
+const axios = require("axios");
+
+const execFileAsync = promisify(execFile);
+const PYTHON = "/data/data/com.termux/files/usr/bin/python";
+const RENDERER = path.join(__dirname, "meme-renderer.py");
+const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
+
+async function processGeneratedImage({
+  generated,
+  prompt,
+  width = 1024,
+  height = 1024,
+  topText = "",
+  bottomText = ""
+}) {
+  if (!generated || typeof generated !== "object") {
+    throw new Error("Image provider returned no image data");
+  }
+
+  const workDir = await fs.promises.mkdtemp(
+    path.join(os.homedir(), ".eclipsevex-image-")
+  );
+
+  const inputPath = path.join(workDir, "input-image");
+  const outputPath = path.join(workDir, "processed.png");
+
+  try {
+    let bytes;
+
+    if (typeof generated.b64_json === "string" && generated.b64_json) {
+      const encoded = generated.b64_json.replace(/\s/g, "");
+
+      if (
+        encoded.length > Math.ceil(MAX_SOURCE_BYTES * 4 / 3) ||
+        !/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)
+      ) {
+        throw new Error("Generated image contains invalid or oversized base64 data");
+      }
+
+      bytes = Buffer.from(encoded, "base64");
+
+      if (!bytes.length || bytes.length > MAX_SOURCE_BYTES) {
+        throw new Error("Generated image is empty or exceeds the size limit");
+      }
+    } else if (typeof generated.url === "string" && generated.url) {
+      let parsed;
+
+      try {
+        parsed = new URL(generated.url);
+      } catch {
+        throw new Error("Image provider returned an invalid image URL");
+      }
+
+      if (
+        parsed.protocol !== "https:" ||
+        parsed.username ||
+        parsed.password ||
+        !parsed.hostname ||
+        parsed.hostname === "localhost" ||
+        parsed.hostname.endsWith(".localhost") ||
+        parsed.hostname.endsWith(".local") ||
+        /^\d{1,3}(?:\.\d{1,3}){3}$/.test(parsed.hostname) ||
+        parsed.hostname.startsWith("[")
+      ) {
+        throw new Error("Image provider returned a disallowed image URL");
+      }
+
+      const response = await axios.get(parsed.href, {
+        responseType: "arraybuffer",
+        timeout: 60000,
+        maxContentLength: MAX_SOURCE_BYTES,
+        maxBodyLength: MAX_SOURCE_BYTES,
+        validateStatus: status => status >= 200 && status < 300,
+        headers: { Accept: "image/png,image/jpeg,image/webp,image/*" }
+      });
+
+      bytes = Buffer.from(response.data);
+
+      if (!bytes.length || bytes.length > MAX_SOURCE_BYTES) {
+        throw new Error("Downloaded image is empty or exceeds the size limit");
+      }
+    } else {
+      throw new Error("Image provider returned no usable image");
+    }
+
+    await fs.promises.writeFile(inputPath, bytes, { mode: 0o600 });
+
+    const args = [
+      RENDERER,
+      "--input", inputPath,
+      "--output", outputPath
+    ];
+
+    if (typeof topText === "string" && topText.trim()) {
+      args.push("--top", topText.trim().slice(0, 500));
+    }
+
+    if (typeof bottomText === "string" && bottomText.trim()) {
+      args.push("--bottom", bottomText.trim().slice(0, 500));
+    }
+
+    await execFileAsync(PYTHON, args, {
+      timeout: 60000,
+      maxBuffer: 1024 * 1024
+    });
+
+    const outputStat = await fs.promises.stat(outputPath);
+
+    if (!outputStat.isFile() || outputStat.size === 0) {
+      throw new Error("Image processor produced no output");
+    }
+
+    if (outputStat.size > MAX_SOURCE_BYTES) {
+      throw new Error("Processed image exceeds the size limit");
+    }
+
+    const processed = await fs.promises.readFile(outputPath);
+
+    return {
+      dataUrl: `data:image/png;base64,${processed.toString("base64")}`,
+      mimeType: "image/png",
+      size: processed.length
+    };
+  } finally {
+    await fs.promises.rm(workDir, {
+      recursive: true,
+      force: true
+    }).catch(() => {});
+  }
+}
+
+module.exports = { processGeneratedImage };

@@ -1,0 +1,156 @@
+const BASE_URL = (process.env.OPENJARVIS_BASE_URL || "http://127.0.0.1:8000/v1").replace(/\/$/, "");
+const DEFAULT_MODEL = process.env.OPENJARVIS_MODEL || "gemini-flash-lite-latest";
+
+const TEXT_MIMES = new Set([
+  "text/plain",
+  "text/markdown",
+  "text/csv",
+  "application/json",
+  "application/javascript",
+  "text/javascript",
+  "text/html",
+  "text/css",
+  "application/xml",
+  "text/xml",
+]);
+
+function buildAttachmentContent(files = []) {
+  const content = [];
+
+  for (const file of files) {
+    if (!file?.buffer) continue;
+
+    const mime = (file.mimetype || "").toLowerCase();
+    const name = file.originalname || "attachment";
+
+    if (mime.startsWith("image/")) {
+      content.push({
+        type: "image_url",
+        image_url: {
+          url: `data:${mime};base64,${file.buffer.toString("base64")}`,
+        },
+      });
+      continue;
+    }
+
+    if (TEXT_MIMES.has(mime) || /\.(txt|md|csv|json|js|jsx|ts|tsx|html|css|xml|log)$/i.test(name)) {
+      const text = file.buffer.toString("utf8").slice(0, 50000);
+
+      content.push({
+        type: "text",
+        text: `\n\n--- Attachment: ${name} ---\n${text}\n--- End attachment ---`,
+      });
+      continue;
+    }
+
+    content.push({
+      type: "text",
+      text: `\n\n[Attached file: ${name} (${mime || "unknown type"}, ${file.size || file.buffer.length} bytes)]`,
+    });
+  }
+
+  return content;
+}
+
+function buildUserContent(message, files = []) {
+  const attachments = buildAttachmentContent(files);
+
+  if (!attachments.length) {
+    return message || "";
+  }
+
+  return [
+    {
+      type: "text",
+      text:
+        message ||
+        "Analyze the attached files and explain the important information.",
+    },
+    ...attachments,
+  ];
+}
+
+async function generateResponse({
+  message,
+  model,
+  file,
+  files = [],
+  history = [],
+}) {
+  const attachments =
+    Array.isArray(files) && files.length > 0
+      ? files
+      : file
+        ? [file]
+        : [];
+
+  const userContent = buildUserContent(message, attachments);
+
+  const response = await fetch(`${BASE_URL}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: model || DEFAULT_MODEL,
+      messages: [
+        ...history.map((item) => ({
+          role: item.role,
+          content: item.content,
+        })),
+        {
+          role: "user",
+          content: userContent,
+        },
+      ],
+    }),
+  });
+
+  const rawBody = await response.text();
+
+  let data = {};
+  try {
+    data = rawBody ? JSON.parse(rawBody) : {};
+  } catch {
+    data = {};
+  }
+
+  if (!response.ok) {
+    const detail =
+      data?.error?.message ||
+      data?.error ||
+      rawBody ||
+      "(empty response body)";
+
+    throw new Error(
+      `OpenJarvis returned HTTP ${response.status}: ${detail}`
+    );
+  }
+
+  return {
+    response: data?.choices?.[0]?.message?.content || "",
+    provider: "openjarvis",
+    model: data?.model || model || DEFAULT_MODEL,
+  };
+}
+
+async function getStatus() {
+  try {
+    const response = await fetch(`${BASE_URL}/models`);
+
+    return {
+      configured: true,
+      connected: response.ok,
+    };
+  } catch {
+    return {
+      configured: true,
+      connected: false,
+    };
+  }
+}
+
+module.exports = {
+  generateResponse,
+  getStatus,
+};

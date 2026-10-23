@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Interactive Button</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 24px;
+            min-height: 100%;
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+        .container {
+            text-align: center;
+            margin-top: 40px;
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 24px;
+            color: #38bdf8;
+        }
+        button {
+            background-color: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        button:hover {
+            background-color: #0284c7;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Button Demo</h1>
+        <button id="clickBtn" onclick="handleClick()">Click Me!</button>
+    </div>
+
+    <script>
+        let clicked = false;
+        function handleClick() {
+            const btn = document.getElementById('clickBtn');
+            clicked = !clicked;
+            if (clicked) {
+                btn.textContent = 'Clicked! 🎉';
+                btn.style.backgroundColor = '#10b981';
+            } else {
+                btn.textContent = 'Click Me!';
+                btn.style.backgroundColor = '#0ea5e9';
+            }
+        }
+    </script>
+</body>
+</html>

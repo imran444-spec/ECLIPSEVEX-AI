@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI - Premium White Pasted Content Inspector</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100%;
+    background: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .preview-wrapper {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #64748b;
+  }
+
+  /* PASTED CHIP */
+  .pasted-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 12px 10px 14px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pasted-chip:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    transform: translateY(-1px);
+  }
+
+  .chip-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .file-icon-wrap {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 10px rgba(99, 102, 241, 0.3);
+  }
+
+  .file-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .file-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    letter-spacing: -0.2px;
+  }
+
+  .file-meta {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 400;
+  }
+
+  .chip-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    border: none;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .icon-btn.close:hover {
+    background: #fee2e2;
+    color: #ef4444;
+  }
+
+  .icon-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* MODAL PANEL */
+  .inspector-panel {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 20px 50px -10px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(16px) scale(0.98);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .modal-overlay.active .inspector-panel {
+    transform: translateY(0) scale(1);
+  }
+
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fafafa;
+  }
+
+  .panel-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .panel-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  }
+
+  .panel-titles h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.3px;
+  }
+
+  .panel-titles span {
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: none;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .modal-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  /* TOOLBAR */
+  .panel-toolbar {
+    padding: 12px 24px;
+    background: #f8fafc;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+    transition: all 0.15s ease;
+  }
+
+  .tool-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+
+  .tool-btn svg {
+    width: 13px;
+    height: 13px;
+    color: #64748b;
+  }
+
+  /* STATS PILLS */
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    color: #64748b;
+  }
+
+  /* EDITOR BODY */
+  .panel-body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .editor-wrapper {
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02);
+    transition: border-color 0.15s ease;
+  }
+
+  .editor-wrapper:focus-within {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+
+  textarea {
+    width: 100%;
+    height: 220px;
+    padding: 16px;
+    box-sizing: border-box;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    resize: none;
+    outline: none;
+  }
+
+  /* FOOTER */
+  .panel-footer {
+    padding: 16px 24px;
+    background: #fafafa;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .btn-secondary {
+    padding: 8px 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    border: none;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    transition: all 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #4f46e5, #4338ca);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45);
+    transform: translateY(-1px);
+  }
+
+  /* TOAST NOTIFICATION */
+  .toast {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-wrapper">
+  <span class="section-label">Pasted Content Attachment</span>
+  
+  <!-- The Pasted Chip -->
+  <div class="pasted-chip" id="pastedChip" title="Click to inspect content">
+    <div class="chip-left">
+      <div class="file-icon-wrap">TXT</div>
+      <div class="file-info">
+        <span class="file-title">pasted_content_snippet.txt</span>
+        <span class="file-meta" id="chipMeta">1.4 KB • 186 words</span>
+      </div>
+    </div>
+    <div class="chip-actions">
+      <button class="icon-btn close" id="removeChipBtn" title="Remove">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- FULL-SCREEN PREMIUM WHITE INSPECTOR MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="inspector-panel" id="inspectorPanel">
+    
+    <!-- Header -->
+    <div class="panel-header">
+      <div class="panel-title-group">
+        <div class="panel-icon">TXT</div>
+        <div class="panel-titles">
+          <h3>Content Inspector</h3>
+          <span>ECLIPSEVEX AI Advanced Text Engine</span>
+        </div>
+      </div>
+      <button class="modal-close" id="modalCloseBtn" title="Close">
+        <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Toolbar & Stats -->
+    <div class="panel-toolbar">
+      <div class="toolbar-group">
+        <button class="tool-btn" id="copyTextBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          Copy
+        </button>
+        <button class="tool-btn" id="formatTextBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+          Format
+        </button>
+        <button class="tool-btn" id="clearTextBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          Clear
+        </button>
+      </div>
+      <div class="stats-bar">
+        <span id="wordCount">186 words</span>
+        <span>•</span>
+        <span id="charCount">1,420 chars</span>
+      </div>
+    </div>
+
+    <!-- Editor Body -->
+    <div class="panel-body">
+      <div class="editor-wrapper">
+        <textarea id="contentText">function eclipsevexAIInit() {
+  const config = {
+    theme: "Premium Light",
+    security: "Enterprise Grade",
+    aiEngine: "ECLIPSEVEX Core v3.2",
+    features: ["Real-time Analysis", "Code Beautify", "Secure Sandboxing"]
+  };
+  
+  console.log("ECLIPSEVEX AI Inspector initialized successfully.");
+  return config;
+}</textarea>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="panel-footer">
+      <button class="btn-secondary" id="cancelBtn">Cancel</button>
+      <button class="btn-primary" id="saveBtn">
+        <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        Apply Changes
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toastMsg">Copied to clipboard!</div>
+
+<script>
+  const pastedChip = document.getElementById('pastedChip');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const removeChipBtn = document.getElementById('removeChipBtn');
+  const contentText = document.getElementById('contentText');
+  const wordCount = document.getElementById('wordCount');
+  const charCount = document.getElementById('charCount');
+  const chipMeta = document.getElementById('chipMeta');
+  const toastMsg = document.getElementById('toastMsg');
+  
+  const copyTextBtn = document.getElementById('copyTextBtn');
+  const formatTextBtn = document.getElementById('formatTextBtn');
+  const clearTextBtn = document.getElementById('clearTextBtn');
+
+  function updateStats() {
+    const text = contentText.value;
+    const chars = text.length;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const kb = (chars / 1024).toFixed(1);
+    
+    wordCount.textContent = words + ' words';
+    charCount.textContent = chars.toLocaleString() + ' chars';
+    chipMeta.textContent = (kb < 0.1 ? 0.1 : kb) + ' KB • ' + words + ' words';
+  }
+
+  contentText.addEventListener('input', updateStats);
+
+  function showToast(msg) {
+    toastMsg.textContent = msg;
+    toastMsg.classList.add('show');
+    setTimeout(() => {
+      toastMsg.classList.remove('show');
+    }, 2000);
+  }
+
+  // Open modal
+  pastedChip.addEventListener('click', (e) => {
+    if (e.target.closest('#removeChipBtn')) return;
+    modalOverlay.classList.add('active');
+    updateStats();
+  });
+
+  // Close modal
+  function closeModal() {
+    modalOverlay.classList.remove('active');
+  }
+
+  modalCloseBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+  saveBtn.addEventListener('click', () => {
+    updateStats();
+    showToast('Changes applied successfully!');
+    setTimeout(closeModal, 600);
+  });
+
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  // Remove chip
+  removeChipBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    pastedChip.style.transform = 'scale(0.9)';
+    pastedChip.style.opacity = '0';
+    setTimeout(() => {
+      pastedChip.style.display = 'none';
+      showToast('Attachment removed');
+    }, 2005);
+  });
+
+  // Toolbar Actions
+  copyTextBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(contentText.value).then(() => {
+      showToast('Copied to clipboard!');
+    }).catch(() => {
+      showToast('Copied!');
+    });
+  });
+
+  formatTextBtn.addEventListener('click', () => {
+    try {
+      // Basic formatting/beautify simulation
+      let val = contentText.value.trim();
+      if (val.startsWith('{') || val.startsWith('[')) {
+        val = JSON.stringify(JSON.parse(val), null, 2);
+      } else {
+        // Simple indentation formatting
+        val = val.split('\n').map(line => '  ' + line.trim()).join('\n');
+      }
+      contentText.value = val;
+      updateStats();
+      showToast('Content formatted!');
+    } catch (err) {
+      showToast('Formatted text lines');
+    }
+  });
+
+  clearTextBtn.addEventListener('click', () => {
+    contentText.value = '';
+    updateStats();
+    showToast('Content cleared');
+  });
+
+  updateStats();
+</script>
+
+</body>
+</html>

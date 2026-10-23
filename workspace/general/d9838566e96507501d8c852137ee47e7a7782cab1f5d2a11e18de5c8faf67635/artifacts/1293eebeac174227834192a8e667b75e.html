@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherOps AI Workflow Command Center - Pro</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #0b0f19; color: #f3f4f6; min-height: 100vh; padding: 24px; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); padding: 16px 24px; border-radius: 12px; backdrop-filter: blur(12px); }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #00f2fe, #4facfe); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); }
+        .logo-text h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; background: linear-gradient(90deg, #fff, #9ca3af); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo-text span { font-size: 11px; color: #00f2fe; text-transform: uppercase; letter-spacing: 1px; }
+
+        .search-bar { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 16px; border-radius: 8px; color: #fff; width: 300px; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .search-bar input { background: transparent; border: none; outline: none; color: #fff; width: 100%; font-size: 13px; }
+        
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .badge-live { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+        .badge-live::before { content: ''; width: 6px; height: 6px; background: #34d399; border-radius: 50%; box-shadow: 0 0 8px #34d399; }
+        
+        /* Nav tabs */
+        .nav-tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 12px; }
+        .tab-btn { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); color: #9ca3af; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+        .tab-btn:hover, .tab-btn.active { background: rgba(0, 242, 254, 0.1); border-color: rgba(0, 242, 254, 0.4); color: #00f2fe; }
+
+        /* Metric cards */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .metric-card { background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); padding: 20px; border-radius: 12px; position: relative; overflow: hidden; }
+        .metric-card::after { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: #00f2fe; }
+        .metric-card:nth-child(2)::after { background: #8b5cf6; }
+        .metric-card:nth-child(3)::after { background: #34d399; }
+        .metric-card:nth-child(4)::after { background: #f59e0b; }
+        .metric-title { font-size: 12px; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .metric-value { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .metric-sub { font-size: 11px; color: #34d399; }
+
+        /* Main Grid Layout */
+        .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 24px; }
+        @media(max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .card { background: rgba(17, 24, 39, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 20px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .card-title { font-size: 15px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+        /* Workflow Topology Map */
+        .topology-container { background: rgba(0, 0, 0, 0.3); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 8px; height: 320px; position: relative; display: flex; align-items: center; justify-content: space-around; padding: 20px; overflow: hidden; }
+        .node-box { background: rgba(26, 31, 44, 0.9); border: 1px solid rgba(0, 242, 254, 0.4); border-radius: 10px; padding: 12px 16px; width: 150px; text-align: center; box-shadow: 0 0 15px rgba(0, 242, 254, 0.15); z-index: 2; position: relative; cursor: pointer; transition: transform 0.2s; }
+        .node-box:hover { transform: scale(1.05); border-color: #00f2fe; }
+        .node-box.purple { border-color: rgba(139, 92, 246, 0.4); box-shadow: 0 0 15px rgba(139, 92, 246, 0.15); }
+        .node-title { font-size: 12px; font-weight: bold; color: #fff; margin-bottom: 4px; }
+        .node-desc { font-size: 10px; color: #9ca3af; }
+        .topology-line { position: absolute; height: 2px; background: linear-gradient(90deg, #00f2fe, #8b5cf6); top: 50%; left: 15%; right: 15%; z-index: 1; }
+
+        /* Feature Section Cards */
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 24px; }
+        .btn { background: linear-gradient(135deg, #00f2fe, #4facfe); border: none; color: #000; font-weight: 600; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 12px; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.9; }
+        .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; }
+        .btn-danger { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #f87171; }
+
+        /* Terminal Console */
+        .terminal { background: #000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; padding: 12px; font-family: monospace; font-size: 11px; color: #34d399; height: 160px; overflow-y: auto; }
+        .log-line { margin-bottom: 4px; }
+        .log-timestamp { color: #6b7280; }
+        .log-method { color: #60a5fa; }
+
+        /* Modal Overlay */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-content { background: #111827; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 24px; width: 450px; max-width: 90%; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-area">
+            <div class="logo-icon">AE</div>
+            <div class="logo-text">
+                <h1>AetherOps</h1>
+                <span>Enterprise Command Center</span>
+            </div>
+        </div>
+        <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" id="globalSearch" placeholder="Search workflows, agents, telemetry..." onkeyup="filterContent()">
+        </div>
+        <div class="header-actions">
+            <div class="badge-live">SYSTEM STABLE</div>
+            <button class="btn btn-danger" onclick="toggleKillSwitch()">🛑 Kill Switch</button>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('overview')">Overview & Topology</button>
+        <button class="tab-btn" onclick="switchTab('finops')">FinOps & Token Analytics</button>
+        <button class="tab-btn" onclick="switchTab('security')">Autonomous Security</button>
+        <button class="tab-btn" onclick="switchTab('telemetry')">Live Telemetry Console</button>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-title">Monthly Spend (FinOps)</div>
+            <div class="metric-value" id="spendVal">$48,320</div>
+            <div class="metric-sub">↓ 4.2% from last cycle</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-title">Workflow Health</div>
+            <div class="metric-value">98.6%</div>
+            <div class="metric-sub">↑ 18 active clusters</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-title">Approval Queue</div>
+            <div class="metric-value" id="approvalCount">3 Pending</div>
+            <div class="metric-sub">Avg review 14s</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-title">Shield Interceptions</div>
+            <div class="metric-value">1,429</div>
+            <div class="metric-sub">100% blocked</div>
+        </div>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & TOPOLOGY -->
+    <div id="tab-overview" class="tab-content">
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">⚡ Neural Workflow Routing Topology</div>
+                    <button class="btn" onclick="openBuilderModal()">+ Add Custom Node</button>
+                </div>
+                <div class="topology-container">
+                    <div class="topology-line"></div>
+                    <div class="node-box" onclick="inspectNode('Intake Agent')">
+                        <div class="node-title">Intake Gateway</div>
+                        <div class="node-desc">Llama-3-70B • 99.9%</div>
+                    </div>
+                    <div class="node-box purple" onclick="inspectNode('Classifier Engine')">
+                        <div class="node-title">Classifier Agent</div>
+                        <div class="node-desc">Mistral-Large • Active</div>
+                    </div>
+                    <div class="node-box" onclick="inspectNode('Review Router')">
+                        <div class="node-title">Human-in-Loop</div>
+                        <div class="node-desc">Queue: 3 Pending</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🛡️ Approval Queue</div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 13px; font-weight: bold;">Contract #9042 Review</div>
+                            <div style="font-size: 11px; color: #9ca3af;">Agent: LegalCopilot v2</div>
+                        </div>
+                        <button class="btn" onclick="approveItem(this)">Approve</button>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 13px; font-weight: bold;">Invoice Processing #118</div>
+                            <div style="font-size: 11px; color: #9ca3af;">Agent: FinBot OCR</div>
+                        </div>
+                        <button class="btn" onclick="approveItem(this)">Approve</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: FINOPS & TOKEN ANALYTICS -->
+    <div id="tab-finops" class="tab-content" style="display: none;">
+        <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+                <div class="card-title">📊 Token Consumption & Cost Breakdown</div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn" onclick="setRange('24h')">Last 24h</button>
+                    <button class="btn btn-purple" onclick="setRange('30d')">Last 30d</button>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px;">
+                <div style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #9ca3af;">Input Tokens</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #00f2fe;">1.42B Tokens</div>
+                </div>
+                <div style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #9ca3af;">Output Tokens</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #8b5cf6;">384M Tokens</div>
+                </div>
+                <div style="background: rgba(0,0,0,0.2); padding: 16px; border-radius: 8px;">
+                    <div style="font-size: 12px; color: #9ca3af;">Budget Guardrail Limit</div>
+                    <div style="font-size: 20px; font-weight: bold; color: #34d399;">$60,000 / mo</div>
+                </div>
+            </div>
+            <div style="font-size: 13px; color: #9ca3af;">Guardrail Status: Active (Soft cap alert triggers at 85% spend).</div>
+        </div>
+    </div>
+
+    <!-- TAB 3: AUTONOMOUS SECURITY -->
+    <div id="tab-security" class="tab-content" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🛡️ Autonomous Agent Governance & Prompt Injection Shield</div>
+                <button class="btn btn-purple" onclick="runSecurityAudit()">Run Full Audit Scan</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
+                <div style="padding: 10px; background: rgba(16, 185, 129, 0.1); border-left: 3px solid #34d399; border-radius: 4px;">
+                    ✓ Prompt Injection Attempt Blocked (Payload signature: 0x98FF) - 12 mins ago
+                </div>
+                <div style="padding: 10px; background: rgba(16, 185, 129, 0.1); border-left: 3px solid #34d399; border-radius: 4px;">
+                    ✓ Unauthorized API Key Exfiltration Prevented in RAG Node - 45 mins ago
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: LIVE TELEMETRY CONSOLE -->
+    <div id="tab-telemetry" class="tab-content" style="display: none;">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🖥️ Live Telemetry & Trace Streams</div>
+                <button class="btn" onclick="clearConsole()">Clear Logs</button>
+            </div>
+            <div class="terminal" id="terminalLogs">
+                <div class="log-line"><span class="log-timestamp">[14:12:01]</span> <span class="log-method">POST</span> /v1/chat/completions -> Node: IntakeGateway (StatusCode: 200, Latency: 142ms)</div>
+                <div class="log-line"><span class="log-timestamp">[14:12:04]</span> <span class="log-method">POST</span> /v1/embeddings -> Node: VectorStore (StatusCode: 200, Latency: 48ms)</div>
+                <div class="log-line"><span class="log-timestamp">[14:12:09]</span> <span class="log-method">AUTH</span> Role validation verified for Agent #409 (Token: Bearer e_99x)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Adding Node -->
+    <div class="modal" id="builderModal">
+        <div class="modal-content">
+            <div style="font-size: 16px; font-weight: bold; margin-bottom: 16px;">Add Custom Neural Node</div>
+            <input type="text" id="nodeNameInput" placeholder="Node Name (e.g. Claude-3.5-Sonnet)" style="width: 100%; padding: 10px; background: #000; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; color: #fff; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button class="btn" style="background: transparent; color: #9ca3af; border: 1px solid rgba(255,255,255,0.2);" onclick="closeBuilderModal()">Cancel</button>
+                <button class="btn" onclick="addNode()">Deploy Node</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        function approveItem(btn) {
+            const card = btn.parentElement;
+            card.style.opacity = '0.3';
+            btn.innerText = 'Approved ✓';
+            btn.disabled = true;
+            let countEl = document.getElementById('approvalCount');
+            let current = parseInt(countEl.innerText);
+            if(current > 0) countEl.innerText = (current - 1) + ' Pending';
+        }
+
+        function toggleKillSwitch() {
+            if(confirm("EMERGENCY KILL SWITCH: Freeze all active agent clusters immediately?")) {
+                alert("🚨 ALL AGENT CLUSTERS FROZEN. SYSTEM LOCKDOWN INITIATED.");
+            }
+        }
+
+        function openBuilderModal() { document.getElementById('builderModal').style.display = 'flex'; }
+        function closeBuilderModal() { document.getElementById('builderModal').style.display = 'none'; }
+
+        function addNode() {
+            const name = document.getElementById('nodeNameInput').value;
+            if(name) {
+                alert("Successfully deployed custom neural node: " + name);
+                closeBuilderModal();
+                document.getElementById('nodeNameInput').value = '';
+            }
+        }
+
+        function runSecurityAudit() {
+            alert("🔒 Full Autonomous Security Scan Completed. 0 vulnerabilities detected. All agents secure.");
+        }
+
+        function clearConsole() {
+            document.getElementById('terminalLogs').innerHTML = '<div class="log-line">[System] Telemetry stream cleared. Listening for incoming traces...</div>';
+        }
+
+        function setRange(range) {
+            alert("FinOps range updated to: " + range);
+        }
+
+        function filterContent() {
+            const query = document.getElementById('globalSearch').value.toLowerCase();
+            // Search filter simulation
+        }
+
+        // Live telemetry simulator
+        setInterval(() => {
+            const term = document.getElementById('terminalLogs');
+            if(term) {
+                const now = new Date().toTimeString().split(' ')[0];
+                const line = document.createElement('div');
+                line.className = 'log-line';
+                line.innerHTML = `<span class="log-timestamp">[${now}]</span> <span class="log-method">PING</span> Agent telemetry heartbeat OK (Memory: 412MB)`;
+                term.appendChild(line);
+                term.scrollTop = term.scrollHeight;
+            }
+        }, 8000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "eclipsevex-project",
+  "version": "1.0.0",
+  "description": "ECLIPSEVEX AI generated project",
+  "main": "index.html",
+  "scripts": {
+    "start": "echo 'Starting project'"
+  }
+}

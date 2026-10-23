@@ -1,0 +1,145 @@
+const { spawn } = require("child_process");
+const path = require("path");
+
+const {
+  EVENT_TYPES,
+  createAgentEvent
+} = require("./events");
+
+const ALLOWED_COMMANDS = new Set([
+  "npm run build",
+  "npm test",
+  "npm run test",
+  "npm run lint"
+]);
+
+function runProjectCommand({
+  cwd,
+  command,
+  timeoutMs = 120000,
+  onEvent = null
+} = {}) {
+  return new Promise((resolve, reject) => {
+    if (!cwd) {
+      return reject(new Error("Execution directory is required"));
+    }
+
+    if (!ALLOWED_COMMANDS.has(command)) {
+      return reject(
+        new Error(`Command is not allowed: ${command}`)
+      );
+    }
+
+    const workspace = path.resolve(cwd);
+
+    const emit = (type, data = {}) => {
+      const event = createAgentEvent(type, {
+        command,
+        ...data
+      });
+
+      if (typeof onEvent === "function") {
+        onEvent(event);
+      }
+
+      return event;
+    };
+
+    emit(EVENT_TYPES.BUILD_STARTED, {
+      status: `Running ${command}`
+    });
+
+    const child = spawn(
+      "sh",
+      ["-c", command],
+      {
+        cwd: workspace,
+        shell: false,
+        env: {
+          ...process.env
+        }
+      }
+    );
+
+    let stdout = "";
+    let stderr = "";
+    let finished = false;
+
+    const finish = result => {
+      if (finished) return;
+
+      finished = true;
+
+      emit(
+        result.success
+          ? EVENT_TYPES.BUILD_PASSED
+          : EVENT_TYPES.BUILD_FAILED,
+        {
+          status: result.success
+            ? "Build/test passed"
+            : "Build/test failed",
+          code: result.code,
+          timedOut: result.timedOut,
+          stdout: result.stdout,
+          stderr: result.stderr
+        }
+      );
+
+      resolve(result);
+    };
+
+    const timer = setTimeout(() => {
+      if (finished) return;
+
+      child.kill("SIGTERM");
+
+      finish({
+        success: false,
+        command,
+        code: null,
+        signal: "SIGTERM",
+        stdout,
+        stderr: `${stderr}\nExecution timed out after ${timeoutMs}ms`,
+        timedOut: true
+      });
+    }, timeoutMs);
+
+    child.stdout.on("data", chunk => {
+      stdout += chunk.toString();
+    });
+
+    child.stderr.on("data", chunk => {
+      stderr += chunk.toString();
+    });
+
+    child.on("error", error => {
+      clearTimeout(timer);
+
+      if (finished) return;
+
+      finished = true;
+      reject(error);
+    });
+
+    child.on("close", code => {
+      clearTimeout(timer);
+
+      if (finished) return;
+
+      finish({
+        success: code === 0,
+        command,
+        code,
+        signal: null,
+        stdout,
+        stderr,
+        timedOut: false
+      });
+    });
+  });
+}
+
+module.exports = {
+  ALLOWED_COMMANDS,
+  runProjectCommand
+};

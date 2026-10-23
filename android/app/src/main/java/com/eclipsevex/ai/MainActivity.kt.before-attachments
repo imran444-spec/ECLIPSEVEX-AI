@@ -1,0 +1,1274 @@
+package com.eclipsevex.ai
+
+import android.content.Context
+import android.os.Bundle
+import android.util.Patterns
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Divider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+private const val API_BASE_URL = "http://127.0.0.1:3000"
+
+private val EclipseBackground = Color(0xFF08070D)
+private val EclipseCard = Color(0xFF121119)
+private val EclipseInput = Color(0xFF09080D)
+private val EclipseBorder = Color(0xFF292733)
+private val EclipseText = Color(0xFFF7F5FA)
+private val EclipseMuted = Color(0xFF85818F)
+private val EclipsePurple = Color(0xFF7138FF)
+private val EclipsePink = Color(0xFFB14BEB)
+
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        setContent {
+            MaterialTheme {
+                EclipsevexApp()
+            }
+        }
+    }
+}
+
+@Composable
+private fun EclipsevexApp() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    var loggedIn by remember {
+        mutableStateOf(loadSession(context) != null)
+    }
+
+    if (loggedIn) {
+        ChatScreen(
+            onLogout = {
+                clearSession(context)
+                loggedIn = false
+            }
+        )
+    } else {
+        LoginScreen(
+            onLoginSuccess = {
+                loggedIn = true
+            },
+            scope = scope
+        )
+    }
+}
+
+@Composable
+private fun LoginScreen(
+    onLoginSuccess: () -> Unit,
+    scope: kotlinx.coroutines.CoroutineScope
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    val credentialManager = remember {
+        CredentialManager.create(context)
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(EclipseBackground)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Box(
+                modifier = Modifier
+                    .size(76.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                EclipsePurple,
+                                EclipsePink
+                            )
+                        )
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "E",
+                    color = Color.White,
+                    fontSize = 38.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "ECLIPSEVEX AI",
+                color = EclipseText,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Sign in to your AI workspace",
+                color = EclipseMuted,
+                fontSize = 15.sp
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(EclipseCard)
+                    .border(
+                        width = 1.dp,
+                        color = Color(0xFF272530),
+                        shape = RoundedCornerShape(22.dp)
+                    )
+                    .padding(14.dp)
+            ) {
+
+                Text(
+                    text = "Email",
+                    color = EclipseText,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = {
+                        email = it
+                        error = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = {
+                        Text(
+                            "you@example.com",
+                            color = Color(0xFF55515E)
+                        )
+                    },
+                    colors = eclipseTextFieldColors()
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Password",
+                    color = EclipseText,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = {
+                        password = it
+                        error = null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    placeholder = {
+                        Text(
+                            "At least 8 characters",
+                            color = Color(0xFF55515E)
+                        )
+                    },
+                    colors = eclipseTextFieldColors()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = {
+                        if (!Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()) {
+                            error = "Enter a valid email address"
+                            return@Button
+                        }
+
+                        if (password.length < 8) {
+                            error = "Password must be at least 8 characters"
+                            return@Button
+                        }
+
+                        loading = true
+                        error = null
+
+                        scope.launch {
+                            try {
+                                val result = withContext(Dispatchers.IO) {
+                                    loginWithEmail(
+                                        email = email.trim(),
+                                        password = password
+                                    )
+                                }
+
+                                saveSession(context, result.token)
+
+                                loading = false
+                                onLoginSuccess()
+                            } catch (e: Exception) {
+                                loading = false
+                                error = e.message ?: "Sign in failed"
+                            }
+                        }
+                    },
+                    enabled = !loading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = EclipsePurple
+                    )
+                ) {
+                    if (loading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(23.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            "Sign in",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Divider(
+                        modifier = Modifier.weight(1f),
+                        color = EclipseBorder
+                    )
+
+                    Text(
+                        text = "OR",
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        color = EclipseMuted,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Divider(
+                        modifier = Modifier.weight(1f),
+                        color = EclipseBorder
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = {
+                        loading = true
+                        error = null
+
+                        scope.launch {
+                            try {
+                                val googleIdToken = getGoogleIdToken(
+                                    context = context,
+                                    credentialManager = credentialManager
+                                )
+
+                                val result = withContext(Dispatchers.IO) {
+                                    loginWithGoogle(googleIdToken)
+                                }
+
+                                saveSession(context, result.token)
+
+                                loading = false
+                                onLoginSuccess()
+                            } catch (e: Exception) {
+                                loading = false
+                                error = "${e::class.java.name}: ${e.message ?: "Google sign-in failed"}"
+                            }
+                        }
+                    },
+                    enabled = !loading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF17161D),
+                        contentColor = EclipseText
+                    )
+                ) {
+                    Text(
+                        text = "G",
+                        color = Color(0xFF4285F4),
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Text(
+                        "Continue with Google",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                if (error != null) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text(
+                        text = error!!,
+                        color = Color(0xFFFF7187),
+                        fontSize = 14.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Don't have an account?",
+                        color = EclipseMuted,
+                        fontSize = 14.sp
+                    )
+
+                    TextButton(
+                        onClick = {
+                            error = "Account registration will be connected next."
+                        }
+                    ) {
+                        Text(
+                            "Create one",
+                            color = EclipsePink,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    text = "Your password is never stored by the frontend.",
+                    color = Color(0xFF67636F),
+                    fontSize = 13.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            Spacer(modifier = Modifier.height(30.dp))
+        }
+    }
+}
+
+@Composable
+private fun eclipseTextFieldColors() =
+    OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = EclipseInput,
+        unfocusedContainerColor = EclipseInput,
+        disabledContainerColor = EclipseInput,
+        focusedBorderColor = EclipsePurple,
+        unfocusedBorderColor = EclipseBorder,
+        focusedTextColor = EclipseText,
+        unfocusedTextColor = EclipseText,
+        cursorColor = EclipsePurple
+    )
+
+@Composable
+private fun ChatScreen(
+    onLogout: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val token = loadSession(context)
+
+    var selectedModel by remember {
+        mutableStateOf("ECLIPSEVEX Auto")
+    }
+
+    var input by remember {
+        mutableStateOf("")
+    }
+
+    var conversationId by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var isSending by remember {
+        mutableStateOf(false)
+    }
+
+    var errorMessage by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var dashboardOpen by remember {
+        mutableStateOf(false)
+    }
+
+    val messages = remember {
+        mutableStateListOf<ChatMessage>()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(EclipseBackground)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            /*
+             * Compact top bar.
+             * The old large ECLIPSEVEX AI header is intentionally removed.
+             */
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = {
+                        dashboardOpen = true
+                    }
+                ) {
+                    Text(
+                        text = "☰",
+                        color = EclipseText,
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            /*
+             * Model selector.
+             */
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ModelChip(
+                    text = "ECLIPSEVEX Auto",
+                    selected = selectedModel == "ECLIPSEVEX Auto",
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            selectedModel = "ECLIPSEVEX Auto"
+                        }
+                )
+
+                ModelChip(
+                    text = "ECLIPSEVEX Fast",
+                    selected = selectedModel == "ECLIPSEVEX Fast",
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable {
+                            selectedModel = "ECLIPSEVEX Fast"
+                        }
+                )
+            }
+
+            Spacer(
+                modifier = Modifier.height(8.dp)
+            )
+
+            /*
+             * Chat messages.
+             */
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(
+                    top = 8.dp,
+                    bottom = 8.dp
+                )
+            ) {
+                if (messages.isEmpty()) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 42.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(62.dp)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .background(
+                                            Brush.linearGradient(
+                                                listOf(
+                                                    EclipsePurple,
+                                                    EclipsePink
+                                                )
+                                            )
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = "E",
+                                        color = Color.White,
+                                        fontSize = 30.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                Spacer(
+                                    modifier = Modifier.height(10.dp)
+                                )
+
+                                Text(
+                                    text = "ECLIPSEVEX AI",
+                                    color = EclipseText,
+                                    fontSize = 19.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Spacer(
+                                    modifier = Modifier.height(5.dp)
+                                )
+
+                                Text(
+                                    text = "Ask anything to get started.",
+                                    color = EclipseMuted,
+                                    fontSize = 13.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                items(messages) { message ->
+                    ChatBubble(message)
+                }
+
+                if (isSending) {
+                    item {
+                        ChatBubble(
+                            ChatMessage(
+                                role = "assistant",
+                                text = "Thinking…"
+                            )
+                        )
+                    }
+                }
+            }
+
+            errorMessage?.let { error ->
+                Text(
+                    text = error,
+                    color = Color(0xFFFF7187),
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(
+                        horizontal = 18.dp,
+                        vertical = 3.dp
+                    )
+                )
+            }
+
+            /*
+             * Compact premium composer.
+             * Attachment button is kept on the left and send icon on the right.
+             */
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = 12.dp,
+                        end = 12.dp,
+                        top = 5.dp,
+                        bottom = 8.dp
+                    )
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0xFF171722))
+                    .padding(horizontal = 5.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                TextButton(
+                    onClick = {
+                        errorMessage = "Attachment support will use the native file picker."
+                    },
+                    enabled = !isSending,
+                    modifier = Modifier.size(42.dp)
+                ) {
+                    Text(
+                        text = "📎",
+                        fontSize = 19.sp
+                    )
+                }
+
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = {
+                        input = it
+                        errorMessage = null
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(
+                            min = 44.dp,
+                            max = 112.dp
+                        ),
+                    enabled = !isSending,
+                    placeholder = {
+                        Text(
+                            text = "Message ECLIPSEVEX AI…",
+                            color = EclipseMuted,
+                            fontSize = 14.sp
+                        )
+                    },
+                    colors = eclipseTextFieldColors(),
+                    shape = RoundedCornerShape(16.dp),
+                    maxLines = 4
+                )
+
+                Spacer(
+                    modifier = Modifier.width(3.dp)
+                )
+
+                TextButton(
+                    onClick = {
+                        val messageText = input.trim()
+
+                        if (
+                            messageText.isBlank() ||
+                            isSending
+                        ) {
+                            return@TextButton
+                        }
+
+                        if (token.isNullOrBlank()) {
+                            errorMessage =
+                                "Session expired. Please sign in again."
+                            return@TextButton
+                        }
+
+                        input = ""
+                        errorMessage = null
+
+                        messages.add(
+                            ChatMessage(
+                                role = "user",
+                                text = messageText
+                            )
+                        )
+
+                        isSending = true
+
+                        scope.launch {
+                            try {
+                                val result = withContext(
+                                    Dispatchers.IO
+                                ) {
+                                    sendChatMessage(
+                                        token = token,
+                                        message = messageText,
+                                        model = selectedModel,
+                                        conversationId = conversationId
+                                    )
+                                }
+
+                                conversationId =
+                                    result.conversationId
+
+                                messages.add(
+                                    ChatMessage(
+                                        role = "assistant",
+                                        text = result.response
+                                    )
+                                )
+                            } catch (e: Exception) {
+                                errorMessage =
+                                    e.message
+                                        ?: "Unable to contact ECLIPSEVEX AI."
+                            } finally {
+                                isSending = false
+                            }
+                        }
+                    },
+                    enabled = input.isNotBlank() && !isSending,
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    Text(
+                        text = if (isSending) "…" else "➤",
+                        color = if (input.isNotBlank() && !isSending) {
+                            EclipsePink
+                        } else {
+                            EclipseMuted
+                        },
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        /*
+         * Dashboard overlay.
+         * Opened from the upper-right three-line button.
+         */
+        if (dashboardOpen) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.48f))
+                    .clickable {
+                        dashboardOpen = false
+                    }
+            )
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .fillMaxHeight()
+                    .width(310.dp)
+                    .background(EclipseBackground)
+                    .clickable(enabled = false) {}
+                    .padding(
+                        start = 20.dp,
+                        end = 20.dp,
+                        top = 24.dp,
+                        bottom = 20.dp
+                    )
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "ECLIPSEVEX",
+                            color = EclipseText,
+                            fontSize = 21.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            text = "Dashboard",
+                            color = EclipseMuted,
+                            fontSize = 13.sp
+                        )
+                    }
+
+                    TextButton(
+                        onClick = {
+                            dashboardOpen = false
+                        }
+                    ) {
+                        Text(
+                            text = "×",
+                            color = EclipseText,
+                            fontSize = 25.sp
+                        )
+                    }
+                }
+
+                Spacer(
+                    modifier = Modifier.height(18.dp)
+                )
+
+                val dashboardItems = listOf(
+                    "＋  New chat",
+                    "◉  Profile / Account",
+                    "▣  Projects",
+                    "◷  Chat History",
+                    "⌘  Coding Lab",
+                    "▧  Images",
+                    "□  Files",
+                    "⌕  Research"
+                )
+
+                dashboardItems.forEach { item ->
+                    TextButton(
+                        onClick = {
+                            when {
+                                item.startsWith("＋") -> {
+                                    messages.clear()
+                                    conversationId = null
+                                    input = ""
+                                    errorMessage = null
+                                    dashboardOpen = false
+                                }
+
+                                else -> {
+                                    errorMessage =
+                                        "$item — dashboard integration is being connected to the existing backend."
+                                    dashboardOpen = false
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = item,
+                            color = EclipseText,
+                            fontSize = 15.sp,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+                Spacer(
+                    modifier = Modifier.weight(1f)
+                )
+
+                TextButton(
+                    onClick = {
+                        dashboardOpen = false
+                        onLogout()
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "↪  Sign out",
+                        color = EclipsePink,
+                        fontSize = 15.sp,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+    }
+}
+
+private data class ChatMessage(
+    val role: String,
+    val text: String
+)
+
+@Composable
+private fun ChatBubble(
+    message: ChatMessage
+) {
+    val isUser = message.role == "user"
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isUser) {
+            Arrangement.End
+        } else {
+            Arrangement.Start
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = 330.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(
+                    if (isUser) {
+                        Color(0xFF24164B)
+                    } else {
+                        EclipseCard
+                    }
+                )
+                .border(
+                    1.dp,
+                    if (isUser) {
+                        EclipsePurple
+                    } else {
+                        EclipseBorder
+                    },
+                    RoundedCornerShape(18.dp)
+                )
+                .padding(
+                    horizontal = 15.dp,
+                    vertical = 11.dp
+                )
+        ) {
+            Text(
+                text = message.text,
+                color = EclipseText,
+                fontSize = 15.sp,
+                lineHeight = 21.sp
+            )
+        }
+    }
+}
+
+@Composable
+private fun ModelChip(
+    text: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                if (selected) Color(0xFF24164B)
+                else Color(0xFF15141B)
+            )
+            .border(
+                1.dp,
+                if (selected) EclipsePurple else EclipseBorder,
+                RoundedCornerShape(14.dp)
+            )
+            .padding(horizontal = 12.dp, vertical = 13.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = if (selected) EclipseText else EclipseMuted,
+            fontSize = 12.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+private data class AuthResult(
+    val token: String,
+    val expiresAt: String?
+)
+
+private fun loginWithEmail(
+    email: String,
+    password: String
+): AuthResult {
+    val body = JSONObject()
+        .put("email", email)
+        .put("password", password)
+        .toString()
+
+    return postAuth("/api/auth/login", body)
+}
+
+private fun loginWithGoogle(
+    idToken: String
+): AuthResult {
+    val body = JSONObject()
+        .put("idToken", idToken)
+        .toString()
+
+    return postAuth("/api/auth/google", body)
+}
+
+private fun postAuth(
+    path: String,
+    body: String
+): AuthResult {
+    val connection =
+        URL("$API_BASE_URL$path").openConnection() as HttpURLConnection
+
+    try {
+        connection.requestMethod = "POST"
+        connection.connectTimeout = 15000
+        connection.readTimeout = 20000
+        connection.setRequestProperty("Content-Type", "application/json")
+        connection.setRequestProperty("Accept", "application/json")
+        connection.doOutput = true
+
+        connection.outputStream.use { output ->
+            output.write(body.toByteArray(Charsets.UTF_8))
+        }
+
+        val responseCode = connection.responseCode
+
+        val stream =
+            if (responseCode in 200..299) {
+                connection.inputStream
+            } else {
+                connection.errorStream
+            }
+
+        val responseText =
+            stream?.bufferedReader()?.use { it.readText() }
+                ?: ""
+
+        val json =
+            try {
+                JSONObject(responseText)
+            } catch (e: Exception) {
+                JSONObject()
+            }
+
+        if (responseCode !in 200..299 || json.optBoolean("success", false).not()) {
+            throw Exception(
+                json.optString(
+                    "error",
+                    "Authentication failed"
+                )
+            )
+        }
+
+        val token = json.optString("token")
+
+        if (token.isBlank()) {
+            throw Exception("Backend did not return a session token")
+        }
+
+        return AuthResult(
+            token = token,
+            expiresAt = json.optString("expiresAt")
+        )
+    } finally {
+        connection.disconnect()
+    }
+}
+
+
+private data class ChatResult(
+    val conversationId: String?,
+    val response: String,
+    val model: String?,
+    val provider: String?
+)
+
+private fun sendChatMessage(
+    token: String,
+    message: String,
+    model: String = "ECLIPSEVEX Auto",
+    conversationId: String? = null
+): ChatResult {
+    val connection =
+        URL("$API_BASE_URL/api/chat").openConnection() as HttpURLConnection
+
+    try {
+        connection.requestMethod = "POST"
+        connection.connectTimeout = 15000
+        connection.readTimeout = 60000
+        connection.setRequestProperty(
+            "Authorization",
+            "Bearer $token"
+        )
+        connection.setRequestProperty(
+            "Content-Type",
+            "application/json"
+        )
+        connection.setRequestProperty(
+            "Accept",
+            "application/json"
+        )
+        connection.doOutput = true
+
+        val body = JSONObject()
+            .put("message", message)
+            .put("model", model)
+            .apply {
+                if (!conversationId.isNullOrBlank()) {
+                    put("conversationId", conversationId)
+                }
+            }
+            .toString()
+
+        connection.outputStream.use { output ->
+            output.write(body.toByteArray(Charsets.UTF_8))
+        }
+
+        val responseCode = connection.responseCode
+
+        val stream =
+            if (responseCode in 200..299) {
+                connection.inputStream
+            } else {
+                connection.errorStream
+            }
+
+        val responseText =
+            stream?.bufferedReader()?.use { it.readText() }
+                ?: ""
+
+        val json =
+            try {
+                JSONObject(responseText)
+            } catch (e: Exception) {
+                JSONObject()
+            }
+
+        if (
+            responseCode !in 200..299 ||
+            !json.optBoolean("success", false)
+        ) {
+            throw Exception(
+                json.optString(
+                    "error",
+                    "AI provider failed"
+                )
+            )
+        }
+
+        return ChatResult(
+            conversationId = json.optString("conversationId").takeIf { it.isNotBlank() },
+            response = json.optString("response"),
+            model = json.optString("model").takeIf { it.isNotBlank() },
+            provider = json.optString("provider").takeIf { it.isNotBlank() }
+        )
+    } finally {
+        connection.disconnect()
+    }
+}
+
+private suspend fun getGoogleIdToken(
+    context: Context,
+    credentialManager: CredentialManager
+): String {
+    val googleSignInOption =
+        GetSignInWithGoogleOption.Builder(
+            serverClientId = context.getString(R.string.google_web_client_id)
+        )
+            .build()
+
+    val request =
+        GetCredentialRequest.Builder()
+            .addCredentialOption(googleSignInOption)
+            .build()
+
+    val result = credentialManager.getCredential(
+        context = context,
+        request = request
+    )
+
+    val credential = result.credential
+
+    if (
+        credential is CustomCredential &&
+        credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+    ) {
+        return GoogleIdTokenCredential
+            .createFrom(credential.data)
+            .idToken
+    }
+
+    throw Exception("Google ID token was not returned")
+}
+
+private fun saveSession(
+    context: Context,
+    token: String
+) {
+    context.getSharedPreferences(
+        "eclipsevex_session",
+        Context.MODE_PRIVATE
+    )
+        .edit()
+        .putString("token", token)
+        .apply()
+}
+
+private fun loadSession(
+    context: Context
+): String? {
+    return context.getSharedPreferences(
+        "eclipsevex_session",
+        Context.MODE_PRIVATE
+    )
+        .getString("token", null)
+}
+
+private fun clearSession(
+    context: Context
+) {
+    context.getSharedPreferences(
+        "eclipsevex_session",
+        Context.MODE_PRIVATE
+    )
+        .edit()
+        .clear()
+        .apply()
+}

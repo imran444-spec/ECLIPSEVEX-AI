@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherOps AI Workflow Command Center</title>
+<style>
+  :root {
+    --bg-base: #0b1020;
+    --bg-card: #12182c;
+    --bg-card-hover: #18213c;
+    --border-color: rgba(99, 102, 241, 0.2);
+    --border-glow: rgba(56, 189, 248, 0.4);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-indigo: #6366f1;
+    --accent-violet: #8b5cf6;
+    --accent-cyan: #38bdf8;
+    --accent-green: #22c55e;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --font-stack: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: var(--font-stack);
+    margin: 0;
+    padding: 16px;
+    padding-top: 72px; /* space for sticky header */
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Sticky Top Bar */
+  header.sticky-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 56px;
+    background-color: #0b1020;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 1000;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .logo-mark {
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+  }
+
+  .menu-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .menu-btn span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background-color: var(--text-main);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .menu-btn.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .menu-btn.active span:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-btn.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Dropdown Menu */
+  .dropdown-menu {
+    position: fixed;
+    top: 56px;
+    left: 0;
+    width: 100%;
+    background-color: #0b1020;
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    z-index: 999;
+  }
+
+  .dropdown-menu.open {
+    max-height: 400px;
+    padding: 16px;
+  }
+
+  .dropdown-menu a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    transition: color 0.2s ease;
+  }
+
+  .dropdown-menu a:hover {
+    color: var(--accent-cyan);
+  }
+
+  /* Main Container Layout */
+  .container {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Cards */
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .card:hover {
+    border-color: var(--border-glow);
+  }
+
+  /* Section Headers */
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* 2. Header Section */
+  .hero-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-title {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    background: linear-gradient(135deg, #ffffff 30%, var(--accent-cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--accent-green);
+    font-weight: 600;
+    width: fit-content;
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+
+  .btn-gradient {
+    background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    transition: opacity 0.2s ease, transform 0.1s ease;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .btn-gradient:active {
+    transform: scale(0.98);
+  }
+
+  /* 3. KPI Cards Grid (2x2) */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .kpi-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .kpi-trend {
+    font-size: 10px;
+    color: var(--accent-green);
+    font-weight: 600;
+  }
+
+  /* 4. Workflow Routing Map */
+  .workflow-map {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .svg-container {
+    width: 100%;
+    overflow-x: auto;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 8px 0;
+  }
+
+  .workflow-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* 5. Approval Queue */
+  .approval-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .approval-row {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .approval-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .approval-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .approval-chip {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .chip-pending { background: rgba(245, 158, 11, 0.1); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.2); }
+  .chip-approved { background: rgba(34, 197, 94, 0.1); color: var(--accent-green); border: 1px solid rgba(34, 197, 94, 0.2); }
+  .chip-rejected { background: rgba(239, 68, 68, 0.1); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.2); }
+
+  .approval-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-sm {
+    flex: 1;
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.2s;
+  }
+
+  .btn-approve { background: rgba(34, 197, 94, 0.2); color: var(--accent-green); border: 1px solid rgba(34, 197, 94, 0.3); }
+  .btn-reject { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  /* 6. Cost Pulse */
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .toggle-group {
+    display: flex;
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 2px;
+  }
+
+  .toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .toggle-btn.active {
+    background: var(--accent-indigo);
+    color: white;
+  }
+
+  .chart-container {
+    width: 100%;
+    height: 120px;
+    position: relative;
+  }
+
+  /* 7. Agent Health */
+  .agent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .agent-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255,255,255,0.02);
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .agent-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .agent-title {
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .agent-badge {
+    font-size: 9px;
+    color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.1);
+    padding: 2px 6px;
+    border-radius: 6px;
+    width: fit-content;
+  }
+
+  .sparkline {
+    width: 60px;
+    height: 24px;
+  }
+
+  /* 8. System Alerts */
+  .alert-card {
+    background: rgba(239, 68, 68, 0.05);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+  }
+
+  .alert-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .alert-text {
+    font-size: 11px;
+    color: #fca5a5;
+  }
+
+  .alert-dismiss {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .alert-dismiss:hover {
+    color: var(--text-main);
+  }
+
+  /* 9. Deploy Smarter Routes Card */
+  .deploy-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 20px 16px;
+  }
+
+  .hexagon-wrap {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatHex 4s ease-in-out infinite;
+  }
+
+  @keyframes floatHex {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(15deg); }
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-indigo));
+    transition: width 0.1s linear;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1e293b;
+    border: 1px solid var(--accent-green);
+    color: var(--accent-green);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    transition: transform 0.3s ease;
+    z-index: 1001;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 10. Footer */
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 16px 0;
+    border-top: 1px solid var(--border-color);
+    margin-top: 12px;
+  }
+
+  /* Scroll Reveal & Motion */
+  .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .pulse-dot, .hexagon-wrap {
+      animation: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. Solid Opaque Sticky Header -->
+  <header class="sticky-header">
+    <a href="#" class="brand">
+      <div class="logo-mark">A</div>
+      <span>AetherOps</span>
+    </a>
+    <button class="menu-btn" id="menuToggle" aria-label="Toggle menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- Dropdown Menu -->
+  <nav class="dropdown-menu" id="dropdownMenu">
+    <a href="#overview" class="menu-link">Overview</a>
+    <a href="#workflows" class="menu-link">Workflows</a>
+    <a href="#agents" class="menu-link">Agents</a>
+    <a href="#analytics" class="menu-link">Analytics</a>
+    <a href="#approvals" class="menu-link">Approvals</a>
+    <a href="#settings" class="menu-link">Settings</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- 2. Header Section -->
+    <section id="overview" class="hero-section reveal">
+      <div class="status-pill">
+        <div class="pulse-dot"></div>
+        <span>Platform status: all systems operational</span>
+      </div>
+      <h1 class="hero-title">AI Workflow Command Center</h1>
+      <p class="hero-subtitle">Autonomous enterprise agent routing, real-time validation, and verifiable execution pipelines.</p>
+      <button class="btn-gradient" onclick="scrollToSection('approvals')">Open Console</button>
+    </section>
+
+    <!-- 3. Four KPI Cards in 2x2 Grid -->
+    <section class="kpi-grid reveal">
+      <div class="kpi-card">
+        <span class="kpi-label">Monthly spend</span>
+        <span class="kpi-value" id="kpi-spend" data-target="48320" data-prefix="$">0</span>
+        <span class="kpi-trend">+12.4% vs last mo</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Workflow health</span>
+        <span class="kpi-value" id="kpi-health" data-target="98.6" data-suffix="%">0%</span>
+        <span class="kpi-trend">Optimal</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Approval rate</span>
+        <span class="kpi-value" id="kpi-approval" data-target="94" data-suffix="%">0%</span>
+        <span class="kpi-trend">Consistent</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Active agents</span>
+        <span class="kpi-value" id="kpi-agents" data-target="18">0</span>
+        <span class="kpi-trend">All deployed</span>
+      </div>
+    </section>
+
+    <!-- 4. Workflow Routing Map -->
+    <section id="workflows" class="card reveal">
+      <div class="section-title">
+        <span>Workflow Routing Map</span>
+        <span style="font-size: 11px; color: var(--accent-cyan);">Live Flow</span>
+      </div>
+      <div class="svg-container">
+        <svg viewBox="0 0 320 140" width="100%" height="130" style="display: block;">
+          <!-- Glowing Paths -->
+          <path d="M 30 70 Q 90 20, 160 70 T 290 70" fill="none" stroke="rgba(56,189,248,0.2)" stroke-width="3" />
+          <path id="primaryPath" d="M 30 70 Q 90 20, 160 70 T 290 70" fill="none" stroke="var(--accent-cyan)" stroke-width="3" stroke-dasharray="10 200" style="animation: dashFlow 3s linear infinite;" />
+
+          <path d="M 30 70 Q 90 110, 160 90 T 290 90" fill="none" stroke="rgba(139,92,246,0.2)" stroke-width="2" />
+          <path d="M 30 70 Q 90 110, 160 90 T 290 90" fill="none" stroke="var(--accent-violet)" stroke-width="2" stroke-dasharray="8 150" style="animation: dashFlow2 4s linear infinite;" />
+
+          <!-- Nodes -->
+          <g transform="translate(30, 70)">
+            <circle r="12" fill="#18213c" stroke="var(--accent-cyan)" stroke-width="2"/>
+            <text x="0" y="3" fill="#fff" font-size="8" text-anchor="middle" font-weight="bold">In</text>
+          </g>
+          <g transform="translate(105, 50)">
+            <circle r="10" fill="#18213c" stroke="var(--accent-indigo)" stroke-width="2"/>
+            <text x="0" y="3" fill="#fff" font-size="7" text-anchor="middle">Cls</text>
+          </g>
+          <g transform="translate(180, 70)">
+            <circle r="10" fill="#18213c" stroke="var(--accent-violet)" stroke-width="2"/>
+            <text x="0" y="3" fill="#fff" font-size="7" text-anchor="middle">Rev</text>
+          </g>
+          <g transform="translate(240, 60)">
+            <circle r="8" fill="#18213c" stroke="var(--accent-amber)" stroke-width="1.5"/>
+            <text x="0" y="3" fill="#fff" font-size="6" text-anchor="middle">Fb</text>
+          </g>
+          <g transform="translate(290, 70)">
+            <circle r="12" fill="#18213c" stroke="var(--accent-green)" stroke-width="2"/>
+            <text x="0" y="3" fill="#fff" font-size="8" text-anchor="middle" font-weight="bold">Out</text>
+          </g>
+        </svg>
+      </div>
+      <div class="workflow-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent-cyan);"><span></span></div> Primary (68%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent-violet);"><span></span></div> Secondary (22%)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent-amber);"><span></span></div> Fallback (10%)</div>
+      </div>
+    </section>
+
+    <!-- 5. Approval Queue -->
+    <section id="approvals" class="card reveal">
+      <div class="section-title">
+        <span>Approval Queue</span>
+        <span id="pendingCounter" style="font-size: 11px; background: rgba(245,158,11,0.1); color: var(--accent-amber); padding: 2px 8px; border-radius: 8px; border: 1px solid rgba(245,158,11,0.2);">1 Pending</span>
+      </div>
+      <div class="approval-list">
+        <div class="approval-row" data-id="1">
+          <div class="approval-info">
+            <span class="approval-name">Contract Review #492</span>
+            <span class="approval-chip chip-pending">Needs review</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-sm btn-approve" onclick="handleApproval(this, 'approved')">Approve</button>
+            <button class="btn-sm btn-reject" onclick="handleApproval(this, 'rejected')">Reject</button>
+          </div>
+        </div>
+        <div class="approval-row" data-id="2">
+          <div class="approval-info">
+            <span class="approval-name">Invoice Agent #108</span>
+            <span class="approval-chip chip-approved">Approved</span>
+          </div>
+          <div class="approval-actions" style="display:none;"></div>
+        </div>
+        <div class="approval-row" data-id="3">
+          <div class="approval-info">
+            <span class="approval-name">Support Copilot #88</span>
+            <span class="approval-chip chip-rejected">Escalated</span>
+          </div>
+          <div class="approval-actions" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Cost Pulse -->
+    <section id="analytics" class="card reveal">
+      <div class="chart-header">
+        <span class="section-title" style="margin-bottom:0;">Cost Pulse</span>
+        <div class="toggle-group">
+          <button class="toggle-btn active" onclick="switchChartData('week', this)">This week</button>
+          <button class="toggle-btn" onclick="switchChartData('month', this)">This month</button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <svg viewBox="0 0 300 100" width="100%" height="100%" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="var(--accent-cyan)" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <path id="chartArea" d="M 0 80 Q 75 40, 150 50 T 300 20 L 300 100 L 0 100 Z" fill="url(#chartGrad)" />
+          <path id="chartLine" d="M 0 80 Q 75 40, 150 50 T 300 20" fill="none" stroke="var(--accent-cyan)" stroke-width="2" />
+        </svg>
+      </div>
+      <!-- Animated Bars underneath -->
+      <div style="display: flex; gap: 4px; align-items: flex-end; height: 30px; margin-top: 8px;" id="barChartContainer">
+        <div style="flex:1; background:rgba(56,189,248,0.2); height:40%; border-radius:2px; transition:height 0.5s ease;" class="cost-bar"></div>
+        <div style="flex:1; background:rgba(56,189,248,0.3); height:70%; border-radius:2px; transition:height 0.5s ease;" class="cost-bar"></div>
+        <div style="flex:1; background:rgba(56,189,248,0.25); height:50%; border-radius:2px; transition:height 0.5s ease;" class="cost-bar"></div>
+        <div style="flex:1; background:rgba(56,189,248,0.4); height:90%; border-radius:2px; transition:height 0.5s ease;" class="cost-bar"></div>
+        <div style="flex:1; background:rgba(56,189,248,0.3); height:60%; border-radius:2px; transition:height 0.5s ease;" class="cost-bar"></div>
+        <div style="flex:1; background:rgba(56,189,248,0.5); height:100%; border-radius:2px; transition:height 0.5s ease;" class="cost-bar"></div>
+        <div style="flex:1; background:rgba(56,189,248,0.35); height:75%; border-radius:2px; transition:height 0.5s ease;" class="cost-bar"></div>
+      </div>
+    </section>
+
+    <!-- 7. Agent Health -->
+    <section id="agents" class="card reveal">
+      <div class="section-title"><span>Agent Health</span></div>
+      <div class="agent-list">
+        <div class="agent-row">
+          <div class="agent-info">
+            <span class="agent-title">Support Copilot</span>
+            <span class="agent-badge">Healthy • 99.9%</span>
+          </div>
+          <svg class="sparkline" viewBox="0 0 60 20">
+            <path d="M 0 15 Q 15 5, 30 12 T 60 4" fill="none" stroke="var(--accent-green)" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="agent-row">
+          <div class="agent-info">
+            <span class="agent-title">Doc Agent</span>
+            <span class="agent-badge">Healthy • 99.4%</span>
+          </div>
+          <svg class="sparkline" viewBox="0 0 60 20">
+            <path d="M 0 10 Q 15 18, 30 8 T 60 10" fill="none" stroke="var(--accent-green)" stroke-width="1.5" />
+          </svg>
+        </div>
+        <div class="agent-row">
+          <div class="agent-info">
+            <span class="agent-title">Policy Agent</span>
+            <span class="agent-badge">Healthy • 98.9%</span>
+          </div>
+          <svg class="sparkline" viewBox="0 0 60 20">
+            <path d="M 0 12 Q 15 8, 30 14 T 60 6" fill="none" stroke="var(--accent-green)" stroke-width="1.5" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. System Alerts -->
+    <section class="reveal">
+      <div class="alert-card" id="alert-1">
+        <div class="alert-content">
+          <span style="font-size: 14px;">⚠️</span>
+          <span class="alert-text">High latency spike detected on Router Node #04.</span>
+        </div>
+        <button class="alert-dismiss" onclick="dismissAlert('alert-1')">&times;</button>
+      </div>
+      <div class="alert-card" id="alert-2">
+        <div class="alert-content">
+          <span style="font-size: 14px;">⚡</span>
+          <span class="alert-text">Token budget reaching 85% threshold for Policy Agent.</span>
+        </div>
+        <button class="alert-dismiss" onclick="dismissAlert('alert-2')">&times;</button>
+      </div>
+    </section>
+
+    <!-- 9. Deploy Smarter Routes Card -->
+    <section id="settings" class="card deploy-card reveal">
+      <div class="hexagon-wrap">
+        <svg width="48" height="48" viewBox="0 0 100 100">
+          <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="var(--accent-cyan)" stroke-width="6" />
+          <polygon points="50,20 80,37.5 80,72.5 50,85 20,72.5 20,37.5" fill="rgba(56,189,248,0.1)" stroke="var(--accent-violet)" stroke-width="3" />
+        </svg>
+      </div>
+      <div>
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 4px;">Deploy Smarter Routes</h3>
+        <p style="font-size: 12px; color: var(--text-muted);">Instantly recompile agent routing tables using zero-shot semantic optimization.</p>
+      </div>
+      <div class="progress-bar-wrap" id="progressBarWrap">
+        <div class="progress-bar-fill" id="progressBarFill"></div>
+      </div>
+      <button class="btn-gradient" id="deployBtn" onclick="runDeploy()" style="width: 100%;">Deploy Route</button>
+    </section>
+
+    <!-- 10. Footer -->
+    <footer>
+      &copy; 2026 AetherOps AI. All rights reserved.
+    </footer>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">Route successfully deployed & compiled!</div>
+
+  <style>
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -200; }
+    }
+    @keyframes dashFlow2 {
+      to { stroke-dashoffset: -150; }
+    }
+  </style>
+
+  <script>
+    // Toggle Mobile Menu
+    const menuToggle = document.getElementById('menuToggle');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+
+    menuToggle.addEventListener('click', () => {
+      menuToggle.classList.toggle('active');
+      dropdownMenu.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.menu-link').forEach(link => {
+      link.addEventListener('click', () => {
+        menuToggle.classList.remove('active');
+        dropdownMenu.classList.remove('open');
+      });
+    });
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Intersection Observer for Scroll Reveals
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          // Trigger count-up if KPI grid is visible
+          if (entry.target.classList.contains('kpi-grid') && !window.counted) {
+            window.counted = true;
+            runCountUps();
+          }
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      observer.observe(el);
+    });
+
+    // RequestAnimationFrame Count-Ups
+    function runCountUps() {
+      const kpis = document.querySelectorAll('.kpi-value');
+      kpis.forEach(kpi => {
+        const target = parseFloat(kpi.getAttribute('data-target'));
+        const prefix = kpi.getAttribute('data-prefix') || '';
+        const suffix = kpi.getAttribute('data-suffix') || '';
+        const duration = 1200; // ms
+        let startTimestamp = null;
+
+        const step = (timestamp) => {
+          if (!startTimestamp) startTimestamp = timestamp;
+          const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+          const current = progress * target;
+          
+          if (target > 1000) {
+            kpi.textContent = prefix + Math.floor(current).toLocaleString() + suffix;
+          } else if (target % 1 !== 0) {
+            kpi.textContent = prefix + current.toFixed(1) + suffix;
+          } else {
+            kpi.textContent = prefix + Math.floor(current) + suffix;
+          }
+
+          if (progress < 1) {
+            window.requestAnimationFrame(step);
+          }
+        };
+        window.requestAnimationFrame(step);
+      });
+    }
+
+    // Approval Queue Logic
+    function handleApproval(btn, action) {
+      const row = btn.closest('.approval-row');
+      const chip = row.querySelector('.approval-chip');
+      const actions = row.querySelector('.approval-actions');
+
+      chip.className = 'approval-chip ' + (action === 'approved' ? 'chip-approved' : 'chip-rejected');
+      chip.textContent = action === 'approved' ? 'Approved' : 'Rejected';
+      actions.style.display = 'none';
+
+      // Update pending counter
+      const counter = document.getElementById('pendingCounter');
+      let count = parseInt(counter.textContent) - 1;
+      counter.textContent = count + ' Pending';
+      if (count <= 0) {
+        counter.style.background = 'rgba(34, 197, 94, 0.1)';
+        counter.style.color = 'var(--accent-green)';
+        counter.style.borderColor = 'rgba(34, 197, 94, 0.2)';
+        counter.textContent = 'All Clear';
+      }
+    }
+
+    // Cost Pulse Chart Switcher
+    function switchChartData(period, btn) {
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const chartArea = document.getElementById('chartArea');
+      const chartLine = document.getElementById('chartLine');
+      const bars = document.querySelectorAll('.cost-bar');
+
+      if (period === 'week') {
+        chartArea.setAttribute('d', 'M 0 80 Q 75 40, 150 50 T 300 20 L 300 100 L 0 100 Z');
+        chartLine.setAttribute('d', 'M 0 80 Q 75 40, 150 50 T 300 20');
+        const heights = ['40%', '70%', '50%', '90%', '60%', '100%', '75%'];
+        bars.forEach((bar, i) => bar.style.height = heights[i]);
+      } else {
+        chartArea.setAttribute('d', 'M 0 60 Q 75 80, 150 30 T 300 40 L 300 100 L 0 100 Z');
+        chartLine.setAttribute('d', 'M 0 60 Q 75 80, 150 30 T 300 40');
+        const heights = ['80%', '60%', '90%', '40%', '85%', '55%', '95%'];
+        bars.forEach((bar, i) => bar.style.height = heights[i]);
+      }
+    }
+
+    // Dismiss Alert
+    function dismissAlert(id) {
+      const alertEl = document.getElementById(id);
+      alertEl.style.transform = 'translateX(100px)';
+      alertEl.style.opacity = '0';
+      setTimeout(() => {
+        alertEl.remove();
+      }, 400);
+    }
+
+    // Deploy Route Simulation
+    function runDeploy() {
+      const btn = document.getElementById('deployBtn');
+      const wrap = document.getElementById('progressBarWrap');
+      const fill = document.getElementById('progressBarFill');
+      const toast = document.getElementById('toast');
+
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      wrap.style.display = 'block';
+      fill.style.width = '0%';
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 5;
+        fill.style.width = progress + '%';
+        if (progress >= 100) {
+          clearInterval(interval);
+          wrap.style.display = 'none';
+          btn.disabled = false;
+          btn.style.opacity = '1';
+
+          // Show Toast
+          toast.classList.add('show');
+          setTimeout(() => {
+            toast.classList.remove('show');
+          }, 3000);
+        }
+      }, 50);
+    }
+  </script>
+</body>
+</html>

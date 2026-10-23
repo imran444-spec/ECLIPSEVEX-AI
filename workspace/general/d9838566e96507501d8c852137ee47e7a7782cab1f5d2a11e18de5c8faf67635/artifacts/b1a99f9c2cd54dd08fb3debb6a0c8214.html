@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI Dashboard</title>
+<style>
+  body {
+    margin: 0;
+    padding: 16px;
+    min-height: 100%;
+    background-color: #0d1117;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+  }
+  *, *:before, *:after {
+    box-sizing: inherit;
+  }
+  .container {
+    max-width: 328px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 12px;
+  }
+  .brand {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #58a6ff;
+  }
+  .status-badge {
+    font-size: 11px;
+    background: #238636;
+    color: #ffffff;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #8b949e;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+  }
+  .metric-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #f0f6fc;
+  }
+  .metric-sub {
+    font-size: 11px;
+    color: #8b949e;
+    margin-top: 4px;
+  }
+  .btn {
+    width: 100%;
+    background: #21262d;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .btn:active {
+    background: #30363d;
+  }
+  .btn-primary {
+    background: #238636;
+    color: #ffffff;
+    border-color: #2ea043;
+  }
+  .btn-primary:active {
+    background: #2ea043;
+  }
+  .log-box {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 8px;
+    font-family: monospace;
+    font-size: 11px;
+    color: #7ee787;
+    height: 70px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">ECLIPSEVEX AI</div>
+    <div class="status-badge" id="statusBadge">ONLINE</div>
+  </header>
+
+  <div class="card">
+    <div class="card-title">System Status</div>
+    <div class="metric-value" id="cpuMetric">14.2%</div>
+    <div class="metric-sub">Processor Load &bull; 360px Optimized</div>
+    <button class="btn" id="refreshBtn">Run Diagnostics</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Neural Engine</div>
+    <div style="font-size: 13px; color: #c9d1d9; margin-bottom: 8px;">Active Neural Weights: Loaded</div>
+    <button class="btn btn-primary" id="actionBtn">Execute Task</button>
+    <div class="log-box" id="logBox">&gt; ECLIPSEVEX AI initialized successfully.<br>&gt; Ready for commands.</div>
+  </div>
+</div>
+
+<script>
+  const refreshBtn = document.getElementById('refreshBtn');
+  const actionBtn = document.getElementById('actionBtn');
+  const cpuMetric = document.getElementById('cpuMetric');
+  const logBox = document.getElementById('logBox');
+  const statusBadge = document.getElementById('statusBadge');
+
+  refreshBtn.addEventListener('click', () => {
+    refreshBtn.textContent = 'Checking...';
+    setTimeout(() => {
+      const load = (Math.random() * 25 + 10).toFixed(1) + '%';
+      cpuMetric.textContent = load;
+      refreshBtn.textContent = 'Run Diagnostics';
+      logBox.innerHTML += '<br>&gt; Diagnostics complete. CPU Load: ' + load;
+      logBox.scrollTop = logBox.scrollHeight;
+    }, 400);
+  });
+
+  actionBtn.addEventListener('click', () => {
+    actionBtn.textContent = 'Processing...';
+    statusBadge.style.background = '#9e6a03';
+    statusBadge.textContent = 'BUSY';
+    setTimeout(() => {
+      actionBtn.textContent = 'Execute Task';
+      statusBadge.style.background = '#238636';
+      statusBadge.textContent = 'ONLINE';
+      logBox.innerHTML += '<br>&gt; Task executed successfully.';
+      logBox.scrollTop = logBox.scrollHeight;
+    }, 600);
+  });
+</script>
+</body>
+</html>

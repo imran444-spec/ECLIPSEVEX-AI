@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherOps - AI Workflow Command Center</title>
+<style>
+  :root {
+    --bg-base: #07090e;
+    --bg-card: #0d121f;
+    --bg-card-hover: #131b2e;
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-glow: rgba(0, 229, 255, 0.3);
+    --text-main: #f3f4f6;
+    --text-muted: #9ca3af;
+    --cyan: #00e5ff;
+    --purple: #a855f7;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --amber: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 16px; min-height: 100%; background-color: var(--bg-base); color: var(--text-main); }
+
+  .app-container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 12px 16px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    background: linear-gradient(135deg, var(--cyan), var(--purple));
+    color: #000;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+  }
+  .logo-text h1 { font-size: 16px; font-weight: 700; color: #fff; }
+  .logo-text span { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .search-box {
+    position: relative;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 6px 12px 6px 32px;
+    color: #fff;
+    font-size: 13px;
+    width: 220px;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .search-box:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,229,255,0.2); }
+  .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 13px; }
+
+  .status-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--emerald);
+    font-weight: 600;
+  }
+  .status-dot { width: 8px; height: 8px; background: var(--emerald); border-radius: 50%; box-shadow: 0 0 8px var(--emerald); animation: pulse 2s infinite; }
+
+  .kill-btn {
+    background: rgba(244, 63, 94, 0.15);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    color: var(--rose);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .kill-btn:hover { background: rgba(244, 63, 94, 0.3); box-shadow: 0 0 12px rgba(244,63,94,0.4); }
+
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 8px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.03); }
+  .tab-btn.active {
+    background: rgba(0, 229, 255, 0.1);
+    border-color: rgba(0, 229, 255, 0.3);
+    color: var(--cyan);
+  }
+
+  /* Metric Cards Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+    background: var(--accent, var(--cyan));
+  }
+  .metric-card:nth-child(1) { --accent: var(--cyan); }
+  .metric-card:nth-child(2) { --accent: var(--purple); }
+  .metric-card:nth-child(3) { --accent: var(--amber); }
+  .metric-card:nth-child(4) { --accent: var(--emerald); }
+
+  .metric-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 6px; }
+  .metric-value { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .metric-trend { font-size: 11px; color: var(--emerald); display: flex; align-items: center; gap: 4px; }
+
+  /* Tab Content Views */
+  .view-content { display: none; flex-direction: column; gap: 16px; }
+  .view-content.active { display: flex; }
+
+  /* Section Card */
+  .section-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .section-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; color: #fff; }
+  
+  .action-btn {
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid rgba(0, 229, 255, 0.3);
+    color: var(--cyan);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .action-btn:hover { background: rgba(0, 229, 255, 0.2); }
+
+  /* Topology Simulator */
+  .topology-canvas {
+    background: rgba(0,0,0,0.4);
+    border: 1px dashed var(--border-color);
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow-x: auto;
+    gap: 16px;
+    min-height: 180px;
+  }
+  .topo-node {
+    background: rgba(13, 18, 31, 0.9);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 16px;
+    min-width: 150px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .topo-node:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .topo-node.active-route { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0,229,255,0.3); }
+  .topo-node h4 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .topo-node p { font-size: 10px; color: var(--text-muted); }
+  .topo-connector { flex-grow: 1; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--purple)); position: relative; min-width: 40px; }
+  .topo-connector::after {
+    content: ''; position: absolute; right: 0; top: -3px; width: 8px; height: 8px; background: var(--purple); border-radius: 50%;
+    box-shadow: 0 0 8px var(--purple);
+    animation: flowPulse 1.5s infinite linear;
+  }
+  @keyframes flowPulse { 0% { left: 0%; opacity: 0.2; } 50% { opacity: 1; } 100% { left: 100%; opacity: 0.2; } }
+
+  /* Approval List */
+  .approval-list { display: flex; flex-direction: column; gap: 10px; }
+  .approval-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border-color);
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .approval-item:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.15); }
+  .approval-info h5 { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 2px; }
+  .approval-info span { font-size: 11px; color: var(--text-muted); }
+  .approve-btn {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: var(--emerald);
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .approve-btn:hover { background: rgba(16, 185, 129, 0.3); }
+
+  /* FinOps & Token Analytics */
+  .finops-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .chart-box {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .chart-title { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .progress-bar-container { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .progress-row { display: flex; flex-direction: column; gap: 4px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 11px; }
+  .progress-track { width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--cyan); border-radius: 3px; transition: width 0.5s ease; }
+
+  /* Autonomous Security */
+  .security-log { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+  .log-row {
+    background: rgba(0,0,0,0.2);
+    border-left: 3px solid var(--emerald);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+  .log-row.blocked { border-left-color: var(--rose); }
+  .log-meta { display: flex; align-items: center; gap: 10px; }
+  .log-time { color: var(--text-muted); font-family: monospace; font-size: 11px; }
+
+  /* Telemetry Console */
+  .console-box {
+    background: #040609;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--cyan);
+    height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .console-line { opacity: 0.85; }
+  .console-line.warn { color: var(--amber); }
+  .console-line.success { color: var(--emerald); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    width: 90%; max-width: 450px;
+    display: flex; flex-direction: column; gap: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; }
+  .modal-header h3 { font-size: 16px; font-weight: 700; color: #fff; }
+  .close-modal { background: none; border: none; color: var(--text-muted); font-size: 18px; cursor: pointer; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; color: var(--text-muted); }
+  .form-input, .form-select {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--cyan); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+  .btn-secondary { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 8px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .btn-primary { background: var(--cyan); border: none; color: #000; font-weight: 700; padding: 8px 16px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Header -->
+  <header>
+    <div class="logo-area">
+      <div class="logo-badge">AE</div>
+      <div class="logo-text">
+        <h1>AetherOps</h1>
+        <span>Enterprise Command Center</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div style="position:relative;">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" class="search-box" placeholder="Search workflows, agents, telemetry...">
+      </div>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        SYSTEM STABLE
+      </div>
+      <button class="kill-btn" onclick="triggerKillSwitch()">Kill Switch</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('overview')">Overview & Topology</button>
+    <button class="tab-btn" onclick="switchTab('finops')">FinOps & Token Analytics</button>
+    <button class="tab-btn" onclick="switchTab('security')">Autonomous Security</button>
+    <button class="tab-btn" onclick="switchTab('telemetry')">Live Telemetry Console</button>
+  </div>
+
+  <!-- Metric Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-title">Monthly Spend (FinOps)</div>
+      <div class="metric-value" id="metricSpend">$48,320</div>
+      <div class="metric-trend">↑ 4.2% from last cycle</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Workflow Health</div>
+      <div class="metric-value">98.6%</div>
+      <div class="metric-trend">↑ 18 active clusters</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Approval Queue</div>
+      <div class="metric-value" id="pendingCount">3 Pending</div>
+      <div class="metric-trend" style="color:var(--amber)">Avg review 14s</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-title">Shield Interceptions</div>
+      <div class="metric-value">1,429</div>
+      <div class="metric-trend">100% blocked</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: OVERVIEW & TOPOLOGY -->
+  <div id="tab-overview" class="view-content active">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">⚡ Neural Workflow Routing Topology</div>
+        <button class="action-btn" onclick="openNodeModal()">+ Add Custom Node</button>
+      </div>
+      <div class="topology-canvas" id="topologyCanvas">
+        <div class="topo-node active-route" onclick="inspectNode('Intake Gateway')">
+          <h4>Intake Gateway</h4>
+          <p>Llama-3-70B • 99.9%</p>
+        </div>
+        <div class="topo-connector"></div>
+        <div class="topo-node" onclick="inspectNode('Classifier Agent')">
+          <h4>Classifier Agent</h4>
+          <p>Mistral-Large • Active</p>
+        </div>
+        <div class="topo-connector"></div>
+        <div class="topo-node" onclick="inspectNode('Human-in-Loop')">
+          <h4>Human-in-Loop</h4>
+          <p>Queue: 3 Pending</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">🛡️ Approval Queue (Human-in-the-Loop)</div>
+        <span style="font-size:12px; color:var(--text-muted)">Real-time verification gating</span>
+      </div>
+      <div class="approval-list" id="approvalListContainer">
+        <div class="approval-item" id="appr-1">
+          <div class="approval-info">
+            <h5>Contract #9042 Review</h5>
+            <span>Agent: LegalCopilot v2</span>
+          </div>
+          <button class="approve-btn" onclick="approveItem('appr-1')">Approve</button>
+        </div>
+        <div class="approval-item" id="appr-2">
+          <div class="approval-info">
+            <h5>Invoice Processing #118</h5>
+            <span>Agent: FinBot OCR</span>
+          </div>
+          <button class="approve-btn" onclick="approveItem('appr-2')">Approve</button>
+        </div>
+        <div class="approval-item" id="appr-3">
+          <div class="approval-info">
+            <h5>Security Patch Rollout #409</h5>
+            <span>Agent: AutoSec Sentry</span>
+          </div>
+          <button class="approve-btn" onclick="approveItem('appr-3')">Approve</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FINOPS & TOKEN ANALYTICS -->
+  <div id="tab-finops" class="view-content">
+    <div class="finops-grid">
+      <div class="chart-box">
+        <div class="chart-header">
+          <div class="chart-title">Token Consumption Breakdown</div>
+          <span style="font-size:11px; color:var(--cyan);">Last 30 Days</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-row">
+            <div class="progress-meta"><span>GPT-4o (Reasoning)</span><span>14.2M tokens ($24.8k)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width: 75%"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-meta"><span>Claude 3.5 Sonnet (Coding)</span><span>8.9M tokens ($15.2k)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width: 50%; background: var(--purple)"></div></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-meta"><span>Llama-3-70B (Local RAG)</span><span>22.4M tokens ($8.3k)</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width: 35%; background: var(--emerald)"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-header">
+          <div class="chart-title">FinOps Guardrail Status</div>
+          <span style="font-size:11px; color:var(--emerald);">Cap: $60,000/mo</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; margin-top:8px; font-size:13px;">
+          <div style="display:flex; justify-content:between;"><span>Current Spend Rate:</span><strong style="color:#fff">~$1,610 / day</strong></div>
+          <div style="display:flex; justify-content:between;"><span>Projected Month End:</span><strong style="color:var(--amber)">$54,200 (Within limit)</strong></div>
+          <div style="display:flex; justify-content:between;"><span>Anomaly Detection:</span><strong style="color:var(--emerald)">0 Spikes detected</strong></div>
+          <button class="action-btn" style="margin-top:8px; width:100%; text-align:center;" onclick="alert('FinOps Guardrail configuration updated.')">Configure Budget Caps</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AUTONOMOUS SECURITY -->
+  <div id="tab-security" class="view-content">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">🛡️ Autonomous Agent Security Shield & Audit Log</div>
+        <span style="font-size:12px; color:var(--emerald)">Active Sanitization: Enabled</span>
+      </div>
+      <div class="security-log">
+        <div class="log-row blocked">
+          <div class="log-meta">
+            <span style="color:var(--rose); font-weight:700;">[BLOCKED]</span>
+            <span>Prompt Injection Attempt detected & sanitized in Intake Gateway</span>
+          </div>
+          <span class="log-time">14:42:01 UTC</span>
+        </div>
+        <div class="log-row">
+          <div class="log-meta">
+            <span style="color:var(--emerald); font-weight:700;">[PASSED]</span>
+            <span>PII Redacted (SSN & Credit Card scrubbed) for FinBot OCR</span>
+          </div>
+          <span class="log-time">14:40:15 UTC</span>
+        </div>
+        <div class="log-row blocked">
+          <div class="log-meta">
+            <span style="color:var(--rose); font-weight:700;">[BLOCKED]</span>
+            <span>Unauthorized SQL payload dropped in Classifier Agent node</span>
+          </div>
+          <span class="log-time">14:35.42 UTC</span>
+        </div>
+        <div class="log-row">
+          <div class="log-meta">
+            <span style="color:var(--emerald); font-weight:700;">[PASSED]</span>
+            <span>Payload token verification successful for LegalCopilot</span>
+          </div>
+          <span class="log-time">14:28:10 UTC</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LIVE TELEMETRY CONSOLE -->
+  <div id="tab-telemetry" class="view-content">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">📡 Streaming Trace Telemetry Console</div>
+        <button class="action-btn" onclick="clearConsole()">Clear Logs</button>
+      </div>
+      <div class="console-box" id="consoleBox">
+        <div class="console-line">[14:44:02] [INFO] /v1/chat/completions -> cluster=llama-3-70b latency=142ms status=200 OK</div>
+        <div class="console-line success">[14:44:03] [SUCCESS] Agent handshake verified for Classifier Agent (Mistral-Large)</div>
+        <div class="console-line warn">[14:44:05] [WARN] Token buffer approaching 80% capacity on node #2</div>
+        <div class="console-line">[14:44:07] [INFO] Routing event dispatched to Human-in-Loop queue [ID: 9042]</div>
+        <div class="console-line success">[14:44:09] [SUCCESS] Telemetry sync completed successfully with zero packet drops.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Adding Node -->
+<div class="modal-overlay" id="nodeModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Add Custom Routing Node</h3>
+      <button class="close-modal" onclick="closeNodeModal()">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Node Name</label>
+      <input type="text" id="newNodeName" class="form-input" placeholder="e.g. RAG Vector Router">
+    </div>
+    <div class="form-group">
+      <label>Underlying Model / Engine</label>
+      <select id="newNodeModel" class="form-select">
+        <option>Claude 3.5 Sonnet</option>
+        <option>GPT-4o Reasoning</option>
+        <option>Llama-3-70B Local</option>
+        <option>Custom Python Worker</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeNodeModal()">Cancel</button>
+      <button class="btn-primary" onclick="addCustomNode()">Deploy Node</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.view-content').forEach(view => view.classList.remove('active'));
+
+    event.currentTarget.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+  }
+
+  let pendingCountVal = 3;
+  function approveItem(id) {
+    const el = document.getElementById(id);
+    if(el) {
+      el.style.opacity = '0.3';
+      el.style.transform = 'scale(0.98)';
+      setTimeout(() => el.remove(), 300);
+      pendingCountVal = Math.max(0, pendingCountVal - 1);
+      document.getElementById('pendingCount').innerText = pendingCountVal + ' Pending';
+    }
+  }
+
+  function triggerKillSwitch() {
+    if(confirm('⚠️ EMERGENCY KILL SWITCH: Are you sure you want to freeze all active agent clusters?')) {
+      alert('🔴 Emergency Kill Switch activated! All active inference clusters suspended.');
+      document.querySelector('.status-badge').style.background = 'rgba(244,63,94,0.15)';
+      document.querySelector('.status-badge').style.borderColor = 'rgba(244,63,94,0.4)';
+      document.querySelector('.status-badge').style.color = 'var(--rose)';
+      document.querySelector('.status-dot').style.background = 'var(--rose)';
+      document.querySelector('.status-dot').style.boxShadow = '0 0 8px var(--rose)';
+      document.querySelector('.status-badge').innerHTML = '<div class="status-dot" style="background:var(--rose); box-shadow:0 0 8px var(--rose);"></div> SYSTEM FROZEN';
+    }
+  }
+
+  function openNodeModal() {
+    document.getElementById('nodeModal').classList.add('open');
+  }
+
+  function closeNodeModal() {
+    document.getElementById('nodeModal').classList.remove('open');
+  }
+
+  function addCustomNode() {
+    const name = document.getElementById('newNodeName').value || 'Custom Router';
+    const model = document.getElementById('newNodeModel').value;
+    const canvas = document.getElementById('topologyCanvas');
+    
+    // Add connector and node
+    const conn = document.createElement('div');
+    conn.className = 'topo-connector';
+    canvas.appendChild(conn);
+
+    const node = document.createElement('div');
+    node.className = 'topo-node';
+    node.innerHTML = '<h4>' + name + '</h4><p>' + model + ' • Active</p>';
+    canvas.appendChild(node);
+
+    closeNodeModal();
+  }
+
+  function inspectNode(nodeName) {
+    alert('Inspecting telemetry for node: ' + nodeName + '\nStatus: Healthy\nAvg Latency: 114ms');
+  }
+
+  function clearConsole() {
+    document.getElementById('consoleBox').innerHTML = '<div class="console-line">[Console cleared by user]</div>';
+  }
+
+  // Live telemetry simulator
+  setInterval(() => {
+    const consoleBox = document.getElementById('consoleBox');
+    if(consoleBox) {
+      const now = new Date().toTimeString().split(' ')[0];
+      const line = document.createElement('div');
+      line.className = 'console-line';
+      const randomMs = Math.floor(Math.random() * 80) + 100;
+      line.innerText = '[' + now + '] [INFO] /v1/agents/poll -> heartbeat OK (latency=' + randomMs + 'ms)';
+      consoleBox.appendChild(line);
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+    }
+  }, 4000);
+</script>
+
+</body>
+</html>

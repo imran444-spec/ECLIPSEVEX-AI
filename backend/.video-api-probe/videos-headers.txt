@@ -1,0 +1,14 @@
+HTTP/2 401 
+date: Mon, 05 Oct 2026 23:53:48 GMT
+content-length: 0
+referrer-policy: strict-origin-when-cross-origin
+www-authenticate: Bearer
+www-authenticate: Bearer
+x-content-type-options: nosniff
+x-frame-options: DENY
+cf-cache-status: DYNAMIC
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=qpRdrN7LgKsHEpK%2Bx04JWRY3VWHxUK%2FOCyHMwytWRl2VLnA8F2SWxoLWgbEvS5SJuC5QPhQf4TKaIV6JqID0O9jaOYg0mXjZOwi5SGkBwjpaXjlI4Deeyss0ghfZLrZsJueipwuy8HjadkgPVNCOGSC4aJrvGN5I%2Fwt3FUHQjlQ%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+cf-ray: a460590d195be167-MRS
+

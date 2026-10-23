@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherOps AI Command Center</title>
+<style>
+  :root {
+    --bg-deep: #030712;
+    --bg-surface: #0b1120;
+    --bg-card: rgba(15, 23, 42, 0.75);
+    --border-color: rgba(56, 189, 248, 0.2);
+    --border-hover: rgba(56, 189, 248, 0.5);
+    --neon-cyan: #00f0ff;
+    --neon-violet: #8b5cf6;
+    --neon-green: #10b981;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --glow-cyan: 0 0 20px rgba(0, 240, 255, 0.35);
+    --glow-violet: 0 0 20px rgba(139, 92, 246, 0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    background-image: 
+      radial-gradient(circle at 10% 15%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+      linear-gradient(to bottom, #030712, #070d1a);
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid particles */
+  .grid-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    z-index: -1;
+  }
+
+  .app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px 24px;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: #030712;
+    box-shadow: var(--glow-cyan);
+    animation: pulseGlow 3s infinite alternate;
+  }
+
+  @keyframes pulseGlow {
+    0% { box-shadow: 0 0 15px rgba(0, 240, 255, 0.3); }
+    100% { box-shadow: 0 0 30px rgba(0, 240, 255, 0.7); }
+  }
+
+  .brand-title h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+  .brand-title p { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .search-box {
+    position: relative;
+  }
+
+  .search-box input {
+    background: rgba(3, 7, 18, 0.6);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px 8px 36px;
+    color: var(--text-main);
+    font-size: 13px;
+    outline: none;
+    transition: all 0.3s ease;
+    width: 220px;
+  }
+
+  .search-box input:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: var(--glow-cyan);
+    width: 260px;
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 10px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; stroke: var(--text-muted);
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--neon-green);
+  }
+
+  .status-dot {
+    width: 8px; height: 8px; background: var(--neon-green); border-radius: 50%;
+    box-shadow: 0 0 10px var(--neon-green);
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .kill-btn {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #ef4444;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .kill-btn:hover { background: #ef4444; color: #fff; box-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+
+  /* Navigation Tabs */
+  .tabs-nav {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding-bottom: 12px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-main);
+    background: rgba(56, 189, 248, 0.05);
+  }
+
+  .tab-btn.active {
+    color: var(--neon-cyan);
+    background: rgba(0, 240, 255, 0.1);
+    border-color: rgba(0, 240, 255, 0.3);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* Metric Cards Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .metric-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .metric-card::after {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet));
+    opacity: 0.7;
+  }
+
+  .metric-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-hover);
+    box-shadow: 0 12px 30px -10px rgba(0, 240, 255, 0.2);
+  }
+
+  .metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .metric-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600; }
+  .metric-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: rgba(56, 189, 248, 0.1); }
+  .metric-icon svg { width: 18px; height: 18px; stroke: var(--neon-cyan); }
+
+  .metric-value { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .metric-sub { font-size: 12px; color: var(--neon-green); display: flex; align-items: center; gap: 4px; font-weight: 500; }
+
+  /* Main Content Layout (Grid) */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 1024px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 15px 35px -10px rgba(0,0,0,0.5);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .panel-title svg { width: 20px; height: 20px; stroke: var(--neon-cyan); }
+
+  .action-btn {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(139, 92, 246, 0.15));
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    color: var(--neon-cyan);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .action-btn:hover {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.3), rgba(139, 92, 246, 0.3));
+    box-shadow: var(--glow-cyan);
+    transform: translateY(-2px);
+  }
+
+  /* Interactive Topology Map */
+  .topology-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    padding: 10px 0;
+  }
+
+  .node-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    overflow-x: auto;
+    padding-bottom: 10px;
+  }
+
+  .topology-node {
+    background: rgba(11, 17, 32, 0.9);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    min-width: 180px;
+    flex: 1;
+    position: relative;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .topology-node:hover {
+    border-color: var(--neon-cyan);
+    box-shadow: var(--glow-cyan);
+    transform: translateY(-3px);
+  }
+
+  .topology-node.active {
+    border-color: var(--neon-cyan);
+    box-shadow: var(--glow-cyan);
+    background: rgba(0, 240, 255, 0.04);
+  }
+
+  .node-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--neon-cyan);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .node-name {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .node-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .connector-line {
+    height: 2px;
+    flex: 0.5;
+    background: linear-gradient(90deg, var(--neon-cyan), var(--neon-violet));
+    position: relative;
+    overflow: hidden;
+  }
+
+  .connector-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: #fff;
+    box-shadow: 0 0 10px #fff;
+    animation: flowPulse 2s infinite linear;
+  }
+
+  @keyframes flowPulse {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  /* Approval Queue Items */
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .queue-item {
+    background: rgba(3, 7, 18, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+  }
+
+  .queue-item:hover {
+    border-color: rgba(56, 189, 248, 0.3);
+    background: rgba(11, 17, 32, 0.8);
+  }
+
+  .queue-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .queue-info p { font-size: 12px; color: var(--text-muted); }
+
+  .approve-btn {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: var(--neon-green);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .approve-btn:hover {
+    background: var(--neon-green);
+    color: #030712;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+  }
+
+  /* Telemetry Live Console */
+  .terminal-box {
+    background: #010409;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+  }
+
+  .log-line { display: flex; gap: 12px; align-items: flex-start; }
+  .log-time { color: var(--text-muted); }
+  .log-tag-info { color: var(--neon-cyan); font-weight: bold; }
+  .log-tag-success { color: var(--neon-green); font-weight: bold; }
+  .log-tag-warn { color: #f59e0b; font-weight: bold; }
+  .log-msg { color: #e2e8f0; }
+
+  /* FinOps & Token Analytics Graphs Styling */
+  .chart-container {
+    background: rgba(3, 7, 18, 0.5);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 140px;
+    padding-top: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .chart-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar-fill {
+    width: 24px;
+    background: linear-gradient(to top, var(--neon-violet), var(--neon-cyan));
+    border-radius: 6px 6px 0 0;
+    transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+  }
+
+  .bar-fill:hover {
+    box-shadow: var(--glow-cyan);
+  }
+
+  .bar-label { font-size: 10px; color: var(--text-muted); }
+
+  /* Modal Popup */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(3, 7, 18, 0.8);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .modal-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--neon-cyan);
+    border-radius: 16px;
+    padding: 24px;
+    width: 90%;
+    max-width: 460px;
+    box-shadow: 0 25px 50px -12px rgba(0, 240, 255, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: scale(0.95);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-overlay.open .modal-card { transform: scale(1); }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-header h3 { font-size: 18px; font-weight: 700; color: var(--neon-cyan); }
+  .close-modal { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+  .form-group input, .form-group select {
+    background: rgba(3, 7, 18, 0.8);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+  }
+  .form-group input:focus { border-color: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text-main);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet));
+    border: none;
+    color: #030712;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--glow-cyan);
+  }
+
+  .tab-content { display: none; flex-direction: column; gap: 24px; }
+  .tab-content.active { display: flex; }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="app-container">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">AE</div>
+      <div class="brand-title">
+        <h1>AetherOps</h1>
+        <p>Enterprise AI Command Center</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="search-box">
+        <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search agents, nodes... (⌘K)">
+      </div>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        SYSTEM STABLE
+      </div>
+      <button class="kill-btn" onclick="triggerKillSwitch()">Kill Switch</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('overview')">Overview & Topology</button>
+    <button class="tab-btn" onclick="switchTab('finops')">FinOps & Token Analytics</button>
+    <button class="tab-btn" onclick="switchTab('security')">Autonomous Security Shield</button>
+    <button class="tab-btn" onclick="switchTab('telemetry')">Live Telemetry Console</button>
+  </div>
+
+  <!-- TAB 1: OVERVIEW & TOPOLOGY -->
+  <div id="tab-overview" class="tab-content active">
+    <!-- Metrics Grid -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Monthly Spend (FinOps)</span>
+          <div class="metric-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        </div>
+        <div class="metric-value">$48,320</div>
+        <div class="metric-sub">↑ 4.2% from last cycle</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Workflow Health</span>
+          <div class="metric-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        </div>
+        <div class="metric-value">98.6%</div>
+        <div class="metric-sub">⚡ 18 active clusters</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Approval Queue</span>
+          <div class="metric-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        </div>
+        <div class="metric-value" id="pendingCount">2 Pending</div>
+        <div class="metric-sub" style="color: var(--neon-cyan);">Avg review 14s</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Shield Interceptions</span>
+          <div class="metric-icon"><svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        </div>
+        <div class="metric-value">1,429</div>
+        <div class="metric-sub">100% blocked</div>
+      </div>
+    </div>
+
+    <!-- Main Grid: Topology & Approval -->
+    <div class="main-grid">
+      <!-- Neural Topology -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+            Neural Workflow Routing Topology
+          </div>
+          <button class="action-btn" onclick="openModal()">+ Add Custom Node</button>
+        </div>
+        <div class="topology-container">
+          <div class="node-flow" id="nodeFlowContainer">
+            <div class="topology-node active">
+              <div class="node-tag">Gateway</div>
+              <div class="node-name">Intake Gateway</div>
+              <div class="node-status"><span>Llama-3-70B</span><span>99.9%</span></div>
+            </div>
+            <div class="connector-line"></div>
+            <div class="topology-node">
+              <div class="node-tag">Classifier</div>
+              <div class="node-name">Classifier Agent</div>
+              <div class="node-status"><span>Mistral-Large</span><span>Active</span></div>
+            </div>
+            <div class="connector-line"></div>
+            <div class="topology-node">
+              <div class="node-tag">Human Guard</div>
+              <div class="node-name">Human-in-Loop</div>
+              <div class="node-status"><span>Queue</span><span id="badgeQueueCount">2 Pending</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Approval Queue Panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Approval Queue
+          </div>
+        </div>
+        <div class="queue-list" id="queueList">
+          <div class="queue-item" id="queue-1">
+            <div class="queue-info">
+              <h4>Invoice Processing #118</h4>
+              <p>Agent: FinBot OCR • $14,200</p>
+            </div>
+            <button class="approve-btn" onclick="approveItem('queue-1')">Approve</button>
+          </div>
+          <div class="queue-item" id="queue-2">
+            <div class="queue-info">
+              <h4>Security Patch Rollout #409</h4>
+              <p>Agent: AutoSec Sentry</p>
+            </div>
+            <button class="approve-btn" onclick="approveItem('queue-2')">Approve</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FINOPS & TOKEN ANALYTICS -->
+  <div id="tab-finops" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Token Consumption & Cost Distribution (Last 7 Days)
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-bars">
+          <div class="chart-bar-col"><div class="bar-fill" style="height: 60%;"></div><span class="bar-label">Mon</span></div>
+          <div class="chart-bar-col"><div class="bar-fill" style="height: 75%;"></div><span class="bar-label">Tue</span></div>
+          <div class="chart-bar-col"><div class="bar-fill" style="height: 50%;"></div><span class="bar-label">Wed</span></div>
+          <div class="chart-bar-col"><div class="bar-fill" style="height: 90%;"></div><span class="bar-label">Thu</span></div>
+          <div class="chart-bar-col"><div class="bar-fill" style="height: 65%;"></div><span class="bar-label">Fri</span></div>
+          <div class="chart-bar-col"><div class="bar-fill" style="height: 85%;"></div><span class="bar-label">Sat</span></div>
+          <div class="chart-bar-col"><div class="bar-fill" style="height: 95%;"></div><span class="bar-label">Sun</span></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); padding-top: 8px;">
+          <span>Total Tokens: 48.2M</span>
+          <span>Peak: Claude 3.5 Sonnet (Cluster B)</span>
+          <span>Budget Cap: $60k</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AUTONOMOUS SECURITY SHIELD -->
+  <div id="tab-security" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Autonomous Firewall & Payload Interception Log
+        </div>
+        <button class="action-btn" onclick="runSecurityAudit()">Run Deep Audit</button>
+      </div>
+      <div class="queue-list">
+        <div class="queue-item">
+          <div class="queue-info">
+            <h4 style="color: #ef4444;">Prompt Injection Blocked (Score: 0.99)</h4>
+            <p>Source IP: 185.220.101.5 • Payload sanitized successfully</p>
+          </div>
+          <span style="font-size: 11px; color: var(--text-muted);">2m ago</span>
+        </div>
+        <div class="queue-item">
+          <div class="queue-info">
+            <h4 style="color: #f59e0b;">Exfiltration Attempt Neutralized</h4>
+            <p>Agent Cluster 4 • API key leak prevented</p>
+          </div>
+          <span style="font-size: 11px; color: var(--text-muted);">14m ago</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: LIVE TELEMETRY CONSOLE -->
+  <div id="tab-telemetry" class="tab-content">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          Live Telemetry & WebSocket Event Stream
+        </div>
+        <button class="action-btn" onclick="clearLogs()">Clear Stream</button>
+      </div>
+      <div class="terminal-box" id="terminalBox">
+        <div class="log-line"><span class="log-time">[15:10:02]</span><span class="log-tag-info">INFO</span><span class="log-msg">Cluster Aether-7 initialized successfully. Latency: 18ms.</span></div>
+        <div class="log-line"><span class="log-time">[15:10:14]</span><span class="log-tag-success">SUCCESS</span><span class="log-msg">Inference request routed to Llama-3-70B (Token count: 512).</span></div>
+        <div class="log-line"><span class="log-time">[15:10:28]</span><span class="log-tag-info">INFO</span><span class="log-msg">Human verification checkpoint triggered for Invoice Processing #118.</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Adding Node -->
+<div class="modal-overlay" id="nodeModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3>Deploy New Neural Node</h3>
+      <button class="close-modal" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="form-group">
+      <label>Node Name</label>
+      <input type="text" id="newNodeName" placeholder="e.g. Reasoning Engine v2">
+    </div>
+    <div class="form-group">
+      <label>AI Model / Architecture</label>
+      <input type="text" id="newNodeModel" placeholder="e.g. GPT-4o / Claude 3.5">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="addNode()">Deploy Node</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  function openModal() {
+    document.getElementById('nodeModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('nodeModal').classList.remove('open');
+  }
+
+  let pendingCountValue = 2;
+
+  function approveItem(itemId) {
+    const item = document.getElementById(itemId);
+    if (item) {
+      item.style.transition = 'all 0.4s ease';
+      item.style.opacity = '0';
+      item.style.transform = 'translateX(20px)';
+      setTimeout(() => {
+        item.remove();
+        pendingCountValue = Math.max(0, pendingCountValue - 1);
+        document.getElementById('pendingCount').innerText = pendingCountValue + ' Pending';
+        document.getElementById('badgeQueueCount').innerText = pendingCountValue + ' Pending';
+        
+        // Add log
+        appendLog('SUCCESS', 'Approval granted for queue item. Workflow resumed.');
+      }, 400);
+    }
+  }
+
+  function addNode() {
+    const name = document.getElementById('newNodeName').value || 'Custom AI Node';
+    const model = document.getElementById('newNodeModel').value || 'Custom LLM';
+    
+    const container = document.getElementById('nodeFlowContainer');
+    
+    const line = document.createElement('div');
+    line.className = 'connector-line';
+    
+    const node = document.createElement('div');
+    node.className = 'topology-node';
+    node.innerHTML = `
+      <div class="node-tag">Custom</div>
+      <div class="node-name">${name}</div>
+      <div class="node-status"><span>${model}</span><span>Active</span></div>
+    `;
+    
+    container.appendChild(line);
+    container.appendChild(node);
+    
+    appendLog('INFO', `New neural node '${name}' (${model}) successfully deployed to topology.`);
+    closeModal();
+  }
+
+  function triggerKillSwitch() {
+    if (confirm('WARNING: Are you sure you want to trigger the Emergency Kill Switch? All active AI clusters will be frozen.')) {
+      document.body.style.filter = 'grayscale(80%)';
+      appendLog('WARN', 'EMERGENCY KILL SWITCH ACTIVATED. All agent clusters suspended.');
+      alert('Emergency Kill Switch activated. All agent threads frozen.');
+    }
+  }
+
+  function runSecurityAudit() {
+    appendLog('SUCCESS', 'Autonomous Security Shield deep audit completed. 0 vulnerabilities found.');
+    alert('Security Audit Complete: 100% Shield Integrity verified.');
+  }
+
+  function clearLogs() {
+    document.getElementById('terminalBox').innerHTML = '';
+  }
+
+  function appendLog(type, message) {
+    const box = document.getElementById('terminalBox');
+    const now = new Date().toTimeString().split(' ')[0];
+    const tagClass = type === 'SUCCESS' ? 'log-tag-success' : type === 'WARN' ? 'log-tag-warn' : 'log-tag-info';
+    
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = `<span class="log-time">[${now}]</span><span class="${tagClass}">${type}</span><span class="log-msg">${message}</span>`;
+    box.appendChild(line);
+    box.scrollTop = box.scrollHeight;
+  }
+</script>
+</body>
+</html>

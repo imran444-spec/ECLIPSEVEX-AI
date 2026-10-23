@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI - Command Center</title>
+    <style>
+        :root {
+            --bg-main: #0B0F19;
+            --bg-card: #131B2E;
+            --bg-card-hover: #1A2540;
+            --bg-sidebar: #0E1422;
+            --border-color: #1E2D4A;
+            --border-focus: #38BDF8;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --text-dim: #64748B;
+            --accent-cyan: #38BDF8;
+            --accent-violet: #818CF8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --success: #34D399;
+            --warning: #FBBF24;
+            --danger: #F87171;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-main: #F1F5F9;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #F8FAFC;
+            --bg-sidebar: #FFFFFF;
+            --border-color: #E2E8F0;
+            --border-focus: #0284C7;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --text-dim: #94A3B8;
+            --accent-cyan: #0284C7;
+            --accent-violet: #6366F1;
+            --accent-glow: rgba(2, 132, 199, 0.1);
+            --success: #059669;
+            --warning: #D97706;
+            --danger: #DC2626;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            min-height: 100%;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100%;
+            max-width: 1400px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-nav {
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 14px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: var(--accent-glow);
+            color: var(--accent-cyan);
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .sidebar-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-violet);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info .name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .user-info .role {
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background: var(--bg-main);
+        }
+
+        /* Header */
+        header {
+            padding: 20px 32px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 10px 16px 10px 42px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-bar svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            fill: var(--text-dim);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--border-focus);
+            color: var(--accent-cyan);
+            background: var(--accent-glow);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 2px solid var(--bg-card);
+        }
+
+        /* Content Body */
+        .content-body {
+            padding: 32px;
+            overflow-y: auto;
+            max-height: calc(100vh - 140px);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .page-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .page-title p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px var(--accent-glow);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .metric-card:hover {
+            border-color: var(--border-focus);
+            transform: translateY(-2px);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .metric-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-glow);
+            color: var(--accent-cyan);
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .metric-trend {
+            font-size: 12px;
+            color: var(--success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Dashboard Grid Sections */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                width: 70px;
+            }
+            .sidebar .logo-text, .sidebar .nav-item span, .sidebar .user-info {
+                display: none;
+            }
+            .sidebar-header {
+                justify-content: center;
+                padding: 20px 10px;
+            }
+            .sidebar-nav {
+                padding: 20px 8px;
+                align-items: center;
+            }
+            .nav-item {
+                justify-content: center;
+                padding: 12px;
+            }
+            .sidebar-footer {
+                justify-content: center;
+                padding: 20px 10px;
+            }
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Projects List */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .project-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .project-item:hover {
+            border-color: var(--border-focus);
+        }
+
+        .project-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .project-status {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active { background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); }
+        .status-completed { background: rgba(52, 211, 153, 0.15); color: var(--success); }
+        .status-pending { background: rgba(251, 191, 36, 0.15); color: var(--warning); }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+            border-radius: 3px;
+        }
+
+        /* Activity List */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            margin-top: 6px;
+            flex-shrink: 0;
+        }
+
+        .activity-content p {
+            font-size: 13px;
+            color: var(--text-main);
+            line-height: 1.4;
+        }
+
+        .activity-content span {
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-top: 2px;
+            display: block;
+        }
+
+        /* Task Manager Section */
+        .task-section {
+            margin-top: 8px;
+        }
+
+        .task-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .task-input-group input {
+            flex: 1;
+            padding: 10px 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .task-input-group input:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .task-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .task-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .task-card.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .task-left input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        .delete-task-btn {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .delete-task-btn:hover {
+            background: rgba(248, 113, 113, 0.15);
+        }
+
+        /* Notification Panel */
+        .notification-dropdown {
+            position: absolute;
+            top: 70px;
+            right: 32px;
+            width: 320px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            padding: 16px;
+            display: none;
+            z-index: 200;
+        }
+
+        .notification-dropdown.active {
+            display: block;
+        }
+
+        .notification-header {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .notification-item {
+            font-size: 12px;
+            color: var(--text-muted);
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Tab Content Control */
+        .tab-pane {
+            display: none;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .tab-pane.active {
+            display: flex;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon">EV</div>
+                <div class="logo-text">ECLIPSEVEX</div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="switchTab('overview')">
+                    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('projects')">
+                    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                    <span>Projects</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('activity')">
+                    <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    <span>Activity</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-avatar">EV</div>
+                <div class="user-info">
+                    <div class="name">Admin User</div>
+                    <div class="role">Lead Architect</div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="search-bar">
+                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    <input type="text" id="globalSearch" placeholder="Search projects and activities..." oninput="handleSearch(event)">
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="toggleNotifications()" title="Notifications">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme">
+                        <svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Notification Dropdown -->
+            <div class="notification-dropdown" id="notificationDropdown">
+                <div class="notification-header">
+                    <span>Notifications</span>
+                    <span style="font-size: 11px; color: var(--accent-cyan); cursor: pointer;" onclick="clearNotifications()">Mark read</span>
+                </div>
+                <div class="notification-item">AI Agent model v4 deployed successfully.</div>
+                <div class="notification-item">System security audit completed with 0 errors.</div>
+                <div class="notification-item">New task added: Update neural cluster weights.</div>
+            </div>
+
+            <!-- Content Body -->
+            <div class="content-body">
+                <!-- OVERVIEW TAB -->
+                <div id="tab-overview" class="tab-pane active">
+                    <div class="page-header">
+                        <div class="page-title">
+                            <h1>Command Center Overview</h1>
+                            <p>Real-time AI telemetry, active tasks, and module health.</p>
+                        </div>
+                        <button class="btn-primary" onclick="openAddTaskModal()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            Add Task
+                        </button>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>Active Projects</span>
+                                <div class="metric-icon">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                                </div>
+                            </div>
+                            <div class="metric-value">4</div>
+                            <div class="metric-trend">+1 this week</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>Tasks Completed</span>
+                                <div class="metric-icon">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                                </div>
+                            </div>
+                            <div class="metric-value" id="completedCountMetric">2</div>
+                            <div class="metric-trend">On track</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>Pending Tasks</span>
+                                <div class="metric-icon">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                                </div>
+                            </div>
+                            <div class="metric-value" id="pendingCountMetric">3</div>
+                            <div class="metric-trend">Action required</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-header">
+                                <span>System Health</span>
+                                <div class="metric-icon">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                </div>
+                            </div>
+                            <div class="metric-value">99.9%</div>
+                            <div class="metric-trend">Optimal</div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Grid -->
+                    <div class="dashboard-grid">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <span class="panel-title">Active Projects & Status</span>
+                            </div>
+                            <div class="project-list" id="projectList">
+                                <div class="project-item" data-name="Neural Core Upgrade">
+                                    <div class="project-info">
+                                        <span>Neural Core Upgrade v4</span>
+                                        <span class="project-status status-active">Active</span>
+                                    </div>
+                                    <div class="progress-bar-container"><div class="progress-bar" style="width: 85%;"></div></div>
+                                </div>
+                                <div class="project-item" data-name="Quantum Security Mesh">
+                                    <div class="project-info">
+                                        <span>Quantum Security Mesh</span>
+                                        <span class="project-status status-active">Active</span>
+                                    </div>
+                                    <div class="progress-bar-container"><div class="progress-bar" style="width: 60%;"></div></div>
+                                </div>
+                                <div class="project-item" data-name="Autonomous API Gateway">
+                                    <div class="project-info">
+                                        <span>Autonomous API Gateway</span>
+                                        <span class="project-status status-pending">Pending</span>
+                                    </div>
+                                    <div class="progress-bar-container"><div class="progress-bar" style="width: 30%;"></div></div>
+                                </div>
+                                <div class="project-item" data-name="Edge Compute Node">
+                                    <div class="project-info">
+                                        <span>Edge Compute Node Cluster</span>
+                                        <span class="project-status status-completed">Completed</span>
+                                    </div>
+                                    <div class="progress-bar-container"><div class="progress-bar" style="width: 100%;"></div></div>
+                                </div>
+                            </div>
+
+                            <div class="task-section">
+                                <div class="panel-header" style="margin-bottom: 12px;">
+                                    <span class="panel-title">Interactive Task List</span>
+                                </div>
+                                <div class="task-input-group">
+                                    <input type="text" id="newTaskInput" placeholder="Add a new task..." onkeypress="handleTaskKey(event)">
+                                    <button class="btn-primary" onclick="addTask()" style="padding: 10px 16px;">Add</button>
+                                </div>
+                                <div class="task-items" id="taskContainer">
+                                    <!-- Dynamic Tasks Loaded by JS -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <span class="panel-title">Recent Activity</span>
+                            </div>
+                            <div class="activity-list" id="activityList">
+                                <div class="activity-item" data-activity="Model weights updated successfully">
+                                    <div class="activity-dot"></div>
+                                    <div class="activity-content">
+                                        <p>Model weights updated successfully</p>
+                                        <span>10 minutes ago</span>
+                                    </div>
+                                </div>
+                                <div class="activity-item" data-activity="Security audit passed with 0 warnings">
+                                    <div class="activity-dot"></div>
+                                    <div class="activity-content">
+                                        <p>Security audit passed with 0 warnings</p>
+                                        <span>45 minutes ago</span>
+                                    </div>
+                                </div>
+                                <div class="activity-item" data-activity="New API key generated for Node 3">
+                                    <div class="activity-dot"></div>
+                                    <div class="activity-content">
+                                        <p>New API key generated for Node 3</p>
+                                        <span>2 hours ago</span>
+                                    </div>
+                                </div>
+                                <div class="activity-item" data-activity="Database migration finalized">
+                                    <div class="activity-dot"></div>
+                                    <div class="activity-content">
+                                        <p>Database migration finalized</p>
+                                        <span>5 hours ago</span>
+                                    </div>
+                                </div>
+                                <div class="activity-item" data-activity="Cluster autoscaling triggered (+2 nodes)">
+                                    <div class="activity-dot"></div>
+                                    <div class="activity-content">
+                                        <p>Cluster autoscaling triggered (+2 nodes)</p>
+                                        <span>Yesterday</span>
+                                    </div>
+                                </div>
+                                <div class="activity-item" data-activity="System backup successfully archived">
+                                    <div class="activity-dot"></div>
+                                    <div class="activity-content">
+                                        <p>System backup successfully archived</p>
+                                        <span>2 days ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROJECTS TAB -->
+                <div id="tab-projects" class="tab-pane">
+                    <div class="page-header">
+                        <div class="page-title">
+                            <h1>All Projects</h1>
+                            <p>Manage and track all active and archived initiatives.</p>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="project-list">
+                            <div class="project-item">
+                                <div class="project-info">
+                                    <span>Neural Core Upgrade v4</span>
+                                    <span class="project-status status-active">Active</span>
+                                </div>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Optimizing inference speed across decentralized clusters.</p>
+                                <div class="progress-bar-container" style="margin-top: 8px;"><div class="progress-bar" style="width: 85%;"></div></div>
+                            </div>
+                            <div class="project-item">
+                                <div class="project-info">
+                                    <span>Quantum Security Mesh</span>
+                                    <span class="project-status status-active">Active</span>
+                                </div>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Implementing post-quantum lattice cryptography.</p>
+                                <div class="progress-bar-container" style="margin-top: 8px;"><div class="progress-bar" style="width: 60%;"></div></div>
+                            </div>
+                            <div class="project-item">
+                                <div class="project-info">
+                                    <span>Autonomous API Gateway</span>
+                                    <span class="project-status status-pending">Pending</span>
+                                </div>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Self-healing routing layer for microservices.</p>
+                                <div class="progress-bar-container" style="margin-top: 8px;"><div class="progress-bar" style="width: 30%;"></div></div>
+                            </div>
+                            <div class="project-item">
+                                <div class="project-info">
+                                    <span>Edge Compute Node Cluster</span>
+                                    <span class="project-status status-completed">Completed</span>
+                                </div>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">Global deployment of lightweight container nodes.</p>
+                                <div class="progress-bar-container" style="margin-top: 8px;"><div class="progress-bar" style="width: 100%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ACTIVITY TAB -->
+                <div id="tab-activity" class="tab-pane">
+                    <div class="page-header">
+                        <div class="page-title">
+                            <h1>System Activity Log</h1>
+                            <p>Complete historical log of system operations and security triggers.</p>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-content">
+                                    <p>Model weights updated successfully</p>
+                                    <span>10 minutes ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-content">
+                                    <p>Security audit passed with 0 warnings</p>
+                                    <span>45 minutes ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-content">
+                                    <p>New API key generated for Node 3</p>
+                                    <span>2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-content">
+                                    <p>Database migration finalized</p>
+                                    <span>5 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-content">
+                                    <p>Cluster autoscaling triggered (+2 nodes)</p>
+                                    <span>Yesterday</span>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot"></div>
+                                <div class="activity-content">
+                                    <p>System backup successfully archived</p>
+                                    <span>2 days ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal-overlay" id="addTaskModal">
+        <div class="modal-card">
+            <div class="modal-header">Add New Task</div>
+            <input type="text" id="modalTaskInput" placeholder="Enter task title..." style="width: 100%; padding: 10px 14px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-main); font-size: 14px;">
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAddTaskModal()">Cancel</button>
+                <button class="btn-primary" onclick="confirmAddTask()">Add Task</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let tasks = [
+            { id: 1, text: "Review neural cluster logs", completed: true },
+            { id: 2, text: "Deploy security patch v3.2", completed: true },
+            { id: 3, text: "Optimize database index queries", completed: false }
+        ];
+
+        // Initialize App
+        document.addEventListener("DOMContentLoaded", () => {
+            const savedTheme = localStorage.getItem("eclipsevex_theme") || "dark";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+            updateThemeIcon(savedTheme);
+            renderTasks();
+        });
+
+        // Theme Toggle
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute("data-theme");
+            const next = current === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            localStorage.setItem("eclipsevex_theme", next);
+            updateThemeIcon(next);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById("themeIcon");
+            if (theme === "light") {
+                icon.innerHTML = '<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36l-1.06 1.06c-.39.39-.39 1.03 0 1.41.39.39 1.03.39 1.41 0l1.06-1.06c.39-.39.39-1.03 0-1.41s-1.03-.39-1.41 0z"/>';
+            } else {
+                icon.innerHTML = '<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-3.03 0-5.5-2.47-5.5-5.5 0-1.82.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>';
+            }
+        }
+
+        // Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-pane").forEach(pane => pane.classList.remove("active"));
+            document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+            
+            document.getElementById("tab-" + tabId).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+
+        // Render Tasks
+        function renderTasks() {
+            const container = document.getElementById("taskContainer");
+            container.innerHTML = "";
+
+            if (tasks.length === 0) {
+                container.innerHTML = `<div style="text-align: center; color: var(--text-dim); font-size: 13px; padding: 16px;">No tasks available. Add one above!</div>`;
+            }
+
+            tasks.forEach(task => {
+                const card = document.createElement("div");
+                card.className = `task-card ${task.completed ? "completed" : ""}`;
+                card.innerHTML = `
+                    <div class="task-left">
+                        <input type="checkbox" ${task.completed ? "checked" : ""} onclick="toggleTask(${task.id})">
+                        <span>${escapeHtml(task.text)}</span>
+                    </div>
+                    <button class="delete-task-btn" onclick="deleteTask(${task.id})">Delete</button>
+                `;
+                container.appendChild(card);
+            });
+
+            updateMetrics();
+        }
+
+        function updateMetrics() {
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = tasks.filter(t => !t.completed).length;
+
+            document.getElementById("completedCountMetric").innerText = completed;
+            document.getElementById("pendingCountMetric").innerText = pending;
+        }
+
+        function addTask() {
+            const input = document.getElementById("newTaskInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            tasks.push({ id: Date.now(), text, completed: false });
+            input.value = "";
+            renderTasks();
+        }
+
+        function handleTaskKey(e) {
+            if (e.key === "Enter") addTask();
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                renderTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderTasks();
+        }
+
+        // Modal Add Task
+        function openAddTaskModal() {
+            document.getElementById("addTaskModal").classList.add("active");
+            document.getElementById("modalTaskInput").focus();
+        }
+
+        function closeAddTaskModal() {
+            document.getElementById("addTaskModal").classList.remove("active");
+            document.getElementById("modalTaskInput").value = "";
+        }
+
+        function confirmAddTask() {
+            const input = document.getElementById("modalTaskInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            tasks.push({ id: Date.now(), text, completed: false });
+            closeAddTaskModal();
+            renderTasks();
+        }
+
+        // Notifications
+        function toggleNotifications() {
+            const dropdown = document.getElementById("notificationDropdown");
+            dropdown.classList.toggle("active");
+        }
+
+        function clearNotifications() {
+            const badge = document.querySelector(".notification-badge");
+            if (badge) badge.style.display = "none";
+            document.getElementById("notificationDropdown").classList.remove("active");
+        }
+
+        // Search Filter
+        function handleSearch(e) {
+            const query = e.target.value.toLowerCase();
+            
+            // Filter Projects
+            document.querySelectorAll(".project-item").forEach(item => {
+                const name = item.getAttribute("data-name") ? item.getAttribute("data-name").toLowerCase() : item.innerText.toLowerCase();
+                if (name.includes(query)) {
+                    item.style.display = "";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+
+            // Filter Activities
+            document.querySelectorAll(".activity-item").forEach(item => {
+                const text = item.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    item.style.display = "";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

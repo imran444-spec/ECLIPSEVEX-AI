@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX Android Artifact Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background-color: #1e293b;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            width: 300px;
+        }
+        h1 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: #38bdf8;
+        }
+        .counter-display {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: #f1f5f9;
+        }
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+        button {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        #increment-btn {
+            background-color: #38bdf8;
+            color: #0f172a;
+        }
+        #increment-btn:hover {
+            background-color: #0ea5e9;
+        }
+        #reset-btn {
+            background-color: #475569;
+            color: #f1f5f9;
+        }
+        #reset-btn:hover {
+            background-color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>ECLIPSEVEX Android Artifact Test</h1>
+        <div id="counter" class="counter-display">0</div>
+        <div class="button-group">
+            <button id="increment-btn" onclick="increment()">Increment</button>
+            <button id="reset-btn" onclick="resetCounter()">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        let count = 0;
+        const counterEl = document.getElementById('counter');
+
+        function increment() {
+            count++;
+            counterEl.textContent = count;
+        }
+
+        function resetCounter() {
+            count = 0;
+            counterEl.textContent = count;
+        }
+    </script>
+</body>
+</html>

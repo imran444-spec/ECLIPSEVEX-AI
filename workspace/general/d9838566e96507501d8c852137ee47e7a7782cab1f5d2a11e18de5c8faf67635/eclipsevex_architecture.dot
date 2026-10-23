@@ -1,0 +1,82 @@
+digraph ECLIPSEVEX {
+    graph [
+        rankdir=TB,
+        bgcolor="#0f172a",
+        pad="0.5",
+        nodesep="0.5",
+        ranksep="0.7",
+        fontname="Arial",
+        label="ECLIPSEVEX AI Architecture",
+        labelloc="t",
+        fontsize=22,
+        fontcolor="#f8fafc"
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Arial",
+        fontsize=12,
+        margin="0.2,0.15",
+        color="#334155",
+        fillcolor="#1e293b",
+        fontcolor="#f1f5f9"
+    ];
+
+    edge [
+        fontname="Arial",
+        fontsize=10,
+        color="#64748b",
+        fontcolor="#94a3b8",
+        arrowsize=0.8
+    ];
+
+    subgraph cluster_client {
+        label="Client Layer";
+        fontcolor="#38bdf8";
+        style="rounded,filled";
+        color="#1e293b";
+        fillcolor="#090d16";
+        android [label="Android App\nChat & Voice UI", fillcolor="#0284c7", fontcolor="#ffffff", color="#38bdf8"];
+    }
+
+    subgraph cluster_gateway {
+        label="Gateway & Routing";
+        fontcolor="#c084fc";
+        style="rounded,filled";
+        color="#1e293b";
+        fillcolor="#090d16";
+        backend [label="Backend API Gateway\nAuth & Request Handling", fillcolor="#7c3aed", fontcolor="#ffffff", color="#a855f7"];
+        router [label="AI Router\nProvider Selection & Fallback", fillcolor="#d97706", fontcolor="#ffffff", color="#f59e0b"];
+    }
+
+    subgraph cluster_core {
+        label="Agent & Execution Core (OpenJarvis)";
+        fontcolor="#4ade80";
+        style="rounded,filled";
+        color="#1e293b";
+        fillcolor="#090d16";
+        openjarvis [label="OpenJarvis Agent\nReasoning & Orchestration", fillcolor="#16a34a", fontcolor="#ffffff", color="#22c55e"];
+        tools [label="OpenJarvis Tools\nSearch • Files • Calculations", fillcolor="#15803d", fontcolor="#ffffff", color="#22c55e"];
+    }
+
+    subgraph cluster_providers {
+        label="Model Providers";
+        fontcolor="#fb923c";
+        style="rounded,filled";
+        color="#1e293b";
+        fillcolor="#090d16";
+        freellm [label="FreeLLMAPI\nLanguage Model Provider", fillcolor="#c2410c", fontcolor="#ffffff", color="#f97316"];
+    }
+
+    response [label="Unified Response\nFormatted Result to Android", fillcolor="#0284c7", fontcolor="#ffffff", color="#38bdf8"];
+
+    android -> backend [label="HTTPS / WebSocket"];
+    backend -> router [label="Dispatch Request"];
+    router -> openjarvis [label="Complex / Tool Task"];
+    router -> freellm [label="Direct Completion"];
+    openjarvis -> tools [label="Execute Actions"];
+    tools -> response [label="Tool Output"];
+    freellm -> response [label="Model Completion"];
+    response -> android [label="Stream Response" color="#38bdf8" fontcolor="#38bdf8"];
+}

@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherOps - AI Workflow Command Center</title>
+<style>
+  :root {
+    --bg-base: #0b1020;
+    --bg-card: #121829;
+    --bg-card-hover: #182238;
+    --border-color: rgba(99, 102, 241, 0.2);
+    --border-hover: rgba(99, 102, 241, 0.4);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-indigo: #6366f1;
+    --accent-violet: #8b5cf6;
+    --accent-cyan: #06b6d4;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --glow: 0 0 20px rgba(99, 102, 241, 0.15);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Sticky Top Bar */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #0b1020;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-main);
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+  }
+
+  .logo-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fff, var(--text-muted));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hamburger {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    z-index: 1001;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background-color: var(--text-main);
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .hamburger.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .hamburger.active span:nth-child(2) {
+    opacity: 0;
+  }
+  .hamburger.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Slide-down Menu */
+  .mobile-menu {
+    position: fixed;
+    top: 61px;
+    left: 0;
+    width: 100%;
+    background-color: #0b1020;
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateY(-120%);
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    z-index: 999;
+  }
+
+  .mobile-menu.open {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .mobile-menu a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: var(--bg-card);
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .mobile-menu a:hover {
+    color: var(--text-main);
+    background-color: var(--bg-card-hover);
+  }
+
+  /* Main Container */
+  .main-container {
+    padding: 16px;
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  section {
+    scroll-margin-top: 80px;
+  }
+
+  /* General Card Styling */
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--glow);
+    transition: border-color 0.3s ease, transform 0.3s ease;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .card:hover {
+    border-color: var(--border-hover);
+  }
+
+  /* Scroll Reveal Animation Classes */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Header Section */
+  .hero-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .hero-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    background: linear-gradient(135deg, #fff 30%, var(--text-muted));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #34d399;
+    align-self: flex-start;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--accent-emerald);
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border-radius: 50%;
+    border: 1px solid var(--accent-emerald);
+    animation: pulseRing 2s infinite;
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+
+  .btn-gradient {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none;
+    text-align: center;
+    width: 100%;
+  }
+
+  .btn-gradient:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+  }
+
+  /* KPI Grid (2x2) */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .kpi-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: -0.5px;
+  }
+
+  .kpi-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 6px;
+    align-self: flex-start;
+  }
+
+  .badge-green {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+  }
+
+  .badge-cyan {
+    background-color: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+  }
+
+  /* Workflow Routing Map */
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .section-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .map-container {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+
+  .map-svg {
+    width: 100%;
+    min-width: 320px;
+    height: 180px;
+  }
+
+  .flow-line {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.5s linear infinite;
+  }
+
+  .flow-primary {
+    stroke: var(--accent-cyan);
+  }
+
+  .flow-secondary {
+    stroke: var(--accent-violet);
+  }
+
+  .flow-fallback {
+    stroke: var(--accent-amber);
+  }
+
+  @keyframes flowDash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  /* Approval Queue */
+  .approval-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .approval-row {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: background-color 0.3s;
+  }
+
+  .approval-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .approval-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .approval-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .status-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .chip-pending {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: var(--accent-amber);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+
+  .chip-approved {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: var(--accent-emerald);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  .chip-rejected {
+    background-color: rgba(244, 63, 94, 0.15);
+    color: var(--accent-rose);
+    border: 1px solid rgba(244, 63, 94, 0.3);
+  }
+
+  .approval-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-action {
+    flex: 1;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.2s, transform 0.1s;
+  }
+
+  .btn-approve {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  .btn-approve:hover {
+    background-color: rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-reject {
+    background-color: rgba(244, 63, 94, 0.2);
+    color: #fb7185;
+    border-color: rgba(244, 63, 94, 0.4);
+  }
+
+  .btn-reject:hover {
+    background-color: rgba(244, 63, 94, 0.3);
+  }
+
+  /* Cost Pulse */
+  .cost-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .toggle-group {
+    display: flex;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 2px;
+  }
+
+  .toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .toggle-btn.active {
+    background-color: var(--accent-indigo);
+    color: #fff;
+  }
+
+  .chart-container {
+    width: 100%;
+    height: 140px;
+    position: relative;
+  }
+
+  .chart-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .chart-line {
+    fill: none;
+    stroke: var(--accent-cyan);
+    stroke-width: 2.5;
+    stroke-dasharray: 400;
+    stroke-dashoffset: 400;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .chart-line.animated {
+    stroke-dashoffset: 0;
+  }
+
+  .chart-area {
+    fill: url(#cyan-gradient);
+    opacity: 0.2;
+    transition: opacity 0.5s ease;
+  }
+
+  .bar-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 40px;
+    margin-top: 10px;
+    gap: 4px;
+    padding: 0 4px;
+  }
+
+  .bar {
+    flex: 1;
+    background: linear-gradient(to top, var(--accent-indigo), var(--accent-violet));
+    border-radius: 4px 4px 0 0;
+    height: 0%;
+    transition: height 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Agent Health */
+  .agent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .agent-card {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .agent-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .agent-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .healthy-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #34d399;
+  }
+
+  .healthy-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent-emerald);
+    border-radius: 50%;
+  }
+
+  .sparkline {
+    width: 80px;
+    height: 30px;
+  }
+
+  .sparkline-path {
+    fill: none;
+    stroke: var(--accent-cyan);
+    stroke-width: 2;
+  }
+
+  /* System Alerts */
+  .alerts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .alert-card {
+    background-color: rgba(245, 158, 11, 0.05);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    transition: transform 0.4s ease, opacity 0.4s ease, max-height 0.4s ease;
+    overflow: hidden;
+  }
+
+  .alert-card.danger {
+    background-color: rgba(244, 63, 94, 0.05);
+    border-color: rgba(244, 63, 94, 0.2);
+  }
+
+  .alert-content {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .alert-icon {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .alert-text h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .alert-text p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.3;
+  }
+
+  .btn-dismiss {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+    transition: color 0.2s;
+  }
+
+  .btn-dismiss:hover {
+    color: var(--text-main);
+  }
+
+  .alert-card.dismissed {
+    transform: translateX(100%);
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border: none;
+  }
+
+  /* Deploy Smarter Routes Card */
+  .deploy-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hex-container {
+    width: 70px;
+    height: 70px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatHex 6s ease-in-out infinite;
+  }
+
+  @keyframes floatHex {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-6px) rotate(15deg); }
+  }
+
+  .hex-gem {
+    width: 50px;
+    height: 58px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .hex-gem::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: var(--bg-card);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    opacity: 0.8;
+  }
+
+  .hex-core {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background-color: var(--accent-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-cyan);
+    animation: corePulse 2s infinite;
+  }
+
+  @keyframes corePulse {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.4); opacity: 1; }
+  }
+
+  .progress-bar-wrapper {
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+    height: 6px;
+    overflow: hidden;
+    display: none;
+    margin-top: 4px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-indigo));
+    transition: width 0.1s linear;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background-color: #1e293b;
+    border: 1px solid var(--accent-emerald);
+    color: #34d399;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 2000;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border-color);
+    padding: 24px 16px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    background-color: #0b1020;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover {
+    color: var(--text-main);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Sticky Top Bar -->
+  <header>
+    <a href="#overview" class="logo-area">
+      <div class="logo-mark">A</div>
+      <span class="logo-title">AetherOps</span>
+    </a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Navigation Menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- Slide-down Menu -->
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="#overview" class="menu-link">Overview</a>
+    <a href="#workflows" class="menu-link">Workflows</a>
+    <a href="#agents" class="menu-link">Agents</a>
+    <a href="#analytics" class="menu-link">Analytics</a>
+    <a href="#approvals" class="menu-link">Approvals</a>
+    <a href="#settings" class="menu-link">Settings</a>
+  </nav>
+
+  <div class="main-container">
+
+    <!-- 2. Header -->
+    <section id="overview" class="hero-section reveal">
+      <div class="status-pill">
+        <div class="pulse-dot"></div>
+        Platform status: all systems operational
+      </div>
+      <h1 class="hero-title">AI Workflow Command Center</h1>
+      <p class="hero-subtitle">Autonomous routing, real-time telemetry, and resilient multi-agent execution at scale.</p>
+      <button class="btn-gradient" onclick="scrollToSection('workflows')">Open Console</button>
+    </section>
+
+    <!-- 3. Four KPI cards in a 2x2 grid -->
+    <section class="kpi-grid reveal">
+      <div class="kpi-card">
+        <span class="kpi-label">Monthly Spend</span>
+        <span class="kpi-value" data-target="48320" data-prefix="$" data-comma="true">0</span>
+        <span class="kpi-badge badge-green">+12.4%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Workflow Health</span>
+        <span class="kpi-value" data-target="98.6" data-suffix="%" data-decimals="1">0</span>
+        <span class="kpi-badge badge-green">Optimal</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Approval Rate</span>
+        <span class="kpi-value" data-target="94" data-suffix="%">0</span>
+        <span class="kpi-badge badge-cyan">Stable</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Active Agents</span>
+        <span class="kpi-value" data-target="18">0</span>
+        <span class="kpi-badge badge-cyan">Running</span>
+      </div>
+    </section>
+
+    <!-- 4. Workflow routing map -->
+    <section id="workflows" class="card reveal">
+      <div class="section-header">
+        <h2 class="section-title">Workflow Routing Map</h2>
+        <p class="section-desc">Real-time trace across 5 execution stages with path telemetry.</p>
+      </div>
+      <div class="map-container">
+        <svg class="map-svg" viewBox="0 0 340 160" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="primaryPathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--accent-cyan)"/>
+              <stop offset="100%" stop-color="var(--accent-indigo)"/>
+            </linearGradient>
+            <linearGradient id="secPathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--accent-indigo)"/>
+              <stop offset="100%" stop-color="var(--accent-violet)"/>
+            </linearGradient>
+            <linearGradient id="fallbackPathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="var(--accent-violet)"/>
+              <stop offset="100%" stop-color="var(--accent-amber)"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Background connecting paths -->
+          <path d="M 35 60 C 55 60, 85 40, 105 40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+          <path d="M 105 40 C 135 40, 155 80, 175 80" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+          <path d="M 175 80 C 205 80, 225 40, 245 40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+          <path d="M 245 40 C 275 40, 295 60, 315 60" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+
+          <!-- Animated Active Paths -->
+          <path class="flow-line flow-primary" d="M 35 60 C 55 60, 85 40, 105 40" />
+          <path class="flow-line flow-secondary" d="M 105 40 C 135 40, 155 80, 175 80" />
+          <path class="flow-line flow-fallback" d="M 175 80 C 205 80, 225 40, 245 40" />
+          <path class="flow-line flow-primary" d="M 245 40 C 275 40, 295 60, 315 60" />
+
+          <!-- Nodes (Columns: Intake, Classify, Review, Fallback, Deliver) -->
+          <!-- Node 1: Intake -->
+          <g transform="translate(35, 60)">
+            <circle r="14" fill="var(--bg-card)" stroke="var(--accent-cyan)" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">IN</text>
+            <text x="0" y="26" text-anchor="middle" fill="var(--text-muted)" font-size="10">Intake</text>
+          </g>
+
+          <!-- Node 2: Classify -->
+          <g transform="translate(105, 40)">
+            <circle r="14" fill="var(--bg-card)" stroke="var(--accent-indigo)" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">CL</text>
+            <text x="0" y="-20" text-anchor="middle" fill="var(--accent-cyan)" font-size="10" font-weight="600">68%</text>
+            <text x="0" y="26" text-anchor="middle" fill="var(--text-muted)" font-size="10">Classify</text>
+          </g>
+
+          <!-- Node 3: Review -->
+          <g transform="translate(175, 80)">
+            <circle r="14" fill="var(--bg-card)" stroke="var(--accent-violet)" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">RV</text>
+            <text x="0" y="30" text-anchor="middle" fill="var(--accent-violet)" font-size="10" font-weight="600">22%</text>
+            <text x="0" y="-20" text-anchor="middle" fill="var(--text-muted)" font-size="10">Review</text>
+          </g>
+
+          <!-- Node 4: Fallback -->
+          <g transform="translate(245, 40)">
+            <circle r="14" fill="var(--bg-card)" stroke="var(--accent-amber)" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">FB</text>
+            <text x="0" y="-20" text-anchor="middle" fill="var(--accent-amber)" font-size="10" font-weight="600">10%</text>
+            <text x="0" y="26" text-anchor="middle" fill="var(--text-muted)" font-size="10">Fallback</text>
+          </g>
+
+          <!-- Node 5: Deliver -->
+          <g transform="translate(315, 60)">
+            <circle r="14" fill="var(--bg-card)" stroke="var(--accent-emerald)" stroke-width="2"/>
+            <text x="0" y="4" text-anchor="middle" fill="#fff" font-size="9" font-weight="bold">DL</text>
+            <text x="0" y="26" text-anchor="middle" fill="var(--text-muted)" font-size="10">Deliver</text>
+          </g>
+        </svg>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent-cyan)"></div>Primary path 68%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent-violet)"></div>Secondary path 22%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent-amber)"></div>Fallback path 10%</div>
+      </div>
+    </section>
+
+    <!-- 5. Approval queue -->
+    <section id="approvals" class="card reveal">
+      <div class="section-header">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 class="section-title">Approval Queue</h2>
+          <span id="pendingCounter" class="kpi-badge badge-cyan" style="font-size:12px;">1 Pending</span>
+        </div>
+        <p class="section-desc">Human-in-the-loop validation for high-risk agent decisions.</p>
+      </div>
+      <div class="approval-list">
+        <!-- Row 1 -->
+        <div class="approval-row" data-id="1">
+          <div class="approval-info">
+            <div>
+              <div class="approval-name">Contract Review</div>
+              <div class="approval-meta">Vendor SLA Agreement #8942</div>
+            </div>
+            <span class="status-chip chip-pending">Needs review</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-action btn-approve" onclick="handleApproval(this, 'approved')">Approve</button>
+            <button class="btn-action btn-reject" onclick="handleApproval(this, 'rejected')">Reject</button>
+          </div>
+        </div>
+        <!-- Row 2 -->
+        <div class="approval-row" data-id="2">
+          <div class="approval-info">
+            <div>
+              <div class="approval-name">Invoice Agent</div>
+              <div class="approval-meta">Batch #Q3-Disbursements ($14,200)</div>
+            </div>
+            <span class="status-chip chip-approved">Approved</span>
+          </div>
+          <div class="approval-actions" style="display:none;"></div>
+        </div>
+        <!-- Row 3 -->
+        <div class="approval-row" data-id="3">
+          <div class="approval-info">
+            <div>
+              <div class="approval-name">Support Copilot</div>
+              <div class="approval-meta">Enterprise Tier Ticket Escalation</div>
+            </div>
+            <span class="status-chip chip-pending" style="background-color:rgba(244,63,94,0.15); color:var(--accent-rose); border-color:rgba(244,63,94,0.3);">Escalated</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-action btn-approve" onclick="handleApproval(this, 'approved')">Approve</button>
+            <button class="btn-action btn-reject" onclick="handleApproval(this, 'rejected')">Reject</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Cost pulse -->
+    <section id="analytics" class="card reveal">
+      <div class="cost-header-row">
+        <div>
+          <h2 class="section-title">Cost Pulse</h2>
+          <p class="section-desc">Compute expenditure & inference token burn.</p>
+        </div>
+        <div class="toggle-group">
+          <button class="toggle-btn active" onclick="switchCostData('week', this)">This week</button>
+          <button class="toggle-btn" onclick="switchCostData('month', this)">This month</button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <svg class="chart-svg" viewBox="0 0 300 120" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cyan-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent-cyan)" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="var(--accent-cyan)" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <path id="chartArea" class="chart-area" d="M 0 100 Q 50 40, 100 70 T 200 30 T 300 50 L 300 120 L 0 120 Z"/>
+          <path id="chartLine" class="chart-line" d="M 0 100 Q 50 40, 100 70 T 200 30 T 300 50"/>
+        </svg>
+      </div>
+      <div class="bar-group" id="chartBars">
+        <div class="bar" style="height: 45%;"></div>
+        <div class="bar" style="height: 60%;"></div>
+        <div class="bar" style="height: 35%;"></div>
+        <div class="bar" style="height: 80%;"></div>
+        <div class="bar" style="height: 65%;"></div>
+        <div class="bar" style="height: 90%;"></div>
+        <div class="bar" style="height: 75%;"></div>
+      </div>
+    </section>
+
+    <!-- 7. Agent health -->
+    <section id="agents" class="card reveal">
+      <div class="section-header">
+        <h2 class="section-title">Agent Health</h2>
+        <p class="section-desc">Active diagnostic monitors across primary specialized nodes.</p>
+      </div>
+      <div class="agent-list">
+        <!-- Agent 1 -->
+        <div class="agent-card">
+          <div class="agent-info">
+            <span class="agent-title">Support Copilot</span>
+            <div class="healthy-badge"><div class="healthy-dot"></div>Healthy (99.9%)</div>
+          </div>
+          <svg class="sparkline" viewBox="0 0 80 30">
+            <path class="sparkline-path" d="M 0 20 Q 20 5, 40 18 T 80 8" />
+          </svg>
+        </div>
+        <!-- Agent 2 -->
+        <div class="agent-card">
+          <div class="agent-info">
+            <span class="agent-title">Doc Agent</span>
+            <div class="healthy-badge"><div class="healthy-dot"></div>Healthy (100%)</div>
+          </div>
+          <svg class="sparkline" viewBox="0 0 80 30">
+            <path class="sparkline-path" d="M 0 15 Q 25 25, 50 10 T 80 15" stroke="var(--accent-indigo)" />
+          </svg>
+        </div>
+        <!-- Agent 3 -->
+        <div class="agent-card">
+          <div class="agent-info">
+            <span class="agent-title">Policy Agent</span>
+            <div class="healthy-badge"><div class="healthy-dot"></div>Healthy (98.4%)</div>
+          </div>
+          <svg class="sparkline" viewBox="0 0 80 30">
+            <path class="sparkline-path" d="M 0 22 Q 30 8, 55 20 T 80 12" stroke="var(--accent-violet)" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. System alerts -->
+    <section class="card reveal">
+      <div class="section-header">
+        <h2 class="section-title">System Alerts</h2>
+        <p class="section-desc">Requires immediate administrative acknowledgment.</p>
+      </div>
+      <div class="alerts-container">
+        <!-- Alert 1 -->
+        <div class="alert-card" id="alert-1">
+          <div class="alert-content">
+            <span class="alert-icon">⚠️</span>
+            <div class="alert-text">
+              <h4>Token Rate Warning</h4>
+              <p>Model llama-3-70b approaching 85% rate threshold in US-East.</p>
+            </div>
+          </div>
+          <button class="btn-dismiss" onclick="dismissAlert('alert-1')" aria-label="Dismiss alert">&times;</button>
+        </div>
+        <!-- Alert 2 -->
+        <div class="alert-card danger" id="alert-2">
+          <div class="alert-content">
+            <span class="alert-icon">⚡</span>
+            <div class="alert-text">
+              <h4>Fallback Triggered</h4>
+              <p>Node #4 fallback invoked 14 times due to upstream latency spike.</p>
+            </div>
+          </div>
+          <button class="btn-dismiss" onclick="dismissAlert('alert-2')" aria-label="Dismiss alert">&times;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Deploy smarter routes card -->
+    <section id="settings" class="card deploy-card reveal">
+      <div class="hex-container">
+        <div class="hex-gem">
+          <div class="hex-core"></div>
+        </div>
+      </div>
+      <div class="section-header" style="margin-bottom:0; align-items:center;">
+        <h2 class="section-title">Deploy Smarter Routes</h2>
+        <p class="section-desc" style="text-align:center;">Instantly rebalance workload weights across multi-region LLM endpoints.</p>
+      </div>
+      <div class="progress-bar-wrapper" id="deployProgressWrapper">
+        <div class="progress-bar-fill" id="deployProgressFill"></div>
+      </div>
+      <button class="btn-gradient" id="deployBtn" onclick="runDeployment()">Deploy Route</button>
+    </section>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastNotification">Routes deployed successfully!</div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="#overview">Overview</a>
+      <a href="#workflows">Workflows</a>
+      <a href="#agents">Agents</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#settings">Settings</a>
+    </div>
+    <div>&copy; 2025 AetherOps Inc. All rights reserved.</div>
+  </footer>
+
+  <script>
+    // Mobile Menu Toggle
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    
+    hamburgerBtn.addEventListener('click', () => {
+      hamburgerBtn.classList.toggle('active');
+      mobileMenu.classList.toggle('open');
+    });
+
+    function scrollToSection(id) {
+      mobileMenu.classList.remove('open');
+      hamburgerBtn.classList.remove('active');
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    document.querySelectorAll('.mobile-menu a').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').substring(1);
+        scrollToSection(targetId);
+      });
+    });
+
+    // Intersection Observer for scroll reveals & count up animation
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          
+          // Trigger count-ups if inside this card/section
+          const counters = entry.target.querySelectorAll('.kpi-value');
+          counters.forEach(counter => {
+            if (!counter.classList.contains('counted')) {
+              counter.classList.add('counted');
+              runCountUp(counter);
+            }
+          });
+
+          // Trigger chart line animation if analytics section
+          const chartLine = entry.target.querySelector('.chart-line');
+          if (chartLine && !chartLine.classList.contains('animated')) {
+            chartLine.classList.add('animated');
+            animateBars();
+          }
+
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // Count Up implementation using requestAnimationFrame
+    function runCountUp(el) {
+      const target = parseFloat(el.getAttribute('data-target'));
+      const prefix = el.getAttribute('data-prefix') || '';
+      const suffix = el.getAttribute('data-suffix') || '';
+      const decimals = parseInt(el.getAttribute('data-decimals')) || 0;
+      const useComma = el.getAttribute('data-comma') === 'true';
+
+      const duration = 1500; // ms
+      let startTime = null;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        // easeOutExpo
+        const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const current = easeProgress * target;
+
+        let formatted = current.toFixed(decimals);
+        if (useComma) {
+          const parts = formatted.split('.');
+          parts[0] = parseInt(parts[0]).toLocaleString();
+          formatted = parts.join('.');
+        }
+
+        el.textContent = prefix + formatted + suffix;
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          let finalVal = target.toFixed(decimals);
+          if (useComma) {
+            const parts = finalVal.split('.');
+            parts[0] = parseInt(parts[0]).toLocaleString();
+            finalVal = parts.join('.');
+          }
+          el.textContent = prefix + finalVal + suffix;
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    // Animate Chart Bars
+    function animateBars() {
+      const bars = document.querySelectorAll('.bar');
+      const targetHeightsWeek = ['45%', '60%', '35%', '80%', '65%', '90%', '75%'];
+      bars.forEach((bar, idx) => {
+        setTimeout(() => {
+          bar.style.height = targetHeightsWeek[idx];
+        }, idx * 60);
+      });
+    }
+
+    // Cost Pulse Toggle Switch
+    function switchCostData(period, btn) {
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const chartLine = document.getElementById('chartLine');
+      const chartArea = document.getElementById('chartArea');
+      const bars = document.querySelectorAll('.bar');
+
+      // Re-trigger animation
+      chartLine.classList.remove('animated');
+      void chartLine.offsetWidth; // force reflow
+      chartLine.classList.add('animated');
+
+      if (period === 'week') {
+        chartLine.setAttribute('d', 'M 0 100 Q 50 40, 100 70 T 200 30 T 300 50');
+        chartArea.setAttribute('d', 'M 0 100 Q 50 40, 100 70 T 200 30 T 300 50 L 300 120 L 0 120 Z');
+        const heights = ['45%', '60%', '35%', '80%', '65%', '90%', '75%'];
+        bars.forEach((bar, idx) => { bar.style.height = heights[idx]; });
+      } else {
+        chartLine.setAttribute('d', 'M 0 80 Q 60 20, 120 90 T 240 40 T 300 20');
+        chartArea.setAttribute('d', 'M 0 80 Q 60 20, 120 90 T 240 40 T 300 20 L 300 120 L 0 120 Z');
+        const heights = ['70%', '85%', '50%', '95%', '80%', '60%', '90%'];
+        bars.forEach((bar, idx) => { bar.style.height = heights[idx]; });
+      }
+    }
+
+    // Approval Queue Logic
+    let pendingCount = 1;
+    function handleApproval(btn, decision) {
+      const row = btn.closest('.approval-row');
+      const chip = row.querySelector('.status-chip');
+      const actions = row.querySelector('.approval-actions');
+
+      if (chip.classList.contains('chip-approved') || chip.classList.contains('chip-rejected')) {
+        return;
+      }
+
+      // Decrement pending counter if it was pending
+      if (chip.classList.contains('chip-pending')) {
+        pendingCount = Math.max(0, pendingCount - 1);
+        updatePendingCounter();
+      }
+
+      chip.className = 'status-chip ' + (decision === 'approved' ? 'chip-approved' : 'chip-rejected');
+      chip.textContent = decision === 'approved' ? 'Approved' : 'Rejected';
+
+      // Hide actions smoothly
+      actions.style.opacity = '0';
+      setTimeout(() => {
+        actions.style.display = 'none';
+      }, 300);
+    }
+
+    function updatePendingCounter() {
+      const counterEl = document.getElementById('pendingCounter');
+      counterEl.textContent = pendingCount + ' Pending';
+      if (pendingCount === 0) {
+        counterEl.className = 'kpi-badge badge-green';
+        counterEl.textContent = 'All Clear';
+      }
+    }
+
+    // Dismiss Alert
+    function dismissAlert(id) {
+      const alertCard = document.getElementById(id);
+      if (alertCard) {
+        alertCard.classList.add('dismissed');
+      }
+    }
+
+    // Deploy Route Simulation
+    function runDeployment() {
+      const btn = document.getElementById('deployBtn');
+      const wrapper = document.getElementById('deployProgressWrapper');
+      const fill = document.getElementById('deployProgressFill');
+      const toast = document.getElementById('toastNotification');
+
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      wrapper.style.display = 'block';
+      fill.style.width = '0%';
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 4;
+        fill.style.width = progress + '%';
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            wrapper.style.display = 'none';
+            btn.disabled = false;
+            btn.style.opacity = '1';
+            
+            // Show Toast
+            toast.classList.add('show');
+            setTimeout(() => {
+              toast.classList.remove('show');
+            }, 3000);
+          }, 300);
+        }
+      }, 40);
+    }
+  </script>
+</body>
+</html>

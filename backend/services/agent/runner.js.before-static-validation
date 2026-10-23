@@ -1,0 +1,94 @@
+const {
+  EVENT_TYPES
+} = require("./events");
+
+const MAX_REPAIR_ATTEMPTS = 3;
+
+async function runAgentWorkflow({
+  agent,
+  buildCommand = "npm run build",
+  maxRepairAttempts = MAX_REPAIR_ATTEMPTS,
+  plan = null,
+  repair = null
+} = {}) {
+  if (!agent) {
+    throw new Error("Agent session is required");
+  }
+
+  const repairLimit = Math.max(
+    0,
+    Math.min(Number(maxRepairAttempts) || MAX_REPAIR_ATTEMPTS, 5)
+  );
+
+  agent.start();
+
+  agent.planning(
+    plan || "Planning the project workflow"
+  );
+
+  await agent.ensureProject();
+
+  let lastResult = null;
+
+  for (let attempt = 0; attempt <= repairLimit; attempt += 1) {
+    lastResult = await agent.runBuild(buildCommand);
+
+    if (lastResult.success) {
+      agent.emit(EVENT_TYPES.COMPLETED, {
+        status: "Agent workflow completed",
+        attempts: attempt
+      });
+
+      return {
+        success: true,
+        attempts: attempt,
+        build: lastResult
+      };
+    }
+
+    if (attempt >= repairLimit) {
+      agent.emit(EVENT_TYPES.ERROR, {
+        status: "Build failed after the maximum repair attempts",
+        attempts: attempt
+      });
+
+      return {
+        success: false,
+        attempts: attempt,
+        build: lastResult
+      };
+    }
+
+    agent.emit(EVENT_TYPES.REPAIR_STARTED, {
+      status: `Repair attempt ${attempt + 1} of ${repairLimit}`,
+      attempt: attempt + 1,
+      error: lastResult.stderr || lastResult.stdout || null
+    });
+
+    if (typeof repair === "function") {
+      await repair({
+        agent,
+        attempt: attempt + 1,
+        build: lastResult
+      });
+    } else {
+      return {
+        success: false,
+        attempts: attempt,
+        build: lastResult,
+        repairRequired: true
+      };
+    }
+  }
+
+  return {
+    success: false,
+    attempts: repairLimit,
+    build: lastResult
+  };
+}
+
+module.exports = {
+  MAX_REPAIR_ATTEMPTS,
+  runAgentWorkflow
+};

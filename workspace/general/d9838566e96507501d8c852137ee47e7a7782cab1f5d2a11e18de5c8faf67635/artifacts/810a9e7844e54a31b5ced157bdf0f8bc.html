@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI - Copy Action</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --accent-cyan: #06b6d4;
+            --accent-violet: #8b5cf6;
+            --accent-glow: rgba(6, 182, 212, 0.2);
+            --success: #10b981;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --card-border: rgba(0, 0, 0, 0.08);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-cyan: #0284c7;
+            --accent-violet: #7c3aed;
+            --accent-glow: rgba(2, 132, 199, 0.15);
+            --success: #059669;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            min-height: 100%;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            text-align: center;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        .copy-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-color);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+
+        .copy-text {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-right: 12px;
+            text-align: left;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-glow);
+            color: var(--accent-cyan);
+        }
+
+        .copy-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            transition: transform 0.2s ease;
+        }
+
+        .copy-btn:active svg {
+            transform: scale(0.9);
+        }
+
+        .copy-btn.copied {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>ECLIPSEVEX AI Copy Action</h2>
+        <p>Click the premium copy symbol below to copy the text to your clipboard. The icon will transform into a checkmark for 1.5 seconds.</p>
+
+        <div class="copy-box">
+            <span class="copy-text" id="textToCopy">eclipsevex-ai-command-token-v2.5.4</span>
+            <button class="copy-btn" id="copyBtn" title="Copy to clipboard" aria-label="Copy to clipboard">
+                <!-- Copy Symbol (SVG) -->
+                <svg id="copyIcon" viewBox="0 0 24 24">
+                    <path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const copyBtn = document.getElementById('copyBtn');
+        const copyIcon = document.getElementById('copyIcon');
+        const textToCopy = document.getElementById('textToCopy').innerText;
+        let timeoutId = null;
+
+        // SVG templates
+        const copySvgPath = '<path d="M16 1H4C2.9 1 2 1.9 2 3v14h2V3h12V1zm3 4H8C6.9 5 6 5.9 6 7v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>';
+        const tickSvgPath = '<path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>';
+
+        copyBtn.addEventListener('click', () => {
+            // Copy text
+            navigator.clipboard.writeText(textToCopy).catch(() => {
+                // Fallback for non-secure contexts if any
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            });
+
+            // Switch to tick symbol and add copied class
+            copyIcon.innerHTML = tickSvgPath;
+            copyBtn.classList.add('copied');
+            copyBtn.setAttribute('aria-label', 'Copied!');
+
+            // Clear any active timeout
+            if (timeoutId) {
+                clearTimeout(timeoutId);
+            }
+
+            // Revert back after 1.5 seconds
+            timeoutId = setTimeout(() => {
+                copyIcon.innerHTML = copySvgPath;
+                copyBtn.classList.remove('copied');
+                copyBtn.setAttribute('aria-label', 'Copy to clipboard');
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

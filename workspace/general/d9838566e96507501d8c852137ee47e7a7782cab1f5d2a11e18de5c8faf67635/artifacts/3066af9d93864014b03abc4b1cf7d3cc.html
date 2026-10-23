@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherOps - AI Workflow Routing Platform</title>
+<style>
+  :root {
+    --bg-primary: #0a0e17;
+    --bg-surface: #131b2e;
+    --bg-card: #1a2540;
+    --border-color: #2a395f;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent-indigo: #6366f1;
+    --accent-cyan: #06b6d4;
+    --accent-gradient: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+    --success: #10b981;
+    --error: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    margin: 0;
+    padding: 24px;
+    padding-top: 80px; /* space for sticky header */
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Sticky Header */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #0a0e17;
+    border-bottom: 1px solid var(--border-color);
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+
+  .hamburger {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 24px;
+    height: 18px;
+    padding: 0;
+  }
+
+  .hamburger span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--text-main);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  .nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .nav-menu.open {
+    max-height: 350px;
+  }
+
+  .nav-menu a {
+    padding: 14px 20px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 0.95rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .nav-menu a:hover {
+    background-color: var(--bg-card);
+    color: var(--accent-cyan);
+  }
+
+  /* Utility / General */
+  section {
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  section:last-of-type {
+    border-bottom: none;
+  }
+
+  h1, h2, h3 {
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--accent-gradient);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    width: 100%;
+    box-sizing: border-box;
+    transition: opacity 0.2s;
+  }
+
+  .btn:hover {
+    opacity: 0.9;
+  }
+
+  /* Hero Section */
+  .hero {
+    text-align: center;
+    padding-top: 20px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    font-weight: 800;
+  }
+
+  .gradient-text {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  @keyframes floatCard {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0px); }
+  }
+
+  .dashboard-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 30px;
+    text-align: left;
+    animation: floatCard 4s ease-in-out infinite;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .status-badge {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: var(--success);
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    background-color: var(--bg-card);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+  }
+
+  /* Trust Strip */
+  .trust-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  .trust-item {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    border-radius: 10px;
+  }
+
+  .trust-num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-bottom: 4px;
+  }
+
+  .trust-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  /* How Routing Works */
+  .workflow-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .step-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    border-radius: 10px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .step-card.active {
+    border-color: var(--accent-cyan);
+    background-color: var(--bg-card);
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .step-card.active .step-num {
+    background: var(--accent-gradient);
+    color: #fff;
+  }
+
+  /* Feature Grid */
+  .section-title {
+    text-align: center;
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+  }
+
+  .section-subtitle {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .feature-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    border-radius: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .feature-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .feature-icon {
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+  }
+
+  .feature-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+  }
+
+  /* Pricing Section */
+  .pricing-toggle-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+  }
+
+  .switch input { 
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    transition: .3s;
+    border-radius: 24px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 2px;
+    bottom: 2px;
+    background-color: var(--accent-cyan);
+    transition: .3s;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(24px);
+  }
+
+  .pricing-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .price-amount {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 16px 0;
+  }
+
+  .pricing-features {
+    list-style: none;
+    text-align: left;
+    margin: 20px 0;
+  }
+
+  .pricing-features li {
+    padding: 8px 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .pricing-features li:last-child {
+    border-bottom: none;
+  }
+
+  /* FAQ Accordion */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .faq-item {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .faq-question {
+    padding: 16px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 16px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    transition: max-height 0.3s ease, padding 0.3s ease;
+  }
+
+  .faq-item.open .faq-answer {
+    max-height: 150px;
+    padding: 0 16px 16px 16px;
+  }
+
+  .faq-question span {
+    transition: transform 0.3s ease;
+  }
+
+  .faq-item.open .faq-question span {
+    transform: rotate(45deg);
+  }
+
+  /* Contact Section */
+  .contact-form {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    box-sizing: border-box;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+  }
+
+  .error-msg {
+    color: var(--error);
+    font-size: 0.75rem;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .form-group.invalid input,
+  .form-group.invalid textarea {
+    border-color: var(--error);
+  }
+
+  .form-group.invalid .error-msg {
+    display: block;
+  }
+
+  .success-banner {
+    background-color: rgba(16, 185, 129, 0.15);
+    border: 1px solid var(--success);
+    color: var(--success);
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 30px 0 10px 0;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 600px) {
+    body {
+      padding: 32px;
+      padding-top: 80px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Sticky Header -->
+  <header>
+    <a href="#" class="logo">AetherOps</a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle Navigation">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+    <nav class="nav-menu" id="navMenu">
+      <a href="#hero" class="nav-link">Home</a>
+      <a href="#workflow" class="nav-link">How it Works</a>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#pricing" class="nav-link">Pricing</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero" class="hero">
+    <h1>Intelligent AI <span class="gradient-text">Workflow Routing</span> Platform</h1>
+    <p>Route, classify, and execute complex multi-agent tasks instantly with deterministic precision.</p>
+    <a href="#contact" class="btn">Get Started Free</a>
+
+    <div class="dashboard-card">
+      <div class="card-header">
+        <span>Active Routing Pipeline</span>
+        <span class="status-badge">Live Sync</span>
+      </div>
+      <div class="metric-row">
+        <span>Primary Router</span>
+        <strong style="color:var(--accent-cyan);">GPT-4o / Claude 3.5</strong>
+      </div>
+      <div class="metric-row">
+        <span>Active Agent Swarm</span>
+        <strong>18 Agents Online</strong>
+      </div>
+      <div class="metric-row">
+        <span>Throughput</span>
+        <strong style="color:var(--success);">450 req/sec</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Strip -->
+  <section class="trust-strip">
+    <div class="trust-item">
+      <div class="trust-num" data-target="98.6" data-suffix="%">0%</div>
+      <div class="trust-label">Platform Uptime</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-num" data-target="18" data-suffix="">0</div>
+      <div class="trust-label">Active Agents</div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-num" data-target="48" data-prefix="$" data-suffix="K">0</div>
+      <div class="trust-label">Tracked Value</div>
+    </div>
+  </section>
+
+  <!-- How Routing Works -->
+  <section id="workflow">
+    <h2 class="section-title">How Routing Works</h2>
+    <p class="section-subtitle">Deterministic 4-step execution pipeline.</p>
+    
+    <div class="workflow-steps">
+      <div class="step-card active" id="step-0">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <h3>Intake</h3>
+        </div>
+        <p>Inbound requests are captured via webhooks, APIs, or event streams with zero latency loss.</p>
+      </div>
+      <div class="step-card" id="step-1">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <h3>Classify</h3>
+        </div>
+        <p>Advanced intent classification models analyze semantic weight and assign optimal agent resources.</p>
+      </div>
+      <div class="step-card" id="step-2">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <h3>Review</h3>
+        </div>
+        <p>Automated guardrails and policy filters review payload safety and compliance parameters.</p>
+      </div>
+      <div class="step-card" id="step-3">
+        <div class="step-header">
+          <div class="step-num">4</div>
+          <h3>Deliver</h3>
+        </div>
+        <p>Tasks are dispatched and tracked to completion with real-time telemetry and error fallback.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Grid -->
+  <section id="features">
+    <h2 class="section-title">Platform Features</h2>
+    <p class="section-subtitle">Built for high-scale autonomous operations.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Sub-Millisecond Routing</h3>
+        <p>Optimized edge-routing engine ensures tasks reach the correct agent instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Granular Guardrails</h3>
+        <p>Set hard boundary policies and token budgets to prevent model hallucination drift.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>Auto-Failover Swarms</h3>
+        <p>Seamlessly switch between LLM providers when rate limits or outages occur.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Deep Telemetry</h3>
+        <p>Inspect every single decision tree, token count, and execution latency metric.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔌</div>
+        <h3>Zero-Code Connectors</h3>
+        <p>Plug into Slack, GitHub, Jira, and custom webhook endpoints in seconds.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Enterprise Security</h3>
+        <p>SOC2 Type II certified with end-to-end data encryption and zero data retention options.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing">
+    <h2 class="section-title">Simple Pricing</h2>
+    <p class="section-subtitle">Scale your agent workflows predictably.</p>
+
+    <div class="pricing-toggle-container">
+      <span>Monthly</span>
+      <label class="switch">
+        <input type="checkbox" id="pricingToggle">
+        <span class="slider"></span>
+      </label>
+      <span>Yearly <strong style="color:var(--accent-cyan);">(Save 20%)</strong></span>
+    </div>
+
+    <div class="pricing-card">
+      <h3>Pro Team Tier</h3>
+      <p>For high-performance AI engineering teams.</p>
+      <div class="price-amount" id="priceDisplay">$49</div>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-top:-10px;" id="billingNote">Billed monthly</p>
+      
+      <ul class="pricing-features">
+        <li>✓ Unlimited Workflow Routes</li>
+        <li>✓ Up to 20 Concurrent Agents</li>
+        <li>✓ Advanced Guardrails & Telemetry</li>
+        <li>✓ Priority Edge Routing Support</li>
+      </ul>
+
+      <a href="#contact" class="btn">Start Free Trial</a>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+    <p class="section-subtitle">Everything you need to know about AetherOps.</p>
+
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-question">What is an AI workflow router? <span>+</span></div>
+        <div class="faq-answer">An AI workflow router intelligently analyzes incoming tasks, prompts, or data streams and instantly determines which AI agent or LLM is best equipped to handle them.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Can I connect my own custom LLM endpoints? <span>+</span></div>
+        <div class="faq-answer">Yes! AetherOps supports OpenAI, Anthropic, open-source models hosted via vLLM, and custom internal API endpoints.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">How does the failover system work? <span>+</span></div>
+        <div class="faq-answer">If an API endpoint fails or returns a rate-limit error, our edge router instantly reroutes the payload to a designated backup model with zero transaction loss.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Is there a free trial available? <span>+</span></div>
+        <div class="faq-answer">Yes, all new accounts come with a 14-day free trial featuring full access to our Pro feature set.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact">
+    <h2 class="section-title">Get in Touch</h2>
+    <p class="section-subtitle">Talk with our engineering team about your routing needs.</p>
+
+    <div class="contact-form">
+      <div class="success-banner" id="successBanner">Thank you! Your message has been successfully sent.</div>
+      <form id="contactForm" novalidate>
+        <div class="form-group" id="group-name">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" placeholder="Alex Rivera">
+          <div class="error-msg">Please enter your name.</div>
+        </div>
+        <div class="form-group" id="group-email">
+          <label for="email">Work Email</label>
+          <input type="email" id="email" placeholder="alex@company.com">
+          <div class="error-msg">Please enter a valid work email.</div>
+        </div>
+        <div class="form-group" id="group-message">
+          <label for="message">Message</label>
+          <textarea id="message" rows="4" placeholder="Tell us about your agent workflow..."></textarea>
+          <div class="error-msg">Please enter a message.</div>
+        </div>
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 AetherOps Inc. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Mobile Hamburger Menu
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const navMenu = document.getElementById('navMenu');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    hamburgerBtn.addEventListener('click', () => {
+      navMenu.classList.toggle('open');
+    });
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+      });
+    });
+
+    // Animated Counters in Trust Strip
+    const trustNums = document.querySelectorAll('.trust-num');
+    let counted = false;
+
+    function runCounters() {
+      if (counted) return;
+      counted = true;
+
+      trustNums.forEach(el => {
+        const target = parseFloat(el.getAttribute('data-target'));
+        const prefix = el.getAttribute('data-prefix') || '';
+        const suffix = el.getAttribute('data-suffix') || '';
+        let current = 0;
+        const duration = 1500;
+        const startTime = performance.now();
+
+        function updateCount(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          current = progress * target;
+
+          if (target % 1 !== 0) {
+            el.textContent = prefix + current.toFixed(1) + suffix;
+          } else {
+            el.textContent = prefix + Math.floor(current) + suffix;
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(updateCount);
+          } else {
+            el.textContent = prefix + target + suffix;
+          }
+        }
+
+        requestAnimationFrame(updateCount);
+      });
+    }
+
+    const observerTrust = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          runCounters();
+        }
+      });
+    }, { threshold: 0.5 });
+
+    const trustStrip = document.querySelector('.trust-strip');
+    if (trustStrip) observerTrust.observe(trustStrip);
+
+    // Step-by-Step Flow Animation
+    const stepCards = document.querySelectorAll('.step-card');
+    let currentStep = 0;
+
+    setInterval(() => {
+      stepCards.forEach((card, index) => {
+        if (index === currentStep) {
+          card.classList.add('active');
+        } else {
+          card.classList.remove('active');
+        }
+      });
+      currentStep = (currentStep + 1) % stepCards.length;
+    }, 2500);
+
+    // Feature Cards Scroll Reveal
+    const featureCards = document.querySelectorAll('.feature-card');
+    const observerFeatures = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    featureCards.forEach(card => observerFeatures.observe(card));
+
+    // Pricing Toggle
+    const pricingToggle = document.getElementById('pricingToggle');
+    const priceDisplay = document.getElementById('priceDisplay');
+    const billingNote = document.getElementById('billingNote');
+
+    pricingToggle.addEventListener('change', () => {
+      if (pricingToggle.checked) {
+        priceDisplay.textContent = '$39';
+        billingNote.textContent = 'Billed annually ($468/yr)';
+      } else {
+        priceDisplay.textContent = '$49';
+        billingNote.textContent = 'Billed monthly';
+      }
+    });
+
+    // FAQ Accordion
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+      const question = item.querySelector('.faq-question');
+      question.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+        faqItems.forEach(i => i.classList.remove('open'));
+        if (!isOpen) {
+          item.classList.add('open');
+        }
+      });
+    });
+
+    // Contact Form Validation
+    const contactForm = document.getElementById('contactForm');
+    const successBanner = document.getElementById('successBanner');
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const messageInput = document.getElementById('message');
+
+      const groupName = document.getElementById('group-name');
+      const groupEmail = document.getElementById('group-email');
+      const groupMessage = document.getElementById('group-message');
+
+      let isValid = true;
+
+      // Name validation
+      if (nameInput.value.trim() === '') {
+        groupName.classList.add('invalid');
+        isValid = false;
+      } else {
+        groupName.classList.remove('invalid');
+      }
+
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailInput.value.trim())) {
+        groupEmail.classList.add('invalid');
+        isValid = false;
+      } else {
+        groupEmail.classList.remove('invalid');
+      }
+
+      // Message validation
+      if (messageInput.value.trim() === '') {
+        groupMessage.classList.add('invalid');
+        isValid = false;
+      } else {
+        groupMessage.classList.remove('invalid');
+      }
+
+      if (isValid) {
+        successBanner.style.display = 'block';
+        contactForm.reset();
+        setTimeout(() => {
+          successBanner.style.display = 'none';
+        }, 5000);
+      } else {
+        successBanner.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

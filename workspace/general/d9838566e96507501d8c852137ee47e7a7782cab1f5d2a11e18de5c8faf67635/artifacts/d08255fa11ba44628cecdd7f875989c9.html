@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AetherOps - AI Workflow Command Center</title>
+<style>
+  :root {
+    --bg-base: #070913;
+    --bg-surface: #0e1222;
+    --bg-card: #13182e;
+    --bg-card-hover: #18203b;
+    --border-color: rgba(99, 102, 241, 0.18);
+    --border-hover: rgba(99, 102, 241, 0.4);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent-cyan: #06b6d4;
+    --accent-cyan-glow: rgba(6, 182, 212, 0.25);
+    --accent-purple: #8b5cf6;
+    --accent-purple-glow: rgba(139, 92, 246, 0.25);
+    --accent-green: #10b981;
+    --accent-amber: #f59e0b;
+    --accent-rose: #f43f5e;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  /* Glow background effects */
+  .bg-glow-1 {
+    position: fixed;
+    top: -150px;
+    left: -100px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, rgba(7, 9, 19, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-glow-2 {
+    position: fixed;
+    bottom: -150px;
+    right: -100px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.08) 0%, rgba(7, 9, 19, 0) 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 14px 24px;
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+  }
+
+  .brand-logo svg {
+    width: 20px;
+    height: 20px;
+    fill: white;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    background: linear-gradient(90deg, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-box input {
+    background: var(--bg-base);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 14px 8px 36px;
+    color: var(--text-main);
+    font-size: 0.875rem;
+    width: 240px;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 3px var(--accent-cyan-glow);
+  }
+
+  .search-box svg {
+    position: absolute;
+    left: 11px;
+    width: 16px;
+    height: 16px;
+    fill: var(--text-dim);
+  }
+
+  .search-shortcut {
+    position: absolute;
+    right: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+
+  .header-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .header-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--text-main);
+    background: var(--bg-card-hover);
+  }
+
+  .badge-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    background: var(--accent-cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--accent-cyan);
+  }
+
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 12px;
+    border-left: 1px solid var(--border-color);
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: white;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .user-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .user-role {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  /* Metric Cards Grid */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 1200px) {
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .metrics-grid { grid-template-columns: 1fr; }
+  }
+
+  .metric-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+  }
+  .metric-card.cyan::before { background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
+  .metric-card.purple::before { background: var(--accent-purple); box-shadow: 0 0 10px var(--accent-purple); }
+  .metric-card.green::before { background: var(--accent-green); box-shadow: 0 0 10px var(--accent-green); }
+  .metric-card.amber::before { background: var(--accent-amber); box-shadow: 0 0 10px var(--accent-amber); }
+
+  .metric-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .metric-title {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .metric-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .metric-card.cyan .metric-icon { background: rgba(6, 182, 212, 0.12); color: var(--accent-cyan); }
+  .metric-card.purple .metric-icon { background: rgba(139, 92, 246, 0.12); color: var(--accent-purple); }
+  .metric-card.green .metric-icon { background: rgba(16, 185, 129, 0.12); color: var(--accent-green); }
+  .metric-card.amber .metric-icon { background: rgba(245, 158, 11, 0.12); color: var(--accent-amber); }
+
+  .metric-value-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .metric-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .metric-change {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .metric-change.positive { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+  .metric-change.neutral { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+  /* Main Workspace Grid */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1100px) {
+    .workspace-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .panel-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .panel-desc {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .panel-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-sm {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-sm:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-card-hover);
+  }
+  .btn-sm.primary {
+    background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+    border: none;
+    color: white;
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+  }
+  .btn-sm.primary:hover {
+    opacity: 0.9;
+  }
+
+  /* Workflow Routing Map Canvas */
+  .workflow-canvas {
+    background: var(--bg-base);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    height: 310px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .workflow-nodes {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0 30px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .wf-node {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 110px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .wf-node:hover {
+    border-color: var(--accent-cyan);
+    transform: translateY(-3px);
+  }
+  .wf-node.active {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 15px var(--accent-cyan-glow);
+  }
+
+  .wf-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(6, 182, 212, 0.1);
+    color: var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wf-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .wf-status {
+    font-size: 0.65rem;
+    color: var(--accent-green);
+    background: rgba(16, 185, 129, 0.1);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* SVG Flow Lines Behind Nodes */
+  .flow-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Bottom Row Split */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 1100px) {
+    .bottom-row { grid-template-columns: 1fr; }
+  }
+
+  /* Approval Queue List */
+  .approval-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .approval-item {
+    background: var(--bg-base);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+  }
+  .approval-item:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-card);
+  }
+
+  .approval-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .approval-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .approval-meta {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .approval-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  /* Agent Health List */
+  .agent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .agent-item {
+    background: var(--bg-base);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .agent-details {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .agent-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--accent-purple);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  .agent-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .agent-sub {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .agent-metrics {
+    text-align: right;
+  }
+
+  .agent-load {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-cyan);
+  }
+
+  .agent-status-label {
+    font-size: 0.7rem;
+    color: var(--accent-green);
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(7, 9, 19, 0.8);
+    backdrop-filter: blur(5px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    width: 420px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  }
+
+  .modal-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .form-group input, .form-group select {
+    background: var(--bg-base);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text-main);
+    font-size: 0.875rem;
+    outline: none;
+  }
+
+  .form-group input:focus {
+    border-color: var(--accent-cyan);
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--accent-cyan);
+    box-shadow: 0 10px 30px rgba(6, 182, 212, 0.2);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 200;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-base); }
+  ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+</style>
+</head>
+<body>
+
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+
+<div class="app-container">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-title">AetherOps</div>
+        <div class="brand-subtitle">AI Workflow Command Center</div>
+      </div>
+    </div>
+    
+    <div class="header-controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search workflows, agents..." oninput="filterData(this.value)">
+        <span class="search-shortcut">⌘K</span>
+      </div>
+      
+      <button class="header-btn" onclick="toggleNotifications()" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span class="badge-dot"></span>
+      </button>
+
+      <button class="header-btn" onclick="openDeployModal()" title="New Workflow">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+
+      <div class="user-profile">
+        <div class="avatar">SC</div>
+        <div class="user-info">
+          <span class="user-name">Sarah Chen</span>
+          <span class="user-role">Lead AI Architect</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Metric Cards Grid -->
+  <div class="metrics-grid">
+    <div class="metric-card cyan">
+      <div class="metric-header">
+        <span class="metric-title">Monthly Spend</span>
+        <div class="metric-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        </div>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-value" id="metricSpend">$48,320</span>
+        <span class="metric-change positive">↑ 12.4%</span>
+      </div>
+    </div>
+
+    <div class="metric-card purple">
+      <div class="metric-header">
+        <span class="metric-title">Workflow Health</span>
+        <div class="metric-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+        </div>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-value">98.6%</span>
+        <span class="metric-change positive">↑ 0.4%</span>
+      </div>
+    </div>
+
+    <div class="metric-card green">
+      <div class="metric-header">
+        <span class="metric-title">Approval Rate</span>
+        <div class="metric-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        </div>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-value">94.2%</span>
+        <span class="metric-change positive">↑ 2.1%</span>
+      </div>
+    </div>
+
+    <div class="metric-card amber">
+      <div class="metric-header">
+        <span class="metric-title">Active Agents</span>
+        <div class="metric-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </div>
+      </div>
+      <div class="metric-value-row">
+        <span class="metric-value">18 / 20</span>
+        <span class="metric-change neutral">Stable</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspace Grid -->
+  <div class="workspace-grid">
+    <!-- Workflow Routing Map Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-title">Workflow Routing Topology</span>
+          <span class="panel-desc">Real-time node execution & intent classification</span>
+        </div>
+        <div class="panel-actions">
+          <button class="btn-sm" onclick="showToast('Topology layout refreshed')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="workflow-canvas">
+        <!-- SVG Connecting Curves -->
+        <svg class="flow-svg" viewBox="0 0 800 310" preserveAspectRatio="none">
+          <path d="M 110 155 Q 220 80 300 155" fill="none" stroke="url(#lineGrad1)" stroke-width="2.5" />
+          <path d="M 330 155 Q 430 220 500 155" fill="none" stroke="url(#lineGrad2)" stroke-width="2.5" />
+          <path d="M 530 155 Q 630 100 700 155" fill="none" stroke="url(#lineGrad1)" stroke-width="2.5" />
+          <defs>
+            <linearGradient id="lineGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#06b6d4" />
+              <stop offset="100%" stop-color="#8b5cf6" />
+            </linearGradient>
+            <linearGradient id="lineGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="workflow-nodes">
+          <div class="wf-node active" onclick="inspectNode('Intake Gateway')">
+            <div class="wf-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            </div>
+            <span class="wf-name">Intake</span>
+            <span class="wf-status">Active</span>
+          </div>
+
+          <div class="wf-node" onclick="inspectNode('Classification Engine')">
+            <div class="wf-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            </div>
+            <span class="wf-name">Classify</span>
+            <span class="wf-status">Routing</span>
+          </div>
+
+          <div class="wf-node" onclick="inspectNode('AI Review Agent')">
+            <div class="wf-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            </div>
+            <span class="wf-name">Review</span>
+            <span class="wf-status">Optimized</span>
+          </div>
+
+          <div class="wf-node" onclick="inspectNode('Delivery Pipeline')">
+            <div class="wf-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <span class="wf-name">Deliver</span>
+            <span class="wf-status">Synced</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Agents Panel -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-title">Active AI Agents</span>
+          <span class="panel-desc">Real-time health & load monitor</span>
+        </div>
+        <button class="btn-sm primary" onclick="openDeployModal()">+ Deploy Agent</button>
+      </div>
+
+      <div class="agent-list" id="agentListContainer">
+        <div class="agent-item">
+          <div class="agent-details">
+            <div class="agent-avatar">SC</div>
+            <div>
+              <div class="agent-name">Support Copilot Pro</div>
+              <div class="agent-sub">GPT-4o • 45ms latency</div>
+            </div>
+          </div>
+          <div class="agent-metrics">
+            <div class="agent-load">99.4%</div>
+            <div class="agent-status-label">Operational</div>
+          </div>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-details">
+            <div class="agent-avatar" style="background: rgba(6,182,212,0.15); color: var(--accent-cyan);">DA</div>
+            <div>
+              <div class="agent-name">Doc Intelligence Agent</div>
+              <div class="agent-sub">Claude 3.5 Sonnet • 120ms</div>
+            </div>
+          </div>
+          <div class="agent-metrics">
+            <div class="agent-load">96.8%</div>
+            <div class="agent-status-label">Operational</div>
+          </div>
+        </div>
+
+        <div class="agent-item">
+          <div class="agent-details">
+            <div class="agent-avatar" style="background: rgba(245,158,11,0.15); color: var(--accent-amber);">FA</div>
+            <div>
+              <div class="agent-name">Financial Audit Bot</div>
+              <div class="agent-sub">Mistral Large • 85ms</div>
+            </div>
+          </div>
+          <div class="agent-metrics">
+            <div class="agent-load">98.1%</div>
+            <div class="agent-status-label">Operational</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Approval Queue & System Log -->
+  <div class="bottom-row">
+    <!-- Approval Queue -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-title">Pending Approvals</span>
+          <span class="panel-desc">Tasks requiring human-in-the-loop verification</span>
+        </div>
+        <span class="badge" style="font-size:0.7rem; background: rgba(245,158,11,0.15); color: var(--accent-amber); padding: 2px 8px; border-radius: 4px;">2 Pending</span>
+      </div>
+
+      <div class="approval-list" id="approvalContainer">
+        <div class="approval-item" id="appItem-1">
+          <div class="approval-info">
+            <span class="approval-title">High-Value Contract Review #882</span>
+            <span class="approval-meta">Vendor: CloudScale Inc. • $14,200</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-sm primary" onclick="resolveApproval('appItem-1', 'Approved')">Approve</button>
+            <button class="btn-sm" onclick="resolveApproval('appItem-1', 'Rejected')">Reject</button>
+          </div>
+        </div>
+
+        <div class="approval-item" id="appItem-2">
+          <div class="approval-info">
+            <span class="approval-title">Automated Invoice Routing #349</span>
+            <span class="approval-meta">Department: Data Engineering • $8,950</span>
+          </div>
+          <div class="approval-actions">
+            <button class="btn-sm primary" onclick="resolveApproval('appItem-2', 'Approved')">Approve</button>
+            <button class="btn-sm" onclick="resolveApproval('appItem-2', 'Rejected')">Reject</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Event Logs -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <span class="panel-title">Real-Time Telemetry & Alerts</span>
+          <span class="panel-desc">System logs and route exceptions</span>
+        </div>
+        <button class="btn-sm" onclick="clearLogs()">Clear</button>
+      </div>
+
+      <div class="approval-list" id="logContainer" style="font-family: monospace; font-size: 0.78rem;">
+        <div style="padding: 8px 10px; background: var(--bg-base); border-radius: 6px; border-left: 3px solid var(--accent-cyan);">
+          [14:22:01] ROUTE_SUCCESS: Intake Gateway processed 1,420 tokens in 42ms.
+        </div>
+        <div style="padding: 8px 10px; background: var(--bg-base); border-radius: 6px; border-left: 3px solid var(--accent-purple);">
+          [14:21:45] AGENT_SYNC: Doc Intelligence re-indexed 450 knowledge vectors.
+        </div>
+        <div style="padding: 8px 10px; background: var(--bg-base); border-radius: 6px; border-left: 3px solid var(--accent-green);">
+          [14:20:12] POLICY_CHECK: All 18 active agents passed compliance handshake.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="deployModal">
+  <div class="modal">
+    <div class="modal-title">Deploy New AI Workflow Agent</div>
+    <div class="form-group">
+      <label>Agent Name</label>
+      <input type="text" id="newAgentName" placeholder="e.g. Legal Compliance Bot">
+    </div>
+    <div class="form-group">
+      <label>LLM Backbone</label>
+      <select id="newAgentModel">
+        <option>GPT-4o (OpenAI)</option>
+        <option>Claude 3.5 Sonnet (Anthropic)</option>
+        <option>Mistral Large (Mistral AI)</option>
+        <option>Llama 3 70B (Meta)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Target Throughput / Latency Target</label>
+      <input type="text" id="newAgentTarget" placeholder="e.g. < 90ms">
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="closeDeployModal()">Cancel</button>
+      <button class="btn-sm primary" onclick="submitDeployAgent()">Deploy Agent</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastMessage">Action completed successfully</div>
+
+<script>
+  function showToast(msg) {
+    const toast = document.getElementById('toastMessage');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2500);
+  }
+
+  function openDeployModal() {
+    document.getElementById('deployModal').classList.add('open');
+  }
+
+  function closeDeployModal() {
+    document.getElementById('deployModal').classList.remove('open');
+  }
+
+  function submitDeployAgent() {
+    const name = document.getElementById('newAgentName').value || 'Custom AI Agent';
+    const model = document.getElementById('newAgentModel').value;
+    
+    const container = document.getElementById('agentListContainer');
+    const div = document.createElement('div');
+    div.className = 'agent-item';
+    div.innerHTML = `
+      <div class="agent-details">
+        <div class="agent-avatar" style="background: rgba(16,185,129,0.15); color: var(--accent-green);">CA</div>
+        <div>
+          <div class="agent-name">${name}</div>
+          <div class="agent-sub">${model} • 65ms</div>
+        </div>
+      </div>
+      <div class="agent-metrics">
+        <div class="agent-load">100%</div>
+        <div class="agent-status-label">Operational</div>
+      </div>
+    `;
+    container.prepend(div);
+    closeDeployModal();
+    showToast('Agent deployed successfully to routing cluster!');
+  }
+
+  function resolveApproval(itemId, status) {
+    const el = document.getElementById(itemId);
+    if (el) {
+      el.style.opacity = '0.4';
+      el.style.pointerEvents = 'none';
+      setTimeout(() => el.remove(), 400);
+      showToast(`Request ${status} successfully.`);
+    }
+  }
+
+  function inspectNode(nodeName) {
+    showToast(`Inspecting node: ${nodeName}`);
+  }
+
+  function clearLogs() {
+    document.getElementById('logContainer').innerHTML = '<div style="padding: 8px; color: var(--text-dim); text-align:center;">Telemetry logs cleared.</div>';
+    showToast('Logs cleared');
+  }
+
+  function toggleNotifications() {
+    showToast('All agent systems nominal. No critical alerts.');
+  }
+
+  function filterData(query) {
+    // Live filter simulation
+    const q = query.toLowerCase();
+    if (!q) return;
+    showToast(`Filtering workflows for "${query}"`);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI - Enterprise Workspace</title>
+    <style>
+        :root {
+            --bg-base: #090a0f;
+            --bg-surface: #121520;
+            --bg-surface-hover: #1a1f30;
+            --bg-glass: rgba(18, 21, 32, 0.75);
+            --border: #232a40;
+            --border-glow: rgba(99, 102, 241, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #38bdf8;
+            --gradient: linear-gradient(135deg, #6366f1 0%, #38bdf8 100%);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            min-height: 100%;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 64px calc(100vh - 112px);
+            gap: 16px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Top Header */
+        header {
+            grid-column: 1 / -1;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            backdrop-filter: blur(12px);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 18px;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .model-selector {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .model-selector:hover {
+            border-color: var(--primary);
+        }
+
+        .header-btn {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            background: var(--bg-surface-hover);
+            border-color: var(--primary);
+        }
+
+        .header-btn.primary {
+            background: var(--gradient);
+            border: none;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .header-btn.primary:hover {
+            opacity: 0.9;
+        }
+
+        /* Sidebar */
+        aside {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 16px;
+            gap: 16px;
+        }
+
+        .new-chat-btn {
+            background: var(--bg-base);
+            border: 1px dashed var(--border);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            background: var(--bg-surface-hover);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        .chat-history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .history-item:hover {
+            background: var(--bg-surface-hover);
+            color: var(--text-main);
+        }
+
+        .history-item.active {
+            background: var(--bg-base);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            font-weight: 500;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-surface-hover);
+            color: var(--text-main);
+        }
+
+        /* Main Content Area */
+        main {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .chat-viewport {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .welcome-hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            gap: 16px;
+        }
+
+        .welcome-hero h2 {
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-hero p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .feature-chips {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .feature-chip {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .feature-chip:hover {
+            border-color: var(--primary);
+            background: var(--bg-surface-hover);
+        }
+
+        .feature-chip h4 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        .feature-chip p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Messages */
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 85%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--text-main);
+            color: var(--bg-base);
+        }
+
+        .message.assistant .message-avatar {
+            background: var(--gradient);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .message-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .message.user .message-content-wrapper {
+            align-items: flex-end;
+        }
+
+        .message-bubble {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-main);
+            overflow-wrap: anywhere;
+        }
+
+        .message.user .message-bubble {
+            background: var(--primary);
+            border-color: transparent;
+            color: #fff;
+            border-top-right-radius: 2px;
+        }
+
+        .message.assistant .message-bubble {
+            border-top-left-radius: 2px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 0 4px;
+        }
+
+        /* Input Bar */
+        .input-container {
+            padding: 20px;
+            background: var(--bg-surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .input-box {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        textarea {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: var(--font);
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            max-height: 120px;
+            min-height: 24px;
+            line-height: 1.5;
+            width: 100%;
+        }
+
+        .input-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .input-tools-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover {
+            background: var(--bg-surface-hover);
+            color: var(--text-main);
+        }
+
+        .send-btn {
+            background: var(--gradient);
+            border: none;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .send-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 12px;
+            align-items: center;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* Modal / Settings Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(9, 10, 15, 0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transform: scale(0.95);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .setting-item label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .setting-item select, .setting-item input {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 64px auto calc(100vh - 160px);
+            }
+            aside {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <div class="logo-icon">E</div>
+                <div class="logo-text">
+                    <h1>ECLIPSEVEX AI</h1>
+                    <span>Enterprise Workspace v3.2</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <select class="model-selector" id="modelSelect">
+                    <option value="eclipse-v4">EclipseVex-4 (Advanced Reasoning)</option>
+                    <option value="eclipse-coder">EclipseCoder-Pro (Code & Architecture)</option>
+                    <option value="eclipse-fast">EclipseVex-Turbo (Real-time & Search)</option>
+                </select>
+                <button class="header-btn" id="ragToggle">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20m10-10H2"/></svg>
+                    RAG Web Grounding
+                </button>
+                <button class="header-btn primary" id="settingsBtn">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                    Settings
+                </button>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <aside>
+            <button class="new-chat-btn" id="newChatBtn">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>
+                New Chat Session
+            </button>
+            <div class="sidebar-section-title">Active Conversations</div>
+            <div class="chat-history-list" id="historyList">
+                <div class="history-item active">Enterprise RAG Architecture</div>
+                <div class="history-item">Full-Stack React & Node Dashboard</div>
+                <div class="history-item">Python Multithreading Debugging</div>
+                <div class="history-item">System Prompt Engineering</div>
+            </div>
+            <div class="sidebar-footer">
+                <a class="nav-link" href="#" id="knowledgeLink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 19.5A2.5 2.5 0 006.5 22H20v-22H6.5A2.5 2.5 0 004 2.5v17z"/></svg>
+                    Knowledge Base & Files
+                </a>
+                <a class="nav-link" href="#" id="analyticsLink">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    Model Analytics
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main>
+            <div class="chat-viewport" id="chatViewport">
+                <div class="welcome-hero" id="welcomeHero">
+                    <h2>Enterprise Intelligence, Unleashed.</h2>
+                    <p>Experience multi-model orchestration, vector knowledge retrieval, and real-time execution in one unified workspace.</p>
+                    <div class="feature-chips">
+                        <div class="feature-chip" onclick="quickPrompt('Design a secure microservices architecture diagram in text format.')">
+                            <h4>Architecture Design</h4>
+                            <p>Generate production-grade system blueprints.</p>
+                        </div>
+                        <div class="feature-chip" onclick="quickPrompt('Write a high-performance Python script with async concurrency.')">
+                            <h4>Advanced Code Gen</h4>
+                            <p>Optimized algorithms & clean syntax.</p>
+                        </div>
+                        <div class="feature-chip" onclick="quickPrompt('Summarize recent market trends in AI hardware accelerators.')">
+                            <h4>RAG Grounding</h4>
+                            <p>Live search & verified knowledge indexing.</p>
+                        </div>
+                        <div class="feature-chip" onclick="quickPrompt('Perform a security audit checklist for our API endpoints.')">
+                            <h4>Security Audit</h4>
+                            <p>Vulnerability scanning & best practices.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Bar -->
+            <div class="input-container">
+                <div class="input-box">
+                    <textarea id="userInput" placeholder="Ask ECLIPSEVEX AI anything or use / for commands..." rows="1"></textarea>
+                    <div class="input-toolbar">
+                        <div class="input-tools-left">
+                            <button class="tool-btn" title="Upload Document / Image" id="attachBtn">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                            </button>
+                            <button class="tool-btn" title="Voice Dictation" id="micBtn">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v1a7 7 0 01-14 0v-1M12 18.5V23M8 23h8"/></svg>
+                            </button>
+                            <button class="tool-btn" title="Code Sandbox Execution" id="sandboxBtn">
+                                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            </button>
+                        </div>
+                        <button class="send-btn" id="sendBtn" title="Send Message">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Enterprise Settings</h3>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <label>Default AI Model</label>
+                    <select id="modalModelSelect">
+                        <option value="eclipse-v4">EclipseVex-4 (Advanced Reasoning)</option>
+                        <option value="eclipse-coder">EclipseCoder-Pro (Code & Architecture)</option>
+                        <option value="eclipse-fast">EclipseVex-Turbo (Real-time & Search)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>Creativity (Temperature: <span id="tempVal">0.7</span>)</label>
+                    <input type="range" id="tempRange" min="0" max="1" step="0.1" value="0.7">
+                </div>
+                <div class="setting-item">
+                    <label>System Persona Prompt</label>
+                    <input type="text" id="systemPrompt" value="You are ECLIPSEVEX AI, an elite enterprise AI assistant.">
+                </div>
+                <div class="setting-item">
+                    <label>Data Privacy Mode</label>
+                    <select>
+                        <option>Zero Data Retention (Local Sandbox)</option>
+                        <option>Encrypted Cloud Sync</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const viewport = document.getElementById('chatViewport');
+        const welcomeHero = document.getElementById('welcomeHero');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const settingsBtn = document.getElementById('settingsBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const modalClose = document.getElementById('modalClose');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const tempRange = document.getElementById('tempRange');
+        const tempVal = document.getElementById('tempVal');
+        const ragToggle = document.getElementById('ragToggle');
+
+        let isRagActive = false;
+
+        // Auto-resize textarea
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Toggle Settings Modal
+        settingsBtn.addEventListener('click', () => settingsModal.classList.add('active'));
+        modalClose.addEventListener('click', () => settingsModal.classList.remove('active'));
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) settingsModal.classList.remove('active');
+        });
+
+        // Temperature slider
+        tempRange.addEventListener('input', (e) => {
+            tempVal.textContent = e.target.value;
+        });
+
+        // RAG Toggle
+        ragToggle.addEventListener('click', () => {
+            isRagActive = !isRagActive;
+            if (isRagActive) {
+                ragToggle.style.borderColor = 'var(--primary)';
+                ragToggle.style.color = 'var(--primary)';
+                ragToggle.style.background = 'rgba(99, 102, 241, 0.1)';
+            } else {
+                ragToggle.style.borderColor = 'var(--border)';
+                ragToggle.style.color = 'var(--text-main)';
+                ragToggle.style.background = 'var(--bg-base)';
+            }
+        });
+
+        // New Chat
+        newChatBtn.addEventListener('click', () => {
+            viewport.innerHTML = '';
+            viewport.appendChild(welcomeHero);
+        });
+
+        function getTime() {
+            const now = new Date();
+            return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function appendMessage(sender, text) {
+            if (welcomeHero.parentNode === viewport) {
+                viewport.removeChild(welcomeHero);
+            }
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = sender === 'user' ? 'U' : 'E';
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-content-wrapper';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = text;
+
+            const time = document.createElement('div');
+            time.className = 'message-time';
+            time.textContent = getTime();
+
+            wrapper.appendChild(bubble);
+            wrapper.appendChild(time);
+            msgDiv.appendChild(avatar);
+            msgDiv.appendChild(wrapper);
+
+            viewport.appendChild(msgDiv);
+            viewport.scrollTop = viewport.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message assistant';
+            msgDiv.id = 'typingIndicator';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = 'E';
+
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble typing-indicator';
+            bubble.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+            msgDiv.appendChild(avatar);
+            msgDiv.appendChild(bubble);
+            viewport.appendChild(msgDiv);
+            viewport.scrollTop = viewport.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        function simulateAIResponse(promptText) {
+            showTypingIndicator();
+            setTimeout(() => {
+                removeTypingIndicator();
+                let response = `I've successfully analyzed your request regarding "${promptText}". Using EclipseVex-4 enterprise reasoning engine with RAG verification, all parameters are optimized and ready for production deployment.`;
+                if (promptText.toLowerCase().includes('code') || promptText.toLowerCase().includes('python')) {
+                    response = `Here is the optimized implementation with async concurrency and robust error handling:\n\n\`\`\`python\nimport asyncio\nimport aiohttp\n\nasync def fetch_enterprise_data(endpoint):\n    async with aiohttp.ClientSession() as session:\n        async with session.get(endpoint) as response:\n            return await response.json()\n\nasync def main():\n    results = await asyncio.gather(\n        fetch_enterprise_data("https://api.eclipsevex.internal/v1/status")\n    )\n    print("Execution complete:", results)\n\nasyncio.run(main())\n\`\`\``;
+                }
+                appendMessage('assistant', response);
+            }, 1200);
+        }
+
+        function handleSend() {
+            const text = userInput.value.trim();
+            if (!text) return;
+            appendMessage('user', text);
+            userInput.value = '';
+            userInput.style.height = '24px';
+            simulateAIResponse(text);
+        }
+
+        window.quickPrompt = function(text) {
+            userInput.value = text;
+            handleSend();
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+    </script>
+</body>
+</html>

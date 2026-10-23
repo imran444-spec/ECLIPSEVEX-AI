@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Button</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 24px;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #e0e0e0;
+        }
+        button {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.6);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Interactive Button Demo</h1>
+        <button id="actionBtn" onclick="handleClick()">Click Me!</button>
+    </div>
+
+    <script>
+        let clicked = false;
+        function handleClick() {
+            const btn = document.getElementById('actionBtn');
+            clicked = !clicked;
+            if (clicked) {
+                btn.textContent = 'Clicked! 🎉';
+                btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                btn.style.boxShadow = '0 4px 12px rgba(16, 185, 129, 0.4)';
+            } else {
+                btn.textContent = 'Click Me!';
+                btn.style.background = 'linear-gradient(135deg, #6366f1, #4f46e5)';
+                btn.style.boxShadow = '0 4px 12px rgba(99, 102, 241, 0.4)';
+            }
+        }
+    </script>
+</body>
+</html>
