@@ -1,5 +1,0 @@
-ECLIPSEVEX AI — Sequential Tool Test
-Tool 1: web_search
-Official OpenAI homepage: https://openai.com/
-Tool 2: file_write
-Status: completed

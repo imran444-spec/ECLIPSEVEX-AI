@@ -13,3 +13,8 @@ node_modules/
 *.bak*
 *.backup*
 backups/
+workspace/
+backend/.env.*
+!backend/.env.example
+frontend/.env
+backend/data/
