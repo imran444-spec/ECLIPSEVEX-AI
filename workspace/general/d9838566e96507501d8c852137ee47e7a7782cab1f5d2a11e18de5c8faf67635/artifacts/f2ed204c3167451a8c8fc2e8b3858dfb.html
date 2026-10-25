@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECLIPSEVEX AI Branding</title>
+<style>
+:root {
+  --bg-primary: #0a0b0e;
+  --bg-secondary: #12151c;
+  --bg-card: #181c25;
+  --text-main: #f0f2f5;
+  --text-muted: #94a3b8;
+  --accent: #ffe3ae;
+  --accent-hover: #ffd284;
+  --border: #2a303c;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: 100%;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+nav {
+  display: flex;
+  gap: 16px;
+}
+nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.2s;
+}
+nav a:hover {
+  color: var(--text-main);
+}
+.hero {
+  padding: 48px 0;
+  text-align: center;
+}
+.hero h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.hero p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 600px;
+  margin: 0 auto 24px auto;
+}
+.cta-btn {
+  display: inline-block;
+  background-color: var(--accent);
+  color: #12151c;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+.cta-btn:hover {
+  background-color: var(--accent-hover);
+}
+.section {
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+}
+.section h2 {
+  font-size: 1.5rem;
+  margin-bottom: 24px;
+  font-weight: 700;
+}
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+}
+.card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+.card p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.contact-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+}
+.contact-card p {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ECLIPSEVEX AI</div>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#overview">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Next-Generation Intelligence</h1>
+  <p>Empowering intelligent workflows with advanced conversational AI and local orchestration.</p>
+  <a href="#contact" class="cta-btn">Get in Touch</a>
+</section>
+
+<section id="features" class="section">
+  <h2>Core Capabilities</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Intelligent Orchestration</h3>
+      <p>Seamlessly coordinates tool execution and intent analysis for precise task handling.</p>
+    </div>
+    <div class="card">
+      <h3>Local & Cloud Synergy</h3>
+      <p>Blends local processing robustness with powerful language model capabilities.</p>
+    </div>
+    <div class="card">
+      <h3>Adaptive UI & Visuals</h3>
+      <p>Generates dynamic, responsive interfaces and live web previews tailored to your needs.</p>
+    </div>
+  </div>
+</section>
+
+<section id="overview" class="section">
+  <h2>Designed for Efficiency</h2>
+  <div class="card">
+    <h3>Built for Modern Workflows</h3>
+    <p>ECLIPSEVEX AI streamlines complex tasks, from data processing and file management to live interactive visual rendering, ensuring a smooth and responsive user experience.</p>
+  </div>
+</section>
+
+<section id="contact" class="section">
+  <h2>Contact Us</h2>
+  <div class="contact-card">
+    <p>Have questions or want to learn more about ECLIPSEVEX AI branding and integration?</p>
+    <a href="mailto:contact@eclipsevex.ai" class="cta-btn">Email Us</a>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 ECLIPSEVEX AI. All rights reserved.
+</footer>
+
+</body>
+</html>

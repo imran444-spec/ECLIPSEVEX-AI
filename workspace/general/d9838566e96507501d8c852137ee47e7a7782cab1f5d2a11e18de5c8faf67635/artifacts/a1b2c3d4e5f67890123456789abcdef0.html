@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI Stream</title>
+<style>
+  :root {
+    --bg: #090a0f;
+    --surface: #12141c;
+    --surface-hover: #181b26;
+    --text: #eceef4;
+    --text-muted: #8c92a4;
+    --accent: #d4af37;
+    --accent-dim: rgba(212, 175, 55, 0.15);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-subtle: rgba(255, 255, 255, 0.04);
+    --success: #34d399;
+    --font-serif: "Iowan Old Style", "Apple Garamond", "Baskerville", "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #fcfdff;
+      --surface: #f4f5f9;
+      --surface-hover: #eaeef6;
+      --text: #1a1c23;
+      --text-muted: #646a7c;
+      --accent: #b08d26;
+      --accent-dim: rgba(176, 141, 38, 0.12);
+      --border: rgba(0, 0, 0, 0.08);
+      --border-subtle: rgba(0, 0, 0, 0.03);
+      --success: #059669;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 80px;
+  }
+
+  /* Status Header */
+  .status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+  .status-dot.complete {
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  /* Progress Hairline */
+  .progress-line-wrap {
+    width: 100%;
+    height: 2px;
+    background: var(--border-subtle);
+    margin-top: -12px;
+    margin-bottom: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .progress-line {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+  .progress-line.complete {
+    background: var(--success);
+  }
+
+  /* Response Body */
+  .response-body {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 66ch;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .response-body p {
+    margin: 0;
+    word-break: break-word;
+  }
+  .response-body ul {
+    margin: 0 0 0 20px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .response-body li {
+    line-height: 1.6;
+  }
+  .response-body blockquote {
+    border-left: 2px solid var(--accent);
+    margin: 8px 0;
+    padding-left: 12px;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  /* Inline Tool Event Loop (Cardless, Borderless) */
+  .inline-tool-event {
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    color: var(--text-muted);
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tool-icon-wrap {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .tool-spinner {
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .tool-check {
+    color: var(--success);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .tool-content {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    overflow: hidden;
+  }
+  .tool-label {
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .tool-arg-blur {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    filter: blur(0.6px);
+    transition: filter 0.4s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+  .tool-arg-blur.resolved {
+    filter: blur(0px);
+  }
+  .tool-timer-result {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Code Blocks */
+  .code-block-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 8px 0;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface-hover);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .copy-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover {
+    background: var(--surface);
+    border-color: var(--accent);
+  }
+  .code-content {
+    padding: 12px;
+    overflow-x: auto;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  /* Cursor */
+  .streaming-cursor {
+    display: inline-block;
+    width: 6px;
+    height: 15px;
+    background: var(--accent);
+    vertical-align: middle;
+    margin-left: 3px;
+    animation: blink 0.8s infinite;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+  .streaming-cursor.hidden {
+    display: none;
+  }
+
+  /* Footer Controls */
+  .footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    z-index: 100;
+  }
+  .footer-stats {
+    display: flex;
+    gap: 12px;
+  }
+  .footer-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .speed-btn, .replay-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.2s;
+  }
+  .speed-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .replay-btn {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+  .replay-btn:hover {
+    opacity: 0.9;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" role="region" aria-label="AI Response Stream" aria-live="polite">
+  <!-- Status Header -->
+  <div class="status-header">
+    <div class="status-left">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Assistant / Writing</span>
+    </div>
+    <div id="elapsedTimer">0.0s</div>
+  </div>
+
+  <div class="progress-line-wrap">
+    <div class="progress-line" id="progressLine"></div>
+  </div>
+
+  <!-- Response Body Container -->
+  <div class="response-body" id="responseBody"></div>
+</div>
+
+<!-- Footer Controls -->
+<div class="footer">
+  <div class="footer-stats">
+    <span id="tokenCount">0 tokens</span>
+    <span id="toolsDoneStat">Tools 0/2</span>
+    <span id="tpsStat">0 t/s</span>
+  </div>
+  <div class="footer-actions">
+    <button class="speed-btn active" data-speed="1">1x</button>
+    <button class="speed-btn" data-speed="2">2x</button>
+    <button class="speed-btn" data-speed="4">4x</button>
+    <button class="replay-btn" id="replayBtn">Replay</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  const SCRIPT_SEQUENCE = [
+    { type: 'text', content: '# Checking the docs\n\nLet me look up how Compose handles **text reveal** before I answer.' },
+    { type: 'tool', name: 'web_search', query: 'compose withFrameNanos text reveal', duration: 2400, result: 'developer.android.com +3' },
+    { type: 'text', content: '\n\nFound it. Three things matter:\n- Coalesce updates to **one per frame**\n- Fade new text with draw-phase `alpha`\n- Keep *one Text* per block' },
+    { type: 'tool', name: 'run_code', query: 'count recompositions while streaming', duration: 3000, result: '0 re-renders in 412 updates' },
+    { type: 'text', content: '\n\n> Earlier blocks stayed untouched.\n\n```kotlin\nwithFrameNanos { shown = reveal(buf) }\n```\n\nThe stream is complete. Total time is shown above.' }
+  ];
+
+  let speed = 1;
+  let isRunning = false;
+  let startTime = 0;
+  let timerInterval = null;
+  let totalTokens = 0;
+  let toolsCompleted = 0;
+
+  const responseBody = document.getElementById('responseBody');
+  const statusText = document.getElementById('statusText');
+  const statusDot = document.getElementById('statusDot');
+  const progressLine = document.getElementById('progressLine');
+  const elapsedTimer = document.getElementById('elapsedTimer');
+  const tokenCountEl = document.getElementById('tokenCount');
+  const toolsDoneStat = document.getElementById('toolsDoneStat');
+  const tpsStat = document.getElementById('tpsStat');
+  const replayBtn = document.getElementById('replayBtn');
+
+  // Simple Markdown Parser
+  function parseMarkdown(md) {
+    let html = md
+      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+      .replace(/^> (.*$)/gm, '<blockquote>$1</blockquote>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code>$1</code>');
+
+    // Bullet lists
+    html = html.replace(/^\- (.*$)/gm, '<li>$1</li>');
+    html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+    
+    // Paragraphs & breaks
+    html = html.replace(/\n\n/g, '</p><p>');
+    html = '<p>' + html + '</p>';
+    html = html.replace(/<p><(h1|blockquote|ul)>/g, '<$1>').replace(/<\/(h1|blockquote|ul)><\/p>/g, '</$1>');
+    return html;
+  }
+
+  function startTimer() {
+    startTime = performance.now();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      const elapsed = (performance.now() - startTime) / 1000;
+      elapsedTimer.textContent = `${elapsed.toFixed(1)}s`;
+      if (elapsed > 0) {
+        const tps = Math.round((totalTokens / elapsed) * 10) / 10;
+        tpsStat.textContent = `${tps} t/s`;
+      }
+    }, 100);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+  }
+
+  async function runSequence() {
+    if (isRunning) return;
+    isRunning = true;
+    responseBody.innerHTML = '';
+    totalTokens = 0;
+    toolsCompleted = 0;
+    toolsDoneStat.textContent = 'Tools 0/2';
+    statusText.textContent = 'Assistant / Writing';
+    statusDot.classList.remove('complete');
+    progressLine.classList.remove('complete');
+    progressLine.style.width = '0%';
+    startTimer();
+
+    let totalSteps = SCRIPT_SEQUENCE.length;
+    let currentStep = 0;
+
+    for (let item of SCRIPT_SEQUENCE) {
+      currentStep++;
+      const progressPercent = (currentStep / totalSteps) * 100;
+      progressLine.style.width = `${progressPercent}%`;
+
+      if (item.type === 'text') {
+        statusText.textContent = 'Assistant / Writing';
+        const wrapper = document.createElement('div');
+        responseBody.appendChild(wrapper);
+
+        // Check for code blocks
+        if (item.content.includes('```')) {
+          const parts = item.content.split('```');
+          for (let i = 0; i < parts.length; i++) {
+            if (i % 2 === 1) {
+              // Code block
+              const lines = parts[i].trim().split('\n');
+              const lang = lines[0].trim();
+              const code = lines.slice(lang ? 1 : 0).join('\n');
+              
+              const codeWrap = document.createElement('div');
+              codeWrap.className = 'code-block-wrap';
+              codeWrap.innerHTML = `
+                <div class="code-header">
+                  <span>${lang || 'code'}</span>
+                  <button class="copy-btn">Copy</button>
+                </div>
+                <div class="code-content">${escapeHtml(code)}</div>
+              `;
+              const copyBtn = codeWrap.querySelector('.copy-btn');
+              copyBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText(code);
+                copyBtn.textContent = 'Copied';
+                setTimeout(() => copyBtn.textContent = 'Copy', 1500);
+              });
+              responseBody.appendChild(codeWrap);
+            } else if (parts[i].trim()) {
+              await streamTextInto(parts[i], wrapper);
+            }
+          }
+        } else {
+          await streamTextInto(item.content, wrapper);
+        }
+      } else if (item.type === 'tool') {
+        statusText.textContent = `Assistant / Using ${item.name}`;
+        await runInlineTool(item);
+      }
+    }
+
+    // Complete
+    statusText.textContent = 'Assistant / Complete';
+    statusDot.classList.add('complete');
+    progressLine.classList.add('complete');
+    progressLine.style.width = '100%';
+    stopTimer();
+    isRunning = false;
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  async function streamTextInto(text, container) {
+    const words = text.split(' ');
+    let currentHtml = '';
+    
+    for (let i = 0; i < words.length; i++) {
+      const chunk = (i === 0 ? '' : ' ') + words[i];
+      currentHtml += chunk;
+      totalTokens += Math.max(1, Math.round(chunk.length / 4));
+      tokenCountEl.textContent = `${totalTokens} tokens`;
+
+      container.innerHTML = parseMarkdown(currentHtml) + '<span class="streaming-cursor"></span>';
+      
+      const delay = Math.max(15, 45 / speed);
+      await new Promise(r => setTimeout(r, delay));
+    }
+    // Remove cursor from this block
+    const cursor = container.querySelector('.streaming-cursor');
+    if (cursor) cursor.remove();
+  }
+
+  async function runInlineTool(item) {
+    const toolEl = document.createElement('div');
+    toolEl.className = 'inline-tool-event';
+    toolEl.innerHTML = `
+      <div class="tool-icon-wrap"><div class="tool-spinner"></div></div>
+      <div class="tool-content">
+        <span class="tool-label">Searching the web</span>
+        <span class="tool-arg-blur">${escapeHtml(item.query)}</span>
+      </div>
+      <span class="tool-timer-result" id="toolTimer">0.0s</span>
+    `;
+    responseBody.appendChild(toolEl);
+
+    const startTimeTool = performance.now();
+    const timerSpan = toolEl.querySelector('#toolTimer');
+    const argBlurSpan = toolEl.querySelector('.tool-arg-blur');
+    const iconWrap = toolEl.querySelector('.tool-icon-wrap');
+
+    const interval = setInterval(() => {
+      const elapsed = (performance.now() - startTimeTool) / 1000;
+      timerSpan.textContent = `${elapsed.toFixed(1)}s`;
+    }, 100);
+
+    const adjustedDuration = item.duration / speed;
+    await new Promise(r => setTimeout(r, adjustedDuration));
+
+    clearInterval(interval);
+    toolsCompleted++;
+    toolsDoneStat.textContent = `Tools ${toolsCompleted}/2`;
+
+    // Mark resolved
+    iconWrap.innerHTML = '<span class="tool-check">✓</span>';
+    argBlurSpan.classList.add('resolved');
+    const finalSec = (item.duration / 1000).toFixed(1);
+    timerSpan.textContent = `${item.result} · ${finalSec}s`;
+  }
+
+  // Event Listeners for Speed & Replay
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      speed = parseFloat(e.target.dataset.speed);
+    });
+  });
+
+  replayBtn.addEventListener('click', () => {
+    if (!isRunning) runSequence();
+  });
+
+  // Run on load
+  runSequence();
+})();
+</script>
+</body>
+</html>

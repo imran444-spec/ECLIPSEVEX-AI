@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ECLIPSEVEX AI 2.0</title>
+<style>
+  :root {
+    --bg: #05060A;
+    --card-bg: #0B0F24;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #F3F4F6;
+    --text-muted: #9CA3AF;
+    --amber: #FFB547;
+    --violet: #8B5CF6;
+    --cyan: #22D3EE;
+    --header-h: 60px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow-x: hidden;
+    height: 100vh;
+    height: 100dvh;
+    scroll-snap-type: y mandatory;
+    overflow-y: scroll;
+    position: relative;
+  }
+
+  /* Solid Opaque Header */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-h);
+    background-color: #05060AE6;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 1000;
+  }
+
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .logo-icon {
+    width: 28px;
+    height: 28px;
+    position: relative;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--amber), var(--violet));
+    box-shadow: 0 0 12px rgba(255, 181, 71, 0.4);
+  }
+
+  .logo-text {
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #FFF, var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-cta {
+    background: var(--amber);
+    color: #05060A;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .nav-cta:active {
+    transform: scale(0.95);
+  }
+
+  /* Progress Dot Rail */
+  .dot-rail {
+    position: fixed;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 1000;
+  }
+
+  .rail-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 0;
+  }
+
+  .rail-dot.active {
+    background: var(--amber);
+    transform: scale(1.4);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  /* Sections */
+  section {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: calc(var(--header-h) + 16px) 20px 24px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-content {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    z-index: 2;
+  }
+
+  /* HERO SECTION */
+  #hero {
+    position: relative;
+  }
+
+  #hero-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--violet);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 8vw, 44px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 12px;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--amber), var(--violet));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 24px;
+    max-width: 360px;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--amber);
+    color: #05060A;
+    box-shadow: 0 4px 20px rgba(255, 181, 71, 0.3);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* DEMO SECTION (Fake Chat) */
+  .chat-card {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 340px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    text-align: left;
+    margin-top: 12px;
+  }
+
+  .chat-header {
+    padding: 12px 16px;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .chat-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--cyan);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--cyan);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--cyan);
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .chat-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .message {
+    padding: 10px 14px;
+    border-radius: 12px;
+    max-width: 85%;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .message.user {
+    background: rgba(139, 92, 246, 0.2);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+
+  .message.ai {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    color: #E5E7EB;
+  }
+
+  .chat-input-bar {
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.3);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .chat-input-mock {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: left;
+  }
+
+  .chat-send-btn {
+    background: var(--amber);
+    color: #05060A;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .section-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  /* PROOF SECTION */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0.5;
+  }
+
+  .stat-number {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--amber);
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* PRICING SECTION */
+  .pricing-toggle {
+    display: inline-flex;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px;
+    margin-bottom: 16px;
+  }
+
+  .toggle-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active {
+    background: var(--amber);
+    color: #05060A;
+  }
+
+  .pricing-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 181, 71, 0.3);
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    text-align: left;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(255, 181, 71, 0.05);
+  }
+
+  .pricing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .plan-name {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .plan-badge {
+    background: rgba(255, 181, 71, 0.15);
+    color: var(--amber);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+  }
+
+  .plan-price {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 16px;
+  }
+
+  .plan-price span {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .plan-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: #D1D5DB;
+  }
+
+  .plan-features li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plan-features svg {
+    color: var(--cyan);
+    flex-shrink: 0;
+  }
+
+  /* CTA / FOOTER SECTION */
+  .cta-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .input-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .cta-input {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .cta-input:focus {
+    border-color: var(--amber);
+  }
+
+  .error-msg {
+    color: #EF4444;
+    font-size: 11px;
+    text-align: left;
+    margin-top: 4px;
+    padding-left: 4px;
+    display: none;
+  }
+
+  .success-msg {
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    color: var(--cyan);
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+    margin-top: 10px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .footer-legal {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="#hero" class="logo-container">
+      <div class="logo-icon"></div>
+      <span class="logo-text">ECLIPSEVEX AI</span>
+    </a>
+    <button class="nav-cta" onclick="scrollToSection(4)">Get Started</button>
+  </header>
+
+  <!-- Progress Dot Rail -->
+  <div class="dot-rail" id="dotRail">
+    <button class="rail-dot active" onclick="scrollToSection(0)" title="Hero"></button>
+    <button class="rail-dot" onclick="scrollToSection(1)" title="Demo"></button>
+    <button class="rail-dot" onclick="scrollToSection(2)" title="Proof"></button>
+    <button class="rail-dot" onclick="scrollToSection(3)" title="Pricing"></button>
+    <button class="rail-dot" onclick="scrollToSection(4)" title="CTA"></button>
+  </div>
+
+  <!-- SECTION 1: HERO -->
+  <section id="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="section-content">
+      <div class="hero-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        ECLIPSEVEX AI 2.0
+      </div>
+      <h1>Intelligence, <span>Eclipsed.</span></h1>
+      <p class="hero-subtitle">Experience next-generation neural orchestration with ultra-low latency and local-first execution.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="scrollToSection(1)">Try Demo</button>
+        <button class="btn btn-secondary" onclick="scrollToSection(3)">View Pricing</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: DEMO (Working Chat) -->
+  <section id="demo">
+    <div class="section-content">
+      <h2 class="section-title">Live Neural Chat</h2>
+      <p class="section-desc">Test real-time streaming inference</p>
+      
+      <div class="chat-card">
+        <div class="chat-header">
+          <span>Eclipse Core 2.0</span>
+          <div class="chat-status">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Streaming</span>
+          </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="message user">Hello Eclipse, summarize our project.</div>
+          <div class="message ai" id="aiMessage">Initializing neural pathways...</div>
+        </div>
+        <div class="chat-input-bar">
+          <div class="chat-input-mock" id="chatInputMock">Ask Eclipse anything...</div>
+          <button class="chat-send-btn" onclick="triggerChatDemo()">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: PROOF -->
+  <section id="proof">
+    <div class="section-content">
+      <h2 class="section-title">Proven Performance</h2>
+      <p class="section-desc">Design targets verified in rigorous benchmarks</p>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="stat1" data-target="99.9">0</div>
+          <div class="stat-label">Uptime Target (%)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat2" data-target="35">0</div>
+          <div class="stat-label">Latency (ms)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="stat3" data-target="10">0</div>
+          <div class="stat-label">Model Backends</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: PRICING -->
+  <section id="pricing">
+    <div class="section-content">
+      <h2 class="section-title">Simple Pricing</h2>
+      <p class="section-desc">Scale your intelligence effortlessly</p>
+
+      <div class="pricing-toggle">
+        <button class="toggle-btn active" id="monthlyBtn" onclick="setBilling('monthly')">Monthly</button>
+        <button class="toggle-btn" id="yearlyBtn" onclick="setBilling('yearly')">Yearly (Save 20%)</button>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <span class="plan-name">Pro Tier</span>
+          <span class="plan-badge">Popular</span>
+        </div>
+        <div class="plan-price" id="planPrice">$24<span>/month</span></div>
+        <ul class="plan-features">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Unlimited neural queries
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Advanced voice & reasoning models
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Priority local-first routing
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Dedicated support & API access
+          </li>
+        </ul>
+        <button class="btn btn-primary" style="width: 100%;" onclick="scrollToSection(4)">Get Started</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: CTA / EMAIL FORM -->
+  <section id="cta">
+    <div class="section-content">
+      <h2 class="section-title">Ready to Eclipse?</h2>
+      <p class="section-desc">Join the waitlist for priority early access.</p>
+
+      <form class="cta-form" id="waitlistForm" onsubmit="handleFormSubmit(event)">
+        <div class="input-wrapper">
+          <input type="email" class="cta-input" id="emailInput" placeholder="Enter your email address" autocomplete="email">
+          <div class="error-msg" id="errorMsg">Please enter a valid email address.</div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Join Waitlist</button>
+        <div class="success-msg" id="successMsg">You are on the list! We will be in touch soon.</div>
+      </form>
+
+      <div class="footer-legal">
+        &copy; 2026 ECLIPSEVEX AI. All rights reserved.
+      </div>
+    </div>
+  </section>
+
+<script>
+  // Navigation & Rail setup
+  const sections = document.querySelectorAll('section');
+  const dots = document.querySelectorAll('.rail-dot');
+  let currentSection = 0;
+
+  function scrollToSection(index) {
+    sections[index].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Intersection Observer for scroll tracking & animations
+  const observerOptions = {
+    root: null,
+    threshold: 0.6
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const index = Array.from(sections).indexOf(entry.target);
+        currentSection = index;
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === index);
+        });
+
+        // Trigger stats animation when proof section is visible
+        if (index === 2) {
+          animateStats();
+        }
+      }
+    });
+  }, observerOptions);
+
+  sections.forEach(sec => observer.observe(sec));
+
+  // Hero Canvas Animation (Eclipse Ring)
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let animId;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth * window.devicePixelRatio;
+    canvas.height = window.innerHeight * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  let angle = 0;
+  function drawHeroEclipse() {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2 - 20;
+    const radius = Math.min(cx, cy) * 0.35;
+
+    // Outer glow / corona
+    const gradient = ctx.createRadialGradient(cx, cy, radius * 0.8, cx, cy, radius * 1.8);
+    gradient.addColorStop(0, 'rgba(255, 181, 71, 0.25)');
+    gradient.addColorStop(0.5, 'rgba(139, 92, 246, 0.1)');
+    gradient.addColorStop(1, 'transparent');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 1.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Amber ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = '#FFB547';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Orbiting particle
+    angle += 0.02;
+    const px = cx + Math.cos(angle) * radius;
+    const py = cy + Math.sin(angle) * radius;
+    ctx.beginPath();
+    ctx.arc(px, py, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#22D3EE';
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#22D3EE';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Black eclipse disc covering center
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius - 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#05060A';
+    ctx.fill();
+
+    animId = requestAnimationFrame(drawHeroEclipse);
+  }
+  drawHeroEclipse();
+
+  // Fake Chat Demo Stream
+  let isStreaming = false;
+  const sampleResponses = [
+    "EclipseVex 2.0 uses hybrid local-cloud inference to achieve sub-40ms response times while preserving complete user data privacy.",
+    "Neural routing active. Query successfully processed across 3 edge nodes with zero packet loss.",
+    "All systems nominal. Ready to deploy agentic workflows and automated code synthesis."
+  ];
+
+  function triggerChatDemo() {
+    if (isStreaming) return;
+    isStreaming = true;
+    const aiMsg = document.getElementById('aiMessage');
+    aiMsg.textContent = "";
+    
+    const text = sampleResponses[Math.floor(Math.random() * sampleResponses.length)];
+    let i = 0;
+    
+    document.getElementById('statusText').textContent = "Streaming...";
+    
+    const interval = setInterval(() => {
+      if (i < text.length) {
+        aiMsg.textContent += text.charAt(i);
+        i++;
+        const chatBox = document.getElementById('chatMessages');
+        chatBox.scrollTop = chatBox.scrollHeight;
+      } else {
+        clearInterval(interval);
+        isStreaming = false;
+        document.getElementById('statusText').textContent = "Idle";
+      }
+    }, 25);
+  }
+
+  // Stats Count Up Animation
+  let statsAnimated = false;
+  function animateStats() {
+    if (statsAnimated) return;
+    statsAnimated = true;
+
+    const stats = [
+      { id: 'stat1', target: 99.9, decimals: 1 },
+      { id: 'stat2', target: 35, decimals: 0 },
+      { id: 'stat3', target: 10, decimals: 0 }
+    ];
+
+    stats.forEach(stat => {
+      const el = document.getElementById(stat.id);
+      let start = 0;
+      const duration = 1500;
+      const startTime = performance.now();
+
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const current = progress * stat.target;
+        
+        el.textContent = stat.decimals > 0 ? current.toFixed(stat.decimals) : Math.floor(current);
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = stat.decimals > 0 ? stat.target.toFixed(stat.decimals) : stat.target;
+        }
+      }
+      requestAnimationFrame(update);
+    });
+  }
+
+  // Pricing Toggle
+  function setBilling(type) {
+    const monthlyBtn = document.getElementById('monthlyBtn');
+    const yearlyBtn = document.getElementById('yearlyBtn');
+    const planPrice = document.getElementById('planPrice');
+
+    if (type === 'monthly') {
+      monthlyBtn.classList.add('active');
+      yearlyBtn.classList.remove('active');
+      planPrice.innerHTML = '$24<span>/month</span>';
+    } else {
+      yearlyBtn.classList.add('active');
+      monthlyBtn.classList.remove('active');
+      planPrice.innerHTML = '$19<span>/month billed yearly</span>';
+    }
+  }
+
+  // Form Validation & Success Handling
+  function handleFormSubmit(event) {
+    event.preventDefault();
+    const emailInput = document.getElementById('emailInput');
+    const errorMsg = document.getElementById('errorMsg');
+    const successMsg = document.getElementById('successMsg');
+    const email = emailInput.value.trim();
+
+    // Simple email regex
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      errorMsg.style.display = 'block';
+      emailInput.style.borderColor = '#EF4444';
+      successMsg.style.display = 'none';
+    } else {
+      errorMsg.style.display = 'none';
+      emailInput.style.borderColor = 'var(--border)';
+      successMsg.style.display = 'block';
+      emailInput.value = '';
+    }
+  }
+</script>
+</body>
+</html>

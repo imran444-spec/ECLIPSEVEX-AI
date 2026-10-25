@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECLIPSEVEX AI</title>
+<style>
+:root {
+  --bg-primary: #0a0b0d;
+  --bg-secondary: #12141a;
+  --bg-card: #181b24;
+  --border-color: #272b36;
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --accent: #ffe3ae;
+  --accent-hover: #ffd485;
+  --accent-dark: #2a2416;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background-color: rgba(10, 11, 13, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-color);
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--accent);
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+nav a:hover {
+  color: var(--text-main);
+}
+.menu-btn {
+  display: none;
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: var(--bg-secondary);
+    flex-direction: column;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-color);
+  }
+  nav.active {
+    display: flex;
+  }
+  .menu-btn {
+    display: block;
+  }
+}
+.hero {
+  position: relative;
+  padding: 80px 24px 60px;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+#bg-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+  color: var(--text-main);
+}
+.hero h1 span {
+  color: var(--accent);
+}
+.hero p {
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  color: var(--text-muted);
+  max-width: 600px;
+  margin: 0 auto 32px;
+}
+.btn-primary {
+  background-color: var(--accent);
+  color: #111;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-color 0.2s, transform 0.1s;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+.stats-section {
+  max-width: 900px;
+  margin: 0 auto 60px;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.stat-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+}
+.stat-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.features-section {
+  max-width: 900px;
+  margin: 0 auto 60px;
+  padding: 0 24px;
+}
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+  text-align: center;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.feature-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.feature-icon {
+  width: 36px;
+  height: 36px;
+  background-color: var(--accent-dark);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+.feature-card h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.feature-card p {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.dashboard-section {
+  max-width: 900px;
+  margin: 0 auto 60px;
+  padding: 0 24px;
+}
+.dashboard-container {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dashboard-header {
+  background-color: var(--bg-card);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dashboard-tabs {
+  display: flex;
+  gap: 12px;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s, color 0.2s;
+}
+.tab-btn.active {
+  background-color: var(--accent-dark);
+  color: var(--accent);
+}
+.dashboard-body {
+  padding: 24px;
+}
+.dashboard-panel {
+  display: none;
+}
+.dashboard-panel.active {
+  display: block;
+}
+.pricing-section {
+  max-width: 900px;
+  margin: 0 auto 60px;
+  padding: 0 24px;
+}
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.pricing-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: relative;
+}
+.pricing-card.featured {
+  border-color: var(--accent);
+  background-color: var(--bg-card);
+}
+.pricing-badge {
+  position: absolute;
+  top: -12px;
+  right: 24px;
+  background-color: var(--accent);
+  color: #111;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+.pricing-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.pricing-price {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.pricing-price span {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.pricing-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.pricing-features li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pricing-features li::before {
+  content: "✓";
+  color: var(--accent);
+  font-weight: 700;
+}
+.contact-section {
+  max-width: 600px;
+  margin: 0 auto 80px;
+  padding: 0 24px;
+  text-align: center;
+}
+.contact-box {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 40px 24px;
+}
+.contact-box h2 {
+  font-size: 1.5rem;
+  margin-bottom: 12px;
+}
+.contact-box p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 24px;
+}
+footer {
+  text-align: center;
+  padding: 24px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="#" class="logo">ECLIPSEVEX AI</a>
+  <button class="menu-btn" onclick="toggleMenu()">Menu</button>
+  <nav id="nav-menu">
+    <a href="#features">Features</a>
+    <a href="#dashboard">Dashboard</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <canvas id="bg-canvas"></canvas>
+  <div class="hero-content">
+    <h1>Next-Gen AI Intelligence for <span>ECLIPSEVEX</span></h1>
+    <p>Empowering local workflows and intelligent orchestration with state-of-the-art AI architecture.</p>
+    <a href="#contact" class="btn-primary">Get Started</a>
+  </div>
+</section>
+
+<section class="stats-section">
+  <div class="stat-card">
+    <div class="stat-number" data-target="99" data-suffix="%">0%</div>
+    <div class="stat-label">Uptime Reliability</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" data-target="15" data-suffix="ms">0ms</div>
+    <div class="stat-label">Response Latency</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" data-target="100" data-suffix="k+">0k+</div>
+    <div class="stat-label">Workflows Processed</div>
+  </div>
+</section>
+
+<section class="features-section" id="features">
+  <h2 class="section-title">Core Features</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+      <h3>Real-Time Orchestration</h3>
+      <p>Instant intent checking and multi-tool routing optimized for high-performance execution.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2v20m10-10H2"/></svg>
+      </div>
+      <h3>Local & Cloud Hybrid</h3>
+      <p>Seamlessly balances local execution safety with powerful cloud model intelligence.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4 4m0 0l4-4m-4 4V4"/></svg>
+      </div>
+      <h3>Interactive Visuals</h3>
+      <p>Dynamic live artifact rendering and code generation tailored right into your workspace.</p>
+    </div>
+  </div>
+</section>
+
+<section class="dashboard-section" id="dashboard">
+  <h2 class="section-title">Live Preview Dashboard</h2>
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <div class="dashboard-tabs">
+        <button class="tab-btn active" onclick="switchTab(event, 'panel-overview')">Overview</button>
+        <button class="tab-btn" onclick="switchTab(event, 'panel-logs')">System Logs</button>
+        <button class="tab-btn" onclick="switchTab(event, 'panel-tools')">Active Tools</button>
+      </div>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Status: Online</span>
+    </div>
+    <div class="dashboard-body">
+      <div id="panel-overview" class="dashboard-panel active">
+        <p style="color: var(--text-muted); font-size: 0.875rem;">System operational. Orchestrator active and ready to process incoming tool requests.</p>
+      </div>
+      <div id="panel-logs" class="dashboard-panel">
+        <p style="color: var(--text-muted); font-size: 0.875rem; font-family: monospace;">[08:50:12] Initialized backend connection.<br>[08:50:15] OpenJarvis orchestrator listening.<br>[08:50:20] Live preview artifact rendered successfully.</p>
+      </div>
+      <div id="panel-tools" class="dashboard-panel">
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Loaded tools: render_html, file_write, web_search, get_weather, calculator.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing-section" id="pricing">
+  <h2 class="section-title">Pricing Plans</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="pricing-title">Starter</div>
+      <div class="pricing-price">$0 <span>/ month</span></div>
+      <ul class="pricing-features">
+        <li>Core local orchestration</li>
+        <li>Standard web search & tools</li>
+        <li>Community support</li>
+      </ul>
+      <a href="#contact" class="btn-primary" style="text-align: center;">Choose Plan</a>
+    </div>
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Popular</div>
+      <div class="pricing-title">Pro</div>
+      <div class="pricing-price">$29 <span>/ month</span></div>
+      <ul class="pricing-features">
+        <li>Advanced live previews</li>
+        <li>Priority model routing</li>
+        <li>Custom workspace integrations</li>
+      </ul>
+      <a href="#contact" class="btn-primary" style="text-align: center;">Choose Plan</a>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-title">Enterprise</div>
+      <div class="pricing-price">Custom</div>
+      <ul class="pricing-features">
+        <li>Dedicated infrastructure</li>
+        <li>Advanced security controls</li>
+        <li>24/7 dedicated support</li>
+      </ul>
+      <a href="#contact" class="btn-primary" style="text-align: center;">Contact Sales</a>
+    </div>
+  </div>
+</section>
+
+<section class="contact-section" id="contact">
+  <div class="contact-box">
+    <h2>Get in Touch</h2>
+    <p>Ready to integrate intelligent workflows into your project? Reach out to our team.</p>
+    <a href="mailto:support@example.com" class="btn-primary">Contact via Email</a>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 ECLIPSEVEX AI. All rights reserved.
+</footer>
+
+<script>
+function toggleMenu() {
+  const nav = document.getElementById('nav-menu');
+  nav.classList.toggle('active');
+}
+
+function switchTab(evt, panelId) {
+  const panels = document.querySelectorAll('.dashboard-panel');
+  panels.forEach(p => p.classList.remove('active'));
+  const buttons = document.querySelectorAll('.tab-btn');
+  buttons.forEach(b => b.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  evt.currentTarget.classList.add('active');
+}
+
+// Canvas particle animation respecting prefers-reduced-motion
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let animationFrameId;
+
+function resizeCanvas() {
+  const hero = canvas.parentElement;
+  canvas.width = hero.offsetWidth;
+  canvas.height = hero.offsetHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const particles = [];
+const particleCount = prefersReducedMotion ? 0 : 25;
+
+for (let i = 0; i < particleCount; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5,
+    radius: Math.random() * 2 + 1
+  });
+}
+
+function animate() {
+  try {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!prefersReducedMotion) {
+      ctx.fillStyle = 'rgba(255, 227, 174, 0.2)';
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0, p.radius), 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+    animationFrameId = requestAnimationFrame(animate);
+  } catch (e) {
+    // Fallback on error
+  }
+}
+animate();
+
+// Intersection Observer for Count-Up Statistics
+const observerOptions = {
+  root: null,
+  rootMargin: '0px',
+  threshold: 0.2
+};
+
+const statsObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const targetEl = entry.target;
+      const target = parseInt(targetEl.getAttribute('data-target'), 10);
+      const suffix = targetEl.getAttribute('data-suffix') || '';
+      let current = 0;
+      const increment = Math.ceil(target / 30);
+      const timer = setInterval(() => {
+        current += increment;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        targetEl.textContent = current + suffix;
+      }, 30);
+      observer.unobserve(targetEl);
+    }
+  });
+}, observerOptions);
+
+document.querySelectorAll('.stat-number').forEach(el => {
+  statsObserver.observe(el);
+});
+</script>
+</body>
+</html>

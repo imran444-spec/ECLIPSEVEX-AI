@@ -18,7 +18,7 @@
       "emailVerified": false,
       "role": "user",
       "createdAt": "2026-09-26T10:29:51.915Z",
-      "lastLoginAt": "2026-10-18T07:55:40.189Z"
+      "lastLoginAt": "2026-10-24T03:40:42.367Z"
     },
     {
       "id": "eb222bc5-6a50-488b-b949-0619ab208b6f",
@@ -130,6 +130,13 @@
       "userId": "9396a6f5-009d-42dd-9d7a-6f330d5ca56f",
       "createdAt": "2026-10-18T07:55:40.192Z",
       "expiresAt": "2026-11-17T07:55:40.191Z"
+    },
+    {
+      "id": "62dd7457-661a-4817-8d23-011244ec47c4",
+      "tokenHash": "d90f7fe955445527fcd9b19251865573bcf6673039bd8a08faa4d03439671c96",
+      "userId": "9396a6f5-009d-42dd-9d7a-6f330d5ca56f",
+      "createdAt": "2026-10-24T03:40:42.382Z",
+      "expiresAt": "2026-11-23T03:40:42.380Z"
     }
   ]
 }

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI Stream Monitor</title>
+<style>
+  :root {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.15);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #334155;
+    --success: #4ade80;
+    --error: #f87171;
+  }
+  body {
+    margin: 0;
+    padding: 16px;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    box-sizing: border-box;
+  }
+  * { box-sizing: border-box; }
+  .container {
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: 1.25rem;
+    margin: 0;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .status-badge {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 9999px;
+    background: var(--accent-glow);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .card {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  input[type="text"] {
+    flex: 1;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 0.9rem;
+    width: 100%;
+    max-width: 100%;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  button {
+    background-color: var(--accent);
+    color: #0f172a;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  button:hover {
+    opacity: 0.9;
+  }
+  .stream-log {
+    background: #090d16;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    height: 240px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .log-item {
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    padding-bottom: 4px;
+  }
+  .seq { color: var(--text-muted); margin-right: 6px; }
+  .type-message_start { color: var(--accent); }
+  .type-text_delta { color: #e2e8f0; }
+  .type-tool_start { color: #facc15; }
+  .type-tool_progress { color: #38bdf8; }
+  .type-tool_end { color: var(--success); }
+  .type-error { color: var(--error); }
+  .type-done { color: #c084fc; font-weight: bold; }
+  .ping { color: var(--text-muted); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ECLIPSEVEX Stream Live Preview</h1>
+    <div class="status-badge" id="connStatus">Ready</div>
+  </header>
+
+  <div class="card">
+    <div class="controls">
+      <input type="text" id="promptInput" value="Build an interactive analytics dashboard with CSS grid" placeholder="Enter prompt...">
+      <button id="startBtn" onclick="startMockStream()">Stream</button>
+    </div>
+    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">Live Event Stream Output (SSE):</div>
+    <div class="stream-log" id="logContainer">
+      <span class="ping">Awaiting connection... Click Stream to simulate endpoint responses.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+let seq = 0;
+function logEvent(type, data) {
+  seq++;
+  const container = document.getElementById('logContainer');
+  if (container.querySelector('.ping') && seq === 1) {
+    container.innerHTML = '';
+  }
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  
+  let jsonString = JSON.stringify({ seq, type, ...data });
+  item.innerHTML = `<span class="seq">[${seq}]</span><span class="type-${type}">data: ${jsonString}</span>`;
+  container.appendChild(item);
+  container.scrollTop = container.scrollHeight;
+}
+
+function logPing() {
+  const container = document.getElementById('logContainer');
+  const item = document.createElement('div');
+  item.className = 'log-item ping';
+  item.innerText = ': ping';
+  container.appendChild(item);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function startMockStream() {
+  const btn = document.getElementById('startBtn');
+  const badge = document.getElementById('connStatus');
+  const container = document.getElementById('logContainer');
+  
+  btn.disabled = true;
+  container.innerHTML = '';
+  seq = 0;
+  badge.innerText = 'Connected';
+  badge.style.color = 'var(--success)';
+  badge.style.borderColor = 'rgba(74, 222, 128, 0.4)';
+  badge.style.background = 'rgba(74, 222, 128, 0.1)';
+
+  // Ping interval simulation
+  const pingTimer = setInterval(() => {
+    logPing();
+  }, 5000);
+
+  // Sequence simulation
+  await sleep(400);
+  logEvent('message_start', { messageId: 'msg_' + Date.now() });
+
+  await sleep(600);
+  logEvent('text_delta', { text: 'Analyzing your request to build a dashboard...' });
+
+  await sleep(800);
+  logEvent('tool_start', { id: 'tool_1', name: 'render_html', args: { title: 'Analytics Dashboard', html: '<!DOCTYPE html><html><body><h1>Dashboard</h1></html>' } });
+
+  await sleep(600);
+  logEvent('tool_progress', { id: 'tool_1', note: 'Validating HTML structure...' });
+
+  await sleep(700);
+  logEvent('tool_progress', { id: 'tool_1', note: 'Rendering live artifact in workspace...' });
+
+  await sleep(900);
+  logEvent('tool_end', { id: 'tool_1', ok: true, summary: 'Successfully rendered artifact "Analytics Dashboard" (a8f29c1e)', ms: 2200 });
+
+  await sleep(600);
+  logEvent('text_delta', { text: 'Your interactive analytics dashboard has been successfully created and rendered in the workspace.' });
+
+  await sleep(500);
+  logEvent('done', { finishReason: 'stop', tokens: 142 });
+
+  clearInterval(pingTimer);
+  badge.innerText = 'Finished';
+  badge.style.color = 'var(--accent)';
+  badge.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+  badge.style.background = 'var(--accent-glow)';
+  btn.disabled = false;
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+</script>
+</body>
+</html>

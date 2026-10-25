@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI - Enterprise AI, at Totality</title>
+    <style>
+        :root {
+            --bg-color: #030712;
+            --surface-color: #0f172a;
+            --border-color: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.3);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100%;
+            padding: 24px;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        header {
+            max-width: 800px;
+            margin: 0 auto 40px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #f8fafc, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .hero {
+            text-align: center;
+            padding: 40px 0;
+        }
+        h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 32px auto;
+        }
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 48px;
+        }
+        .btn {
+            background-color: var(--accent);
+            color: #030712;
+            padding: 12px 28px;
+            border-radius: 9999px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--accent);
+        }
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+        .card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s;
+        }
+        .card:hover {
+            border-color: var(--accent);
+        }
+        .card h3 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 60px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ECLIPSEVEX AI</div>
+        <div style="color: var(--text-secondary); font-size: 0.9rem;">v1.0</div>
+    </header>
+    <div class="container">
+        <section class="hero">
+            <h1>Enterprise AI, at totality</h1>
+            <p class="subtitle">Experience ultimate precision, complete clarity, and flawless execution across all enterprise operations with next-generation autonomous intelligence.</p>
+            <div class="btn-group">
+                <a href="#get-started" class="btn">Deploy Now</a>
+                <a href="#learn-more" class="btn btn-secondary">Documentation</a>
+            </div>
+        </section>
+        
+        <div class="features">
+            <div class="card">
+                <h3>Absolute Precision</h3>
+                <p>Advanced neural architectures tuned for flawless enterprise reasoning and zero-defect automation.</p>
+            </div>
+            <div class="card">
+                <h3>Total Eclipse Security</h3>
+                <p>Military-grade encryption and isolated execution ensuring complete data sovereignty and privacy.</p>
+            </div>
+            <div class="card">
+                <h3>Infinite Scalability</h3>
+                <p>Seamless orchestration scaling effortlessly from local devices to massive cloud clusters.</p>
+            </div>
+        </div>
+    </div>
+    <footer>
+        &copy; 2026 ECLIPSEVEX AI. All rights reserved.
+    </footer>
+</body>
+</html>

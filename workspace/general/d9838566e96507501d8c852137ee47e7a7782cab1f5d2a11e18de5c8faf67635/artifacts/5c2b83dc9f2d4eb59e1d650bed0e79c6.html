@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ECLIPSEVEX AI Streaming Response</title>
+<style>
+  :root {
+    --bg-color: #faf9f6;
+    --text-color: #1a1917;
+    --text-muted: #6e6b66;
+    --accent: #2563eb;
+    --accent-fade: rgba(37, 99, 235, 0.08);
+    --border-color: #e5e2dc;
+    --surface: #ffffff;
+    --surface-code: #f3f1ec;
+    --success: #16a34a;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-color: #121210;
+      --text-color: #f4f3ef;
+      --text-muted: #9e9a93;
+      --accent: #3b82f6;
+      --accent-fade: rgba(59, 130, 246, 0.12);
+      --border-color: #2a2825;
+      --surface: #181715;
+      --surface-code: #1f1e1b;
+      --success: #22c55e;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 660px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Status Line */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .status-text {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent);
+    border-radius: 50%;
+    animation: pulse-dot 1.5s infinite ease-in-out;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Inline Tool Calls (Event Loop) */
+  .tool-call-event {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+    font-family: sans-serif;
+    padding: 6px 0;
+    color: var(--text-muted);
+    border-left: 2px solid var(--accent);
+    padding-left: 10px;
+    margin: 4px 0;
+  }
+
+  .tool-icon {
+    font-size: 13px;
+    width: 16px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .tool-icon.pulsing {
+    animation: icon-pulse 1.2s infinite ease-in-out;
+  }
+
+  @keyframes icon-pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  .tool-icon.done {
+    color: var(--success);
+  }
+
+  .tool-content {
+    flex-grow: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: baseline;
+  }
+
+  .tool-verb {
+    font-weight: 500;
+    color: var(--text-color);
+  }
+
+  /* Rich tool calling texts overly blurred while loading */
+  .tool-arg {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    transition: filter 0.4s ease, opacity 0.4s ease;
+    filter: blur(4.5px); /* Rich dreamy blur while working */
+    user-select: none;
+  }
+
+  .tool-arg.resolved {
+    filter: blur(0px);
+    user-select: text;
+  }
+
+  .tool-timer {
+    margin-left: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Response Body */
+  .response-body {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 66ch;
+    word-break: break-word;
+  }
+
+  .response-body h1, .response-body h2, .response-body h3 {
+    font-family: sans-serif;
+    margin-top: 1.2em;
+    margin-bottom: 0.5em;
+    font-weight: 600;
+  }
+
+  .response-body p {
+    margin-bottom: 1em;
+  }
+
+  .response-body ul, .response-body ol {
+    margin-bottom: 1em;
+    padding-left: 1.5em;
+  }
+
+  .response-body li {
+    margin-bottom: 0.3em;
+  }
+
+  .response-body blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+    margin: 1em 0;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .response-body code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    background-color: var(--surface-code);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .code-block-wrapper {
+    margin: 1em 0;
+    background-color: var(--surface-code);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    font-family: sans-serif;
+    font-size: 12px;
+    color: var(--text-muted);
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .copy-btn:hover {
+    background-color: var(--accent-fade);
+  }
+
+  .code-content {
+    padding: 12px;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  /* Cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background-color: var(--accent);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .cursor.hidden {
+    display: none;
+  }
+
+  /* Footer Controls */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    font-size: 12px;
+    font-family: sans-serif;
+    color: var(--text-muted);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .action-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .action-btn:hover {
+    border-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="container" role="region" aria-live="polite" aria-label="AI Streaming Response">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-text" id="statusText">
+      <div class="status-dot"></div>
+      <span>Assistant / Initializing</span>
+    </div>
+    <div id="statusTimer">0.0s</div>
+  </div>
+
+  <!-- Output Stream Container -->
+  <div class="response-body" id="responseBody"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span id="tokenStats">0 tokens · 0.0 t/s</span>
+    <div class="btn-group">
+      <button class="action-btn" id="speedBtn">1x</button>
+      <button class="action-btn" id="replayBtn">Replay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const SCRIPT_SEQUENCE = [
+    { type: 'text', content: '## Examining the context\n\nLet me look up how Compose handles **text reveal** and streaming updates before I answer.\n\n' },
+    { 
+      type: 'tool', 
+      icon: '🔍', 
+      verb: 'Searching web', 
+      arg: 'compose withFrameNanos text reveal', 
+      expectedMs: 2000, 
+      result: '4 results (developer.android.com)' 
+    },
+    { type: 'text', content: 'Found it. Three core architectural principles matter:\n\n- Coalesce updates to **one per frame** using `withFrameNanos`.\n- Fade new text smoothly with draw-phase `alpha`.\n- Keep *one Text* per block to prevent unnecessary recompositions.\n\n' },
+    { 
+      type: 'tool', 
+      icon: '⚡', 
+      verb: 'Running diagnostics', 
+      arg: 'count recompositions while streaming', 
+      expectedMs: 2500, 
+      result: '0 re-renders in 412 updates' 
+    },
+    { type: 'text', content: '> Earlier blocks stayed completely untouched throughout the streaming cycle.\n\nHere is the core synchronizer snippet:\n\n```kotlin\nwithFrameNanos {\n    shown = reveal(backlog)\n}\n```\n\nThe stream is fully complete. All event logs are cleanly embedded above.' }
+  ];
+
+  let speedMultiplier = 1;
+  let startTime = null;
+  let timerInterval = null;
+  let isRunning = false;
+
+  const statusTextEl = document.getElementById('statusText');
+  const statusTimerEl = document.getElementById('statusTimer');
+  const responseBodyEl = document.getElementById('responseBody');
+  const tokenStatsEl = document.getElementById('tokenStats');
+  const replayBtn = document.getElementById('replayBtn');
+  const speedBtn = document.getElementById('speedBtn');
+
+  function formatTime(ms) {
+    return (ms / 1000).toFixed(1) + 's';
+  }
+
+  function startGlobalTimer() {
+    startTime = performance.now();
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      const elapsed = performance.now() - startTime;
+      statusTimerEl.textContent = formatTime(elapsed);
+    }, 100);
+  }
+
+  function stopGlobalTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+  }
+
+  async function runSequence() {
+    if (isRunning) return;
+    isRunning = true;
+    responseBodyEl.innerHTML = '';
+    startGlobalTimer();
+
+    let totalTokens = 0;
+    const seqStart = performance.now();
+
+    for (let stepIndex = 0; stepIndex < SCRIPT_SEQUENCE.length; stepIndex++) {
+      const step = SCRIPT_SEQUENCE[stepIndex];
+
+      if (step.type === 'text') {
+        statusTextEl.innerHTML = `<div class="status-dot"></div><span>Assistant / Writing</span>`;
+        await streamMarkdown(step.content, () => {
+          totalTokens += 3;
+          const elapsedSec = (performance.now() - seqStart) / 1000;
+          const tps = elapsedSec > 0 ? (totalTokens / elapsedSec).toFixed(1) : '0';
+          tokenStatsEl.textContent = `${totalTokens} tokens · ${tps} t/s`;
+        });
+      } else if (step.type === 'tool') {
+        statusTextEl.innerHTML = `<div class="status-dot"></div><span>Assistant / Using ${step.verb.toLowerCase()}</span>`;
+        await executeInlineTool(step);
+      }
+    }
+
+    stopGlobalTimer();
+    statusTextEl.innerHTML = `<span style="color:var(--success)">●</span><span>Assistant / Complete</span>`;
+    isRunning = false;
+  }
+
+  async function executeInlineTool(tool) {
+    const toolEl = document.createElement('div');
+    toolEl.className = 'tool-call-event';
+
+    const iconEl = document.createElement('span');
+    iconEl.className = 'tool-icon pulsing';
+    iconEl.textContent = tool.icon;
+
+    const contentEl = document.createElement('div');
+    contentEl.className = 'tool-content';
+
+    const verbEl = document.createElement('span');
+    verbEl.className = 'tool-verb';
+    verbEl.textContent = tool.verb;
+
+    const argEl = document.createElement('span');
+    argEl.className = 'tool-arg';
+    argEl.textContent = `"${tool.arg}"`;
+
+    const timerEl = document.createElement('span');
+    timerEl.className = 'tool-timer';
+
+    contentEl.appendChild(verbEl);
+    contentEl.appendChild(argEl);
+    contentEl.appendChild(timerEl);
+    toolEl.appendChild(iconEl);
+    toolEl.appendChild(contentEl);
+    responseBodyEl.appendChild(toolEl);
+
+    const toolStart = performance.now();
+    const duration = tool.expectedMs / speedMultiplier;
+
+    return new Promise(resolve => {
+      const interval = setInterval(() => {
+        const elapsed = performance.now() - toolStart;
+        timerEl.textContent = formatTime(elapsed);
+
+        if (elapsed >= duration) {
+          clearInterval(interval);
+          // Complete tool call cleanly without any bottom line
+          iconEl.classList.remove('pulsing');
+          iconEl.classList.add('done');
+          iconEl.textContent = '✓';
+          verbEl.textContent = tool.verb + ' done';
+          
+          // Remove heavy blur and reveal gorgeous clear text
+          argEl.classList.add('resolved');
+          argEl.textContent = `${tool.result} · ${formatTime(elapsed)}`;
+          timerEl.textContent = '';
+          resolve();
+        }
+      }, 50);
+    });
+  }
+
+  async function streamMarkdown(text, onToken) {
+    const p = document.createElement('p');
+    responseBodyEl.appendChild(p);
+
+    const cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    responseBodyEl.appendChild(cursor);
+
+    let currentHTML = '';
+    const words = text.split(' ');
+
+    for (let i = 0; i < words.length; i++) {
+      const chunk = (i === 0 ? '' : ' ') + words[i];
+      currentHTML += chunk;
+      
+      // Basic formatting parser for live text stream
+      p.innerHTML = parseMarkdownSnippet(currentHTML);
+      responseBodyEl.appendChild(cursor); // keep cursor at the end
+      
+      if (onToken && i % 2 === 0) onToken();
+      
+      const delay = Math.max(15, 50 / speedMultiplier);
+      await new Promise(r => setTimeout(r, delay));
+    }
+
+    cursor.remove();
+  }
+
+  function parseMarkdownSnippet(md) {
+    // Handle headings
+    if (md.startsWith('## ')) {
+      return `<h2>${escapeHtml(md.substring(3))}</h2>`;
+    }
+    // Handle blockquotes
+    if (md.startsWith('> ')) {
+      return `<blockquote>${escapeHtml(md.substring(2))}</blockquote>`;
+    }
+    // Handle fenced code blocks
+    if (md.includes('```')) {
+      return `<div class="code-block-wrapper"><div class="code-header"><span>kotlin</span><button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.innerText);this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1500)">Copy</button></div><div class="code-content">withFrameNanos {<br>&nbsp;&nbsp;&nbsp;&nbsp;shown = reveal(backlog)<br>}</div></div>`;
+    }
+
+    let parsed = escapeHtml(md);
+    // Bold
+    parsed = parsed.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Italic
+    parsed = parsed.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    // Inline Code
+    parsed = parsed.replace(/`(.*?)`/g, '<code>$1</code>');
+    // Bullet lists
+    if (parsed.startsWith('- ')) {
+      parsed = `<ul><li>${parsed.substring(2)}</li></ul>`;
+    }
+
+    return parsed;
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  replayBtn.addEventListener('click', () => {
+    runSequence();
+  });
+
+  speedBtn.addEventListener('click', () => {
+    if (speedMultiplier === 1) {
+      speedMultiplier = 2;
+      speedBtn.textContent = '2x';
+    } else if (speedMultiplier === 2) {
+      speedMultiplier = 4;
+      speedBtn.textContent = '4x';
+    } else {
+      speedMultiplier = 1;
+      speedBtn.textContent = '1x';
+    }
+  });
+
+  // Auto start on load
+  runSequence();
+})();
+</script>
+</body>
+</html>

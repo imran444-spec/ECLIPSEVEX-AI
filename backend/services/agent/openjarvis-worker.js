@@ -1,4 +1,3 @@
-// ECLIPSE_TOOLS_TRIMMED
 const { spawn } = require("child_process");
 const path = require("path");
 
@@ -77,7 +76,7 @@ function ensureWorkerConfig(projectId) {
 
 async function waitForWorker(
   port,
-  timeoutMs = 10000,
+  timeoutMs = 60000,
   child = null
 ) {
   const started = Date.now();
@@ -235,7 +234,7 @@ async function startWorker({
   });
 
   try {
-    await waitForWorker(port, 10000, child);
+    await waitForWorker(port, 60000, child);
   } catch (error) {
     try {
       child.kill("SIGTERM");

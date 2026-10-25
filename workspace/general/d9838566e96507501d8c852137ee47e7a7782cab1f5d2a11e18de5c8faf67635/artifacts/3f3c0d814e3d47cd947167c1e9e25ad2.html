@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI — Streaming Response</title>
+<style>
+  :root {
+    --bg-color: #0f1115;
+    --card-bg: #161920;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+    --accent: #d29922;
+    --accent-glow: rgba(210, 153, 34, 0.15);
+    --border-color: #30363d;
+    --code-bg: #1f242c;
+    --success: #3fb950;
+    --blur-veil: rgba(15, 17, 21, 0.85);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg-color: #f6f8fa;
+      --card-bg: #ffffff;
+      --text-primary: #24292f;
+      --text-secondary: #57606a;
+      --text-muted: #8c959f;
+      --accent: #9a6700;
+      --accent-glow: rgba(154, 103, 0, 0.1);
+      --border-color: #d0d7de;
+      --code-bg: #f3f4f6;
+      --success: #1a7f37;
+      --blur-veil: rgba(246, 248, 250, 0.85);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Status Header & Progress Hairline */
+  .status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--text-secondary);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
+    position: relative;
+  }
+
+  .status-header .timer {
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+  }
+
+  .progress-hairline {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background-color: var(--accent);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* Tool-Call Stack */
+  .tool-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tool-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    overflow: hidden;
+  }
+
+  .tool-line-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    flex: 1;
+    z-index: 2;
+  }
+
+  .tool-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .tool-icon svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .tool-line.running .tool-icon {
+    color: var(--accent);
+    animation: iconPulse 1.2s infinite ease-in-out;
+  }
+
+  .tool-line.done .tool-icon {
+    color: var(--success);
+  }
+
+  @keyframes iconPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .tool-info {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    flex: 1;
+  }
+
+  .tool-label {
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .tool-line.done .tool-label {
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .tool-arg {
+    font-family: ui-monospace, monospace;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool-meta {
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--text-muted.secondary);
+    z-index: 2;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+
+  /* Blur Overlay */
+  .tool-blur-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--blur-veil);
+    z-index: 1;
+    backdrop-filter: blur(var(--blur-px, 9px));
+    -webkit-backdrop-filter: blur(var(--blur-px, 9px));
+    transition: backdrop-filter 0.1s linear, background 0.3s ease;
+    pointer-events: none;
+  }
+
+  .tool-hairline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background-color: var(--accent);
+    width: var(--tool-progress, 0%);
+    z-index: 3;
+  }
+
+  /* Response Body */
+  .response-body {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 66ch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .response-body p, 
+  .response-body h1, 
+  .response-body h2, 
+  .response-body h3, 
+  .response-body ul, 
+  .response-body ol, 
+  .response-body blockquote, 
+  .response-body pre {
+    margin-bottom: 0.8em;
+  }
+
+  .response-body h1 { font-size: 1.4em; font-weight: 600; font-family: system-ui, sans-serif; }
+  .response-body h2 { font-size: 1.2em; font-weight: 600; font-family: system-ui, sans-serif; }
+  .response-body h3 { font-size: 1.1em; font-weight: 600; font-family: system-ui, sans-serif; }
+
+  .response-body ul, .response-body ol {
+    padding-left: 24px;
+  }
+
+  .response-body blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+    color: var(--text-secondary);
+    font-style: italic;
+  }
+
+  .response-body code:not(pre code) {
+    font-family: ui-monospace, monospace;
+    font-size: 0.9em;
+    background: var(--code-bg);
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .code-block-wrapper {
+    background: var(--code-bg);
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    margin: 12px 0;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: rgba(128,128,128,0.06);
+    border-bottom: 1px solid var(--border-color);
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: rgba(128,128,128,0.1);
+    color: var(--text-primary);
+  }
+
+  .code-content {
+    padding: 12px;
+    overflow-x: auto;
+    font-family: ui-monospace, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre;
+  }
+
+  /* Fade-in animation for new characters */
+  @keyframes charFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .new-char {
+    animation: charFade 220ms ease-out forwards;
+  }
+
+  /* Cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background-color: var(--accent);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: cursorBlink 1s infinite;
+  }
+
+  .cursor.fading {
+    animation: cursorFadeOut 500ms forwards;
+  }
+
+  @keyframes cursorBlink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  @keyframes cursorFadeOut {
+    to { opacity: 0; }
+  }
+
+  /* Footer Controls */
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--text-secondary);
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .footer-stats {
+    display: flex;
+    gap: 12px;
+  }
+
+  .footer-controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .speed-btn, .replay-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .speed-btn.active, .speed-btn:hover, .replay-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  @media (max-width: 360px) {
+    body { padding: 12px; }
+    .response-body { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Status Header -->
+  <div class="status-header" id="statusHeader">
+    <span id="statusText">Assistant / Writing</span>
+    <span class="timer" id="statusTimer">0.0s</span>
+    <div class="progress-hairline" id="progressHairline"></div>
+  </div>
+
+  <!-- Tool Call Stack -->
+  <div class="tool-stack" id="toolStack" aria-live="polite"></div>
+
+  <!-- Response Body -->
+  <div class="response-body" id="responseBody"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-stats" id="footerStats">
+      <span>Tokens: <strong id="statTokens">0</strong></span>
+      <span>Tools: <strong id="statTools">0/2</strong></span>
+      <span>Speed: <strong id="statSpeed">1x</strong></span>
+    </div>
+    <div class="footer-controls">
+      <button class="speed-btn active" onclick="setSpeed(1)">1x</button>
+      <button class="speed-btn" onclick="setSpeed(2)">2x</button>
+      <button class="speed-btn" onclick="setSpeed(4)">4x</button>
+      <button class="replay-btn" onclick="startSequence()">Replay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scripted Sequence Definition
+  const sequenceSteps = [
+    { type: 'text', content: '# Checking the docs\n\nLet me look up how Compose handles **text reveal** before I answer.\n\n' },
+    { 
+      type: 'tool', 
+      id: 'tool_1',
+      icon: '<svg viewBox="0 0 16 16"><path d="M10.68 11.74a6 6 0 1 1 1.06-1.06l3.24 3.24-1.06 1.06-3.24-3.24ZM6.5 10.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>',
+      runningLabel: 'Searching the web',
+      doneLabel: 'Searched the web',
+      argument: 'compose withFrameNanos text reveal',
+      expectedDuration: 2400,
+      result: 'developer.android.com +3'
+    },
+    { type: 'text', content: 'Found it. Three things matter:\n- Coalesce updates to **one per frame**\n- Fade new text with draw-phase `alpha`\n- Keep *one Text* per block\n\n' },
+    { 
+      type: 'tool', 
+      id: 'tool_2',
+      icon: '<svg viewBox="0 0 16 16"><path d="M4.72 3.22a.75.75 0 0 1 1.06 0L10.5 7.94l-4.72 4.72a.75.75 0 1 1-1.06-1.06L8.38 7.5 4.72 3.84a.75.75 0 0 1 0-1.06Zm6 0a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1 0 1.06l-2.25 2.25a.75.75 0 1 1-1.06-1.06L12.44 7.5l-1.66-1.66a.75.75 0 0 1 0-1.06Zm-9 0a.75.75 0 0 1 1.06 0L3.44 7.5l-1.66 1.66a.75.75 0 1 1-1.06-1.06L3.94 7.5 1.78 5.34a.75.75 0 0 1 0-1.06Z"/></svg>',
+      runningLabel: 'Running code',
+      doneLabel: 'Ran code',
+      argument: 'count recompositions while streaming',
+      expectedDuration: 3000,
+      result: '0 re-renders in 412 updates'
+    },
+    { type: 'text', content: 'The stream is complete. Total time is shown above.\n\n> Earlier blocks stayed untouched.\n\n```kotlin\nwithFrameNanos { shown = reveal(buf) }\n```\n' }
+  ];
+
+  let speedMultiplier = 1;
+  let currentStepIndex = 0;
+  let isRunning = false;
+  let startTime = 0;
+  let timerInterval = null;
+  let tokenCount = 0;
+  let toolsCompletedCount = 0;
+  let animationFrameId = null;
+
+  function setSpeed(s) {
+    speedMultiplier = s;
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent === s + 'x');
+    });
+    document.getElementById('statSpeed').textContent = s + 'x';
+  }
+
+  function startSequence() {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    if (timerInterval) clearInterval(timerInterval);
+    
+    currentStepIndex = 0;
+    tokenCount = 0;
+    toolsCompletedCount = 0;
+    document.getElementById('toolStack').innerHTML = '';
+    document.getElementById('responseBody').innerHTML = '';
+    document.getElementById('statTokens').textContent = '0';
+    document.getElementById('statTools').textContent = '0/2';
+    
+    startTime = performance.now();
+    timerInterval = setInterval(updateTimer, 100);
+    
+    document.getElementById('statusText').textContent = 'Assistant / Writing';
+    
+    isRunning = true;
+    runNextStep();
+  }
+
+  function updateTimer() {
+    const elapsed = (performance.now() - startTime) / 1000;
+    document.getElementById('statusTimer').textContent = elapsed.toFixed(1) + 's';
+  }
+
+  function runNextStep() {
+    if (currentStepIndex >= sequenceSteps.length) {
+      finishStream();
+      return;
+    }
+
+    const step = sequenceSteps[currentStepIndex];
+    currentStepIndex++;
+
+    if (step.type === 'text') {
+      streamText(step.content, () => {
+        runNextStep();
+      });
+    } else if (step.type === 'tool') {
+      runToolCall(step, () => {
+        runNextStep();
+      });
+    }
+  }
+
+  function finishStream() {
+    isRunning = false;
+    clearInterval(timerInterval);
+    updateTimer();
+    document.getElementById('statusText').textContent = 'Assistant / Complete';
+    document.getElementById('progressHairline').style.width = '100%';
+    
+    // Remove active cursor
+    const cursor = document.querySelector('.cursor');
+    if (cursor) {
+      cursor.classList.add('fading');
+      setTimeout(() => cursor.remove(), 500);
+    }
+  }
+
+  // Tool execution logic
+  function runToolCall(tool, onComplete) {
+    document.getElementById('statusText').textContent = 'Assistant / Using ' + tool.runningLabel.toLowerCase().replace(/ /g, '_');
+    
+    const stack = document.getElementById('toolStack');
+    const toolEl = document.createElement('div');
+    toolEl.className = 'tool-line running';
+    toolEl.id = tool.id;
+    
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    
+    toolEl.innerHTML = `
+      <div class="tool-blur-overlay" id="${tool.id}_blur"></div>
+      <div class="tool-hairline" id="${tool.id}_hairline"></div>
+      <div class="tool-line-content">
+        <span class="tool-icon" aria-hidden="true">${tool.icon}</span>
+        <div class="tool-info">
+          <span class="tool-label" id="${tool.id}_label">${tool.runningLabel}…</span>
+          <span class="tool-arg">${escapeHtml(tool.argument)}</span>
+        </div>
+      </div>
+      <div class="tool-meta" id="${tool.id}_timer">0.0s</div>
+    `;
+    stack.appendChild(toolEl);
+
+    const toolStartTime = performance.now();
+    const duration = tool.expectedDuration / speedMultiplier;
+    const blurEl = document.getElementById(`${tool.id}_blur`);
+    const hairlineEl = document.getElementById(`${tool.id}_hairline`);
+    const timerEl = document.getElementById(`${tool.id}_timer`);
+    const labelEl = document.getElementById(`${tool.id}_label`);
+    toolEl.querySelector('.tool-icon');
+
+    const toolTimerInterval = setInterval(() => {
+      const elapsed = performance.now() - toolStartTime;
+      const prog = Math.min(1, elapsed / duration);
+      timerEl.textContent = (elapsed / 1000).toFixed(1) + 's';
+      hairlineEl.style.width = (prog * 100) + '%';
+      
+      // Update overall progress hairline roughly
+      updateOverallProgress();
+
+      if (!reducedMotion) {
+        // Blur = 2 + 7 * (1 - progress)^2 px
+        const blurPx = 2 + 7 * Math.pow(1 - prog, 2);
+        blurEl.style.backdropFilter = `blur(${blurPx}px)`;
+        blurEl.style.webkitBackdropFilter = `blur(${blurPx}px)`;
+      }
+
+      if (prog >= 1) {
+        clearInterval(toolTimerInterval);
+      }
+    }, 50);
+
+    setTimeout(() => {
+      // Complete tool call
+      toolEl.classList.remove('running');
+      toolEl.classList.add('done');
+      labelEl.textContent = tool.doneLabel;
+      timerEl.textContent = `${tool.result} · ${(tool.expectedDuration/1000).toFixed(1)}s`;
+      hairlineEl.style.width = '100%';
+      
+      if (!reducedMotion) {
+        blurEl.style.backdropFilter = 'blur(0px)';
+        blurEl.style.webkitBackdropFilter = 'blur(0px)';
+        blurEl.style.background = 'transparent';
+        setTimeout(() => blurEl.remove(), 500);
+      } else {
+        blurEl.remove();
+      }
+
+      toolsCompletedCount++;
+      document.getElementById('statTools').textContent = `${toolsCompletedCount}/2`;
+      
+      onComplete();
+    }, duration);
+  }
+
+  function updateOverallProgress() {
+    // Estimate progress based on steps
+    const totalSteps = sequenceSteps.length;
+    let completed = currentStepIndex - 1;
+    let prog = Math.max(0, Math.min(1, completed / totalSteps));
+    document.getElementById('progressHairline').style.width = (prog * 100) + '%';
+  }
+
+  // Streaming text engine with hand-written Markdown parser & chunking
+  let activeBlockEl = null;
+
+  function streamText(fullText, onComplete) {
+    const responseBody = document.getElementById('responseBody');
+    
+    // Create or get active block container
+    let blockEl = document.createElement('div');
+    blockEl.className = 'response-block';
+    responseBody.appendChild(blockEl);
+    activeBlockEl = blockEl;
+
+    // Ensure cursor exists
+    let cursor = document.querySelector('.cursor');
+    if (!cursor) {
+      cursor = document.createElement('span');
+      cursor.className = 'cursor';
+    }
+
+    let charIndex = 0;
+    const chunkChars = Math.max(3, Math.floor(fullText.length / 20));
+
+    function stepStream() {
+      if (charIndex < fullText.length) {
+        const nextChunk = fullText.slice(charIndex, charIndex + chunkChars);
+        charIndex += chunkChars;
+        tokenCount += nextChunk.split(/\s+/).length;
+        document.getElementById('statTokens').textContent = tokenCount;
+
+        const currentTextSoFar = fullText.slice(0, charIndex);
+        renderMarkdownIntoBlock(currentTextSoFar, blockEl, cursor);
+
+        animationFrameId = requestAnimationFrame(stepStream);
+      } else {
+        // Render final clean markdown for this block
+        renderMarkdownIntoBlock(fullText, blockEl, cursor);
+        onComplete();
+      }
+    }
+
+    animationFrameId = requestAnimationFrame(stepStream);
+  }
+
+  // Hand-written streaming markdown parser & renderer
+  function renderMarkdownIntoBlock(rawText, container, cursor) {
+    // 1. Handle unclosed fenced code blocks or syntax gracefully
+    let text = rawText;
+    
+    // Check if we are inside a code block
+    const codeFenceMatches = text.match(/```/g);
+    const isCodeFenceOpen = codeFenceMatches && codeFenceMatches.length % 2 !== 0;
+    
+    if (isCodeFenceOpen) {
+      text += '\n```'; // close temporarily for parsing
+    }
+
+    // Parse lines / blocks
+    const lines = text.split('\n');
+    let htmlOutput = '';
+    let inList = false;
+    let listType = '';
+    let inCodeBlock = false;
+    let codeLang = '';
+    let codeBuffer = '';
+    let inBlockquote = false;
+
+    for (let i = 0; i < lines.length; i++) {
+      let line = lines[i];
+
+      // Fenced Code Block
+      if (line.startsWith('```')) {
+        if (!inCodeBlock) {
+          inCodeBlock = true;
+          codeLang = line.slice(3).trim();
+          codeBuffer = '';
+          if (inList) { htmlOutput += `</${listType}>`; inList = false; }
+          if (inBlockquote) { htmlOutput += `</blockquote>`; inBlockquote = false; }
+          continue;
+        } else {
+          inCodeBlock = false;
+          // Render code block
+          htmlOutput += `
+            <div class="code-block-wrapper">
+              ${codeLang ? `<div class="code-header"><span>${escapeHtml(codeLang)}</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>` : ''}
+              <div class="code-content"><code>${escapeHtml(codeBuffer)}</code></div>
+            </div>
+          `;
+          codeBuffer = '';
+          codeLang = '';
+          continue;
+        }
+      }
+
+      if (inCodeBlock) {
+        codeBuffer += (codeBuffer ? '\n' : '') + line;
+        continue;
+      }
+
+      // Blockquote
+      if (line.startsWith('> ')) {
+        if (inList) { htmlOutput += `</${listType}>`; inList = false; }
+        if (!inBlockquote) {
+          inBlockquote = true;
+          htmlOutput += `<blockquote>`;
+        }
+        htmlOutput += parseInline(line.slice(2)) + '<br>';
+        continue;
+      } else if (inBlockquote) {
+        htmlOutput += `</blockquote>`;
+        inBlockquote = false;
+      }
+
+      // Headings (# to ###)
+      if (line.startsWith('#')) {
+        if (inList) { htmlOutput += `</${listType}>`; inList = false; }
+        const level = line.match(/^#+/)[0].length;
+        const content = line.slice(level).trim();
+        htmlOutput += `<h${level}>${parseInline(content)}</h${level}>`;
+        continue;
+      }
+
+      // Bullet List (- item)
+      if (line.startsWith('- ')) {
+        if (!inList || listType !== 'ul') {
+          if (inList) htmlOutput += `</${listType}>`;
+          inList = true;
+          listType = 'ul';
+          htmlOutput += `<ul>`;
+        }
+        htmlOutput += `<li>${parseInline(line.slice(2))}</li>`;
+        continue;
+      }
+
+      // Numbered List (1. item)
+      const numMatch = line.match(/^(\d+)\.\s+(.*)$/);
+      if (numMatch) {
+        if (!inList || listType !== 'ol') {
+          if (inList) htmlOutput += `</${listType}>`;
+          inList = true;
+          listType = 'ol';
+          htmlOutput += `<ol>`;
+        }
+        htmlOutput += `<li>${parseInline(numMatch[2])}</li>`;
+        continue;
+      }
+
+      if (inList) {
+        htmlOutput += `</${listType}>`;
+        inList = false;
+      }
+
+      // Paragraph / Empty line
+      if (line.trim() === '') {
+        htmlOutput += `<div style="height: 0.6em;"></div>`;
+      } else {
+        htmlOutput += `<p>${parseInline(line)}</p>`;
+      }
+    }
+
+    if (inList) htmlOutput += `</${listType}>`;
+    if (inBlockquote) htmlOutput += `</blockquote>`;
+    if (inCodeBlock) {
+      // Unclosed code block tolerance
+      htmlOutput += `
+        <div class="code-block-wrapper">
+          ${codeLang ? `<div class="code-header"><span>${escapeHtml(codeLang)}</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>` : ''}
+          <div class="code-content"><code>${escapeHtml(codeBuffer)}</code></div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = htmlOutput;
+    if (isRunning && cursor) {
+      // Append cursor to the last element or container
+      const lastEl = container.lastElementChild;
+      if (lastEl && (lastEl.tagName === 'P' || lastEl.tagName === 'H1' || lastEl.tagName === 'H2' || lastEl.tagName === 'H3')) {
+        lastEl.appendChild(cursor);
+      } else {
+        container.appendChild(cursor);
+      }
+    }
+  }
+
+  // Inline Markdown parser for **bold**, *italic*, `code`
+  function parseInline(str) {
+    let s = escapeHtml(str);
+    
+    // Inline code `code`
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    
+    // Bold **bold** (tolerate unclosed by checking syntax)
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    
+    // Italic *italic*
+    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    
+    return s;
+  }
+
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function copyCode(btn) {
+    const wrapper = btn.closest('.code-block-wrapper');
+    const code = wrapper.querySelector('.code-content').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => {
+        btn.textContent = original;
+      }, 1500);
+    });
+  }
+
+  // Auto-start sequence on load
+  window.addEventListener('DOMContentLoaded', () => {
+    startSequence();
+  });
+</script>
+
+</body>
+</html>

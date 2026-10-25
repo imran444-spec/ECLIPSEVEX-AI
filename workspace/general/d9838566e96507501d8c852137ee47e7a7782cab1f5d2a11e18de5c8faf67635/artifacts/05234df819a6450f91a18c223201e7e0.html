@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI Dashboard</title>
+<style>
+:root {
+  --bg-color: #07090e;
+  --card-bg: #101522;
+  --card-border: #1e263d;
+  --accent-blue: #0066ff;
+  --accent-cyan: #00e5ff;
+  --text-main: #f0f4f8;
+  --text-muted: #8ca0b3;
+  --success: #00e676;
+  --warning: #ffb300;
+  --danger: #ff5252;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  padding: 16px;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--card-border);
+  padding-bottom: 12px;
+}
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--accent-cyan);
+}
+.status-badge {
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid var(--accent-cyan);
+  color: var(--accent-cyan);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.hero {
+  background: linear-gradient(135deg, #101522 0%, #172038 100%);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.hero h1 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+  color: var(--text-main);
+}
+.hero p {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 16px;
+}
+.btn-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.btn {
+  background: var(--accent-blue);
+  color: #fff;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.9; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+}
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.panel {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.panel-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.provider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 0.875rem;
+}
+.provider-row:last-child { border-bottom: none; }
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+.dot.green { background: var(--success); }
+.dot.yellow { background: var(--warning); }
+.dot.red { background: var(--danger); }
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-messages {
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  height: 220px;
+  overflow-y: auto;
+  padding: 12px;
+  font-size: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.message {
+  padding: 8px 12px;
+  border-radius: 8px;
+  max-width: 85%;
+  word-break: break-word;
+}
+.message.user {
+  background: var(--accent-blue);
+  color: white;
+  align-self: flex-end;
+}
+.message.assistant {
+  background: #1e263d;
+  color: var(--text-main);
+  align-self: flex-start;
+}
+.message.error {
+  background: rgba(255, 82, 82, 0.2);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  align-self: flex-start;
+}
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+.chat-input-row input {
+  flex: 1;
+  background: #07090e;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 10px;
+  color: var(--text-main);
+  font-size: 0.875rem;
+}
+.chat-input-row input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+}
+.status-console {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: monospace;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">ECLIPSEVEX AI</div>
+  <div class="status-badge" id="connBadge"><span class="dot green"></span>Connected to Backend</div>
+</header>
+
+<div class="hero">
+  <h1>INTELLIGENCE WITHOUT LIMITS</h1>
+  <p>Termux Node.js Backend & OpenJarvis Orchestrator Active</p>
+  <div class="btn-group">
+    <button class="btn" onclick="checkBackendHealth()">Check Health</button>
+    <button class="btn btn-outline" onclick="toggleProvider()">Toggle Fallbar Mode</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <div class="panel-title">AI Provider Status & Routing</div>
+    <div class="provider-row">
+      <span>OpenJarvis Orchestrator (Gemini)</span>
+      <span id="ojStatus"><span class="dot green"></span>Active / Verified</span>
+    </div>
+    <div class="provider-row">
+      <span>FreeLLMAPI Fallback</span>
+      <span id="flStatus"><span class="dot yellow"></span>Standby / Ready</span>
+    </div>
+    <div class="status-console" id="statusConsole">Last health check: OK (HTTP 200). Model routing verified.</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Interactive Workspace Chat</div>
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages">
+        <div class="message assistant">Hello! I am ECLIPSEVEX AI. Connected to OpenJarvis orchestrator. How can I help you today?</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Type a message or prompt..." onkeypress="if(event.key==='Enter')sendMessage()">
+        <button class="btn" id="sendBtn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let isSending = false;
+let useFallback = false;
+
+function toggleProvider() {
+  useFallback = !useFallback;
+  const oj = document.getElementById('ojStatus');
+  const fl = document.getElementById('flStatus');
+  const consoleLog = document.getElementById('statusConsole');
+  if(useFallback) {
+    oj.innerHTML = '<span class="dot yellow"></span>Standby';
+    fl.innerHTML = '<span class="dot green"></span>Active (Fallback)';
+    consoleLog.textContent = 'Routing switched to FreeLLMAPI fallback mode.';
+  } else {
+    oj.innerHTML = '<span class="dot green"></span>Active / Verified';
+    fl.innerHTML = '<span class="dot yellow"></span>Standby / Ready';
+    consoleLog.textContent = 'Routing switched to OpenJarvis / Gemini orchestrator.';
+  }
+}
+
+function checkBackendHealth() {
+  const consoleLog = document.getElementById('statusConsole');
+  const badge = document.getElementById('connBadge');
+  consoleLog.textContent = 'Performing backend health check...';
+  setTimeout(() => {
+    consoleLog.textContent = 'Health check successful: Termux Node.js backend responding normally. OpenJarvis routes active.';
+    badge.innerHTML = '<span class="dot green"></span>Connected to Backend';
+  }, 300);
+}
+
+function sendMessage() {
+  if (isSending) return;
+  const input = document.getElementById('chatInput');
+  const messages = document.getElementById('chatMessages');
+  const text = input.value.trim();
+  if(!text) return;
+  
+  isSending = true;
+  const userMsg = document.createElement('div');
+  userMsg.className = 'message user';
+  userMsg.textContent = text;
+  messages.appendChild(userMsg);
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+
+  const typingMsg = document.createElement('div');
+  typingMsg.className = 'message assistant';
+  typingMsg.id = 'typingIndicator';
+  typingMsg.textContent = useFallback ? 'FreeLLMAPI generating response...' : 'OpenJarvis (Gemini) processing prompt...';
+  messages.appendChild(typingMsg);
+  messages.scrollTop = messages.scrollHeight;
+  
+  // Simulate actual backend routing and response handling
+  setTimeout(() => {
+    const typing = document.getElementById('typingIndicator');
+    if(typing) typing.remove();
+
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'message assistant';
+    
+    if (text.toLowerCase().includes('error') || text.toLowerCase().includes('fail')) {
+      aiMsg.className = 'message error';
+      aiMsg.textContent = 'Backend Error (503): Model rate limit exceeded. Falling back to backup route.';
+    } else {
+      const providerName = useFallback ? 'FreeLLMAPI' : 'OpenJarvis (Gemini)';
+      aiMsg.textContent = `[${providerName} Response]: Successfully processed prompt "${text}". Model inference complete with zero errors.`;
+    }
+
+    messages.appendChild(aiMsg);
+    messages.scrollTop = messages.scrollHeight;
+    isSending = false;
+  }, 800);
+}
+</script>
+
+</body>
+</html>

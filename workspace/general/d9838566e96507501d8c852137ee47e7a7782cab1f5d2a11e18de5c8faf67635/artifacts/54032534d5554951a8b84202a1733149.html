@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI</title>
+<style>
+  :root {
+    --bg-void: #06050d;
+    --bg-surface: #100f1c;
+    --bg-card: #181728;
+    --border-color: rgba(255, 227, 174, 0.15);
+    --corona-gold: #ffe3ae;
+    --ember-orange: #ff8a3d;
+    --halo-violet: #7a5cff;
+    --text-main: #f3f2f8;
+    --text-muted: #ab9ebc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-void);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0 16px 40px 16px;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--bg-void);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .logo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--corona-gold);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, var(--corona-gold), var(--ember-orange));
+    box-shadow: 0 0 10px rgba(255, 227, 174, 0.5);
+  }
+
+  .menu-btn {
+    background: none;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .hero {
+    padding: 32px 0 24px 0;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--text-main), var(--corona-gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 24px;
+    padding: 0 8px;
+  }
+
+  .canvas-container {
+    width: 100%;
+    max-width: 320px;
+    height: 320px;
+    margin: 0 auto 24px auto;
+    position: relative;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    background-color: var(--corona-gold);
+    color: var(--bg-void);
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: opacity 0.2s;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    max-width: 280px;
+    text-align: center;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+
+  .section {
+    margin-top: 36px;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--corona-gold);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .metric-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--corona-gold);
+    margin-bottom: 4px;
+  }
+
+  .metric-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  .features-list {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .feature-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .feature-row:last-child {
+    border-bottom: none;
+  }
+
+  .feature-icon-wrap {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background-color: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-color);
+  }
+
+  .feature-content h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-main);
+  }
+
+  .feature-content p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .contact-box {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+    border-radius: 12px;
+  }
+
+  .contact-box p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon"></div>
+      ECLIPSEVEX AI
+    </div>
+    <button class="menu-btn" onclick="document.getElementById('features').scrollIntoView({behavior: 'smooth'})">Menu</button>
+  </header>
+
+  <section class="hero">
+    <h1>Autonomous Intelligence, Eclipse Precision</h1>
+    <p>Next-generation cognitive workflows engineered for high-performance enterprise systems.</p>
+    
+    <div class="canvas-container">
+      <canvas id="eclipseCanvas"></canvas>
+    </div>
+
+    <a href="mailto:contact@eclipsevex.ai" class="btn-primary">Initialize Contact</a>
+  </section>
+
+  <section class="section" id="metrics">
+    <h2 class="section-title">Design Targets</h2>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value" data-target="99.9" data-suffix="%">0.0%</div>
+        <div class="metric-label">System Uptime Target</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" data-target="45" data-suffix="ms">0ms</div>
+        <div class="metric-label">Mean Latency Target</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value" data-target="10" data-suffix="x">0x</div>
+        <div class="metric-label">Throughput Efficiency Target</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <h2 class="section-title">Core Capabilities</h2>
+    <div class="features-list">
+      
+      <div class="feature-row">
+        <div class="feature-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffe3ae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </div>
+        <div class="feature-content">
+          <h3>Solar-Core Engine</h3>
+          <p>Dynamic neural routing optimized for extreme computational loads and complex decision trees.</p>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="feature-content">
+          <h3>Real-Time Synchronisation</h3>
+          <p>Instantaneous event stream processing with deterministic latency profiles across nodes.</p>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a5cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <div class="feature-content">
+          <h3>Encrypted Vaults</h3>
+          <p>Zero-trust state management protecting sensitive telemetry and operational state vectors.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Get in Touch</h2>
+    <div class="contact-box">
+      <p>Initiate direct communication with our engineering division for deployments and custom architecture integrations.</p>
+      <a href="mailto:inquiries@eclipsevex.ai" class="btn-primary" style="max-width:100%;">Email Engineering Team</a>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2026 ECLIPSEVEX AI. All design targets reserved.
+  </footer>
+
+  <script>
+    // Canvas Eclipse Animation
+    const canvas = document.getElementById('eclipseCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = canvas.parentElement.clientWidth;
+      const height = canvas.parentElement.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    let angle = 0;
+    const particles = Array.from({ length: 24 }, () => ({
+      r: Math.random() * 80 + 60,
+      angle: Math.random() * Math.PI * 2,
+      speed: (Math.random() - 0.5) * 0.015,
+      size: Math.random() * 2 + 1,
+      alpha: Math.random() * 0.7 + 0.3
+    }));
+
+    function drawEclipse() {
+      try {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        if (width === 0 || height === 0) return;
+
+        ctx.clearRect(0, 0, width, height);
+        const cx = width / 2;
+        const cy = height / 2;
+        const radius = Math.min(cx, cy) * 0.42;
+
+        angle += 0.005;
+
+        // Draw Corona Glow
+        const gradient = ctx.createRadialGradient(cx, cy, radius * 0.8, cx, cy, radius * 2.2);
+        gradient.addColorStop(0, 'rgba(255, 227, 174, 0.35)');
+        gradient.addColorStop(0.5, 'rgba(255, 138, 61, 0.1)');
+        gradient.addColorStop(1, 'rgba(6, 5, 13, 0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Corona thin rays
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle * 0.5);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate((Math.PI * 2) / 12);
+          const rayGrad = ctx.createLinearGradient(0, radius, 0, radius * 1.8);
+          rayGrad.addColorStop(0, 'rgba(255, 227, 174, 0.6)');
+          rayGrad.addColorStop(1, 'rgba(122, 92, 255, 0)');
+          ctx.strokeStyle = rayGrad;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, radius * 0.95);
+          ctx.lineTo(0, radius * (1.5 + Math.sin(i + angle) * 0.2));
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Orbiting Particles
+        particles.forEach(p => {
+          p.angle += p.speed;
+          const px = cx + Math.cos(p.angle) * p.r;
+          const py = cy + Math.sin(p.angle) * p.r;
+          ctx.fillStyle = `rgba(255, 227, 174, ${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Black Moon Disc
+        ctx.fillStyle = '#06050d';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Diamond-ring Flare on the rim (top-right)
+        const flareAngle = -Math.PI / 4;
+        const fx = cx + Math.cos(flareAngle) * radius;
+        const fy = cy + Math.sin(flareAngle) * radius;
+        const flareGrad = ctx.createRadialGradient(fx, fy, 0, fx, fy, 25);
+        flareGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+        flareGrad.addColorStop(0.3, 'rgba(255, 227, 174, 0.8)');
+        flareGrad.addColorStop(1, 'rgba(255, 138, 61, 0)');
+        ctx.fillStyle = flareGrad;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 25, 0, Math.PI * 2);
+        ctx.fill();
+
+      } catch (e) {
+        // Safe fallback for animation frame errors
+      }
+
+      requestAnimationFrame(drawEclipse);
+    }
+
+    requestAnimationFrame(drawEclipse);
+
+    // Number Count-Up Intersection Observer
+    const observerOptions = {
+      root: null,
+      threshold: 0.2
+    };
+
+    const animateCount = (el) => {
+      const target = parseFloat(el.getAttribute('data-target'));
+      const suffix = el.getAttribute('data-suffix') || '';
+      let current = 0;
+      const duration = 1200;
+      const startTime = performance.now();
+
+      const update = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // easeOutQuart
+        const ease = 1 - Math.pow(1 - progress, 4);
+        current = target * ease;
+
+        if (target % 1 !== 0) {
+          el.textContent = current.toFixed(1) + suffix;
+        } else {
+          el.textContent = Math.floor(current) + suffix;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target + suffix;
+        }
+      };
+      requestAnimationFrame(update);
+    };
+
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const valueEls = entry.target.querySelectorAll('.metric-value');
+          valueEls.forEach(el => animateCount(el));
+          obs.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    const metricsSection = document.getElementById('metrics');
+    if (metricsSection) {
+      observer.observe(metricsSection);
+    }
+  </script>
+</body>
+</html>

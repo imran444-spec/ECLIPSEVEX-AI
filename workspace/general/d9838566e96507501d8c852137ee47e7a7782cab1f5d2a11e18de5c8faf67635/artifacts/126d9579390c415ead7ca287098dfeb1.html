@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX Logo Motion</title>
+<style>
+:root {
+  --bg: #05060A;
+  --amber: #FFB547;
+  --violet: #8B5CF6;
+  --cyan: #22D3EE;
+  --text: #F3F4F6;
+  --text-muted: #9CA3AF;
+  --surface: #0B0F19;
+  --border: rgba(255, 181, 71, 0.2);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 16px;
+  overflow-x: hidden;
+}
+
+.container {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  justify-content: center;
+}
+
+.stage {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+/* SVG Logo Animation Styling */
+.logo-svg {
+  width: 160px;
+  height: 160px;
+  overflow: visible;
+}
+
+/* Base states for animation elements */
+.ring-path {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 440;
+  stroke-dashoffset: 440;
+  transform-origin: center;
+}
+
+.corona-path {
+  fill: none;
+  stroke: url(#coronaGrad);
+  stroke-width: 3;
+  opacity: 0;
+  transform-origin: center;
+  transform: scale(0.6);
+}
+
+.disc-circle {
+  fill: var(--bg);
+  transform: scale(0);
+  transform-origin: center;
+}
+
+.wordmark-group {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.sweep-rect {
+  fill: url(#sweepGrad);
+  mix-blend-mode: overlay;
+  opacity: 0;
+}
+
+/* Animation classes applied via JS with speed variables */
+.animating .ring-path {
+  animation: drawRing 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animating .disc-circle {
+  animation: popDisc 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s forwards;
+}
+
+.animating .corona-path {
+  animation: flareCorona 1.0s cubic-bezier(0.16, 1, 0.3, 1) 1.2s forwards;
+}
+
+.animating .wordmark-group {
+  animation: revealWord 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1.8s forwards;
+}
+
+.animating .sweep-rect {
+  animation: lightSweep 0.8s ease-in-out 1.9s forwards;
+}
+
+@keyframes drawRing {
+  0% { stroke-dashoffset: 440; transform: rotate(-90deg) scale(0.9); opacity: 0; }
+  20% { opacity: 1; }
+  100% { stroke-dashoffset: 0; transform: rotate(-90deg) scale(1); opacity: 1; }
+}
+
+@keyframes popDisc {
+  0% { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes flareCorona {
+  0% { transform: scale(0.6); opacity: 0; filter: blur(4px); }
+  50% { opacity: 0.9; }
+  100% { transform: scale(1.15); opacity: 0.4; filter: blur(8px); }
+}
+
+@keyframes revealWord {
+  0% { opacity: 0; transform: translateY(12px); filter: blur(4px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@keyframes lightSweep {
+  0% { x: -100; opacity: 0; }
+  50% { opacity: 0.7; }
+  100% { x: 220; opacity: 0; }
+}
+
+/* Reduced Motion Override */
+@media (prefers-reduced-motion: reduce) {
+  .ring-path { stroke-dashoffset: 0 !important; transform: rotate(-90deg) scale(1) !important; opacity: 1 !important; }
+  .disc-circle { transform: scale(1) !important; opacity: 1 !important; }
+  .corona-path { transform: scale(1.15) !important; opacity: 0.4 !important; filter: blur(8px) !important; }
+  .wordmark-group { opacity: 1 !important; transform: translateY(0) !important; filter: blur(0) !important; }
+  .sweep-rect { opacity: 0 !important; }
+}
+
+/* Controls UI */
+.controls-panel {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.btn-replay {
+  flex: 1;
+  background: var(--amber);
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 15px;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.15s ease, background 0.15s ease;
+  box-shadow: 0 4px 16px rgba(255, 181, 71, 0.25);
+}
+
+.btn-replay:hover { background: #ffc46b; transform: translateY(-1px); }
+.btn-replay:active { transform: translateY(1px); }
+
+.speed-group {
+  display: flex;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.speed-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.speed-btn:hover { color: var(--text); }
+.speed-btn.active {
+  background: rgba(255, 181, 71, 0.15);
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.footer-info {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 16px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="stage" id="stage">
+    <svg class="logo-svg" viewBox="0 0 160 160" aria-label="Eclipsevex AI Logo">
+      <defs>
+        <linearGradient id="coronaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFB547" />
+          <stop offset="50%" stop-color="#8B5CF6" />
+          <stop offset="100%" stop-color="#22D3EE" />
+        </linearGradient>
+        <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="transparent" />
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.6" />
+          <stop offset="100%" stop-color="transparent" />
+        </linearGradient>
+      </defs>
+
+      <!-- Corona Flare (Background glow) -->
+      <circle class="corona-path" cx="80" cy="80" r="52" />
+
+      <!-- Outer Ring -->
+      <circle class="ring-path" cx="80" cy="80" r="70" />
+
+      <!-- Black Disc (Moon) -->
+      <circle class="disc-circle" cx="80" cy="80" r="67" />
+
+      <!-- Wordmark Group -->
+      <g class="wordmark-group" transform="translate(80, 138)">
+        <text x="0" y="0" text-anchor="middle" fill="#F3F4F6" font-size="15" font-weight="700" letter-spacing="3.5" font-family="system-ui, sans-serif">ECLIPSEVEX</text>
+        <text x="0" y="14" text-anchor="middle" fill="#8B5CF6" font-size="9" font-weight="600" letter-spacing="2.5" font-family="system-ui, sans-serif">AI</text>
+        <!-- Light Sweep Overlay -->
+        <rect class="sweep-rect" x="-80" y="-10" width="40" height="30" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls-panel">
+    <div class="control-row">
+      <button class="btn-replay" id="replayBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Replay Animation
+      </button>
+    </div>
+    <div class="control-row">
+      <div style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Animation Speed</div>
+      <div class="speed-group" role="group" aria-label="Playback speed">
+        <button class="speed-btn" data-speed="0.5">0.5x</button>
+        <button class="speed-btn active" data-speed="1">1x</button>
+        <button class="speed-btn" data-speed="2">2x</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-info">ECLIPSEVEX AI &bull; Cinematic Brand Identity</div>
+</div>
+
+<script>
+const stage = document.getElementById('stage');
+const replayBtn = document.getElementById('replayBtn');
+const speedBtns = document.querySelectorAll('.speed-btn');
+
+let currentSpeed = 1;
+
+function setAnimationSpeed(speed) {
+  currentSpeed = speed;
+  // Base durations: total animation takes ~3.0s at 1x
+  const ringDuration = (1.2 / speed).toFixed(2) + 's';
+  const discDuration = (0.6 / speed).toFixed(2) + 's';
+  const discDelay = (0.8 / speed).toFixed(2) + 's';
+  const coronaDuration = (1.0 / speed).toFixed(2) + 's';
+  const coronaDelay = (1.2 / speed).toFixed(2) + 's';
+  const wordDuration = (0.8 / speed).toFixed(2) + 's';
+  const wordDelay = (1.8 / speed).toFixed(2) + 's';
+  const sweepDuration = (0.8 / speed).toFixed(2) + 's';
+  const sweepDelay = (1.9 / speed).toFixed(2) + 's';
+
+  const styleEl = document.getElementById('dynamic-speed-style') || document.createElement('style');
+  styleEl.id = 'dynamic-speed-style';
+  styleEl.innerHTML = `
+    .animating .ring-path { animation-duration: ${ringDuration}; }
+    .animating .disc-circle { animation-duration: ${discDuration}; animation-delay: ${discDelay}; }
+    .animating .corona-path { animation-duration: ${coronaDuration}; animation-delay: ${coronaDelay}; }
+    .animating .wordmark-group { animation-duration: ${wordDuration}; animation-delay: ${wordDelay}; }
+    .animating .sweep-rect { animation-duration: ${sweepDuration}; animation-delay: ${sweepDelay}; }
+  `;
+  if (!document.getElementById('dynamic-speed-style')) {
+    document.head.appendChild(styleEl);
+  }
+}
+
+function playAnimation() {
+  stage.classList.remove('animating');
+  // Trigger reflow to restart CSS animation cleanly
+  void stage.offsetWidth;
+  stage.classList.add('animating');
+}
+
+replayBtn.addEventListener('click', () => {
+  playAnimation();
+});
+
+speedBtns.forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    speedBtns.forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    const speed = parseFloat(e.target.getAttribute('data-speed'));
+    setAnimationSpeed(speed);
+    playAnimation();
+  });
+});
+
+// Initial play on load if not reduced motion
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  setAnimationSpeed(1);
+  playAnimation();
+} else {
+  stage.classList.remove('animating');
+}
+</script>
+</body>
+</html>

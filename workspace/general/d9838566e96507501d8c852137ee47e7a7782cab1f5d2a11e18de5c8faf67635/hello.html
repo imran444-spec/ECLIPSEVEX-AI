@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI | Autonomous Intelligence Platform</title>
+    <style>
+        :root {
+            --void: #06050d;
+            --surface: #0d0b18;
+            --surface-elevated: #16132b;
+            --corona: #ffe3ae;
+            --ember: #ff8a3d;
+            --halo: #7a5cff;
+            --text-main: #ece8f5;
+            --text-muted: #8b85a3;
+            --border: rgba(122, 92, 255, 0.2);
+            --border-glow: rgba(255, 138, 61, 0.4);
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--void);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            font-size: 16px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--void);
+            color: var(--text-main);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* --- Sticky Opaque Header --- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: var(--void);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .eclipse-dot {
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, var(--corona), var(--ember));
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--ember);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--corona);
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--halo);
+            background: rgba(122, 92, 255, 0.1);
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-btn {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: var(--surface);
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                padding: 16px 24px;
+                gap: 16px;
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        /* --- Container --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            padding-top: 130px;
+            padding-bottom: 60px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-weight: 300;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            line-height: 1.15;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--corona), var(--ember));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto 32px auto;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 400;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            min-height: 42px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--ember), var(--halo));
+            color: var(--void);
+            border: none;
+            font-weight: 500;
+            box-shadow: 0 0 20px rgba(255, 138, 61, 0.25);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.95;
+            box-shadow: 0 0 30px rgba(122, 92, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--halo);
+            background: var(--surface-elevated);
+        }
+
+        /* --- AI Platform Preview Section --- */
+        .preview-section {
+            padding: 40px 0 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            font-weight: 300;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Dashboard Frame */
+        .dashboard-frame {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 520px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-frame {
+                grid-template-columns: 1fr;
+            }
+            .dash-sidebar {
+                display: none;
+            }
+        }
+
+        /* Sidebar */
+        .dash-sidebar {
+            background: var(--void);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .dash-nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .dash-nav-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            padding-left: 8px;
+        }
+
+        .dash-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .dash-nav-item:hover, .dash-nav-item.active {
+            background: var(--surface-elevated);
+            color: var(--corona);
+        }
+
+        .dash-nav-item svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* Main Preview Pane */
+        .dash-main {
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+        }
+
+        .dash-topbar {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(13, 11, 24, 0.7);
+        }
+
+        .model-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            background: var(--surface-elevated);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            color: var(--corona);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: rgba(122, 92, 255, 0.1);
+            padding: 3px 8px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--ember);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--ember);
+        }
+
+        /* Chat / Content Canvas */
+        .dash-content {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 380px;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .chat-bubble.user {
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            align-self: flex-end;
+            color: var(--text-main);
+        }
+
+        .chat-bubble.ai {
+            background: rgba(122, 92, 255, 0.08);
+            border: 1px solid rgba(122, 92, 255, 0.2);
+            align-self: flex-start;
+            color: var(--text-main);
+        }
+
+        .artifact-card-preview {
+            background: var(--void);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            margin-top: 8px;
+        }
+
+        .artifact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .artifact-title {
+            color: var(--corona);
+            font-weight: 500;
+        }
+
+        .artifact-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background: var(--surface-elevated);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Composer */
+        .dash-composer {
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            background: rgba(13, 11, 24, 0.5);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .composer-input {
+            flex: 1;
+            background: var(--void);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 0.85rem;
+            font-family: var(--font-main);
+            outline: none;
+        }
+
+        .composer-input:focus {
+            border-color: var(--halo);
+        }
+
+        .composer-btn {
+            background: var(--ember);
+            color: var(--void);
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            min-height: 40px;
+        }
+
+        .composer-btn:hover {
+            opacity: 0.9;
+        }
+
+        .demo-notice {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 6px 0;
+            background: rgba(255, 138, 61, 0.05);
+            border-top: 1px solid rgba(255, 138, 61, 0.1);
+        }
+
+        /* --- Features Grid --- */
+        .features-section {
+            padding: 60px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            transition: border-color 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--halo);
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 400;
+            margin-bottom: 8px;
+            color: var(--corona);
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* --- Pricing Section --- */
+        .pricing-section {
+            padding: 60px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .pricing-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .pricing-card.featured {
+            border-color: var(--halo);
+            background: linear-gradient(180deg, var(--surface) 0%, var(--surface-elevated) 100%);
+        }
+
+        .pricing-card h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            margin-bottom: 8px;
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 16px;
+            color: var(--corona);
+        }
+
+        .pricing-card ul {
+            list-style: none;
+            margin-bottom: 24px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pricing-card li {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pricing-card li::before {
+            content: "✓";
+            color: var(--ember);
+        }
+
+        /* --- FAQ Section --- */
+        .faq-section {
+            padding: 60px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 32px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .faq-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 16px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 400;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-question:hover {
+            color: var(--corona);
+        }
+
+        .faq-answer {
+            padding: 0 20px 16px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            nav { padding: 12px 16px; }
+            .hero { padding-top: 110px; }
+            .container { padding: 0 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sticky Opaque Header -->
+    <nav>
+        <a href="#" class="nav-brand">
+            <div class="eclipse-dot"></div>
+            ECLIPSEVEX AI
+        </a>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle Navigation Menu">☰</button>
+        <div class="nav-links" id="navLinks">
+            <a href="#preview" onclick="closeMobileMenu()">Platform</a>
+            <a href="#features" onclick="closeMobileMenu()">Features</a>
+            <a href="#pricing" onclick="closeMobileMenu()">Pricing</a>
+            <a href="#faq" onclick="closeMobileMenu()">FAQ</a>
+            <button class="nav-btn" onclick="location.href='#pricing'; closeMobileMenu();">Get Started</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <header class="hero">
+            <h1>Enterprise Intelligence, <br><span>at Totality</span></h1>
+            <p>Deploy autonomous AI agents, orchestrate secure local models, and accelerate your engineering workflows with zero friction.</p>
+            <div class="btn-group">
+                <a href="#preview" class="btn btn-primary">Explore Live Preview</a>
+                <a href="#pricing" class="btn btn-secondary">View Pricing</a>
+            </div>
+        </header>
+
+        <!-- AI Platform Preview Section -->
+        <section id="preview" class="preview-section">
+            <div class="section-header">
+                <h2>Autonomous Platform Preview</h2>
+                <p>Inspect the ECLIPSEVEX AI interface architecture and live session telemetry.</p>
+            </div>
+
+            <div class="dashboard-frame">
+                <!-- Sidebar -->
+                <div class="dash-sidebar">
+                    <div class="dash-nav-group">
+                        <div class="dash-nav-title">Workspace</div>
+                        <button class="dash-nav-item active" onclick="switchPreviewTab('chat', event)">
+                            <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                            Active Chat Session
+                        </button>
+                        <button class="dash-nav-item" onclick="switchPreviewTab('agents', event)">
+                            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 18a8 8 0 118-8 8 8 0 01-8 8z"/></svg>
+                            Agent Orchestration
+                        </button>
+                        <button class="dash-nav-item" onclick="switchPreviewTab('projects', event)">
+                            <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                            Generated Artifacts
+                        </button>
+                    </div>
+                    <div class="dash-nav-group" style="margin-top: auto;">
+                        <div class="dash-nav-title">System Health</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); padding-left: 8px;">
+                            <div>Backend: Termux Node.js</div>
+                            <div>Orchestrator: Active</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Pane -->
+                <div class="dash-main">
+                    <div class="dash-topbar">
+                        <div class="model-selector" id="modelModeIndicator">
+                            <span>⚡ Mode: Auto (FreeLLMAPI Fallback)</span>
+                        </div>
+                        <div class="status-pill">
+                            <div class="status-dot"></div>
+                            <span>Agent Idle / Ready</span>
+                        </div>
+                    </div>
+
+                    <div class="dash-content" id="previewChatArea">
+                        <div class="chat-bubble user">
+                            Build a robust python greeting script and analyze environment variables.
+                        </div>
+                        <div class="chat-bubble ai">
+                            <p>Initializing OpenJarvis orchestrator agent. Executing code analysis and generating artifact card...</p>
+                            
+                            <div class="artifact-card-preview">
+                                <div class="artifact-header">
+                                    <span class="artifact-title">hello.py</span>
+                                    <span>Python 3.10</span>
+                                </div>
+                                <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); background: var(--void); padding: 8px; border-radius: 4px; margin-bottom: 8px;">
+                                    print("Hello from ECLIPSEVEX AI!")
+                                </div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted);">Status: Verified & Staged in Workspace</div>
+                                <div class="artifact-actions">
+                                    <button class="action-btn" title="Download requires active session deployment" disabled>Download (Disabled in Sandbox)</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-notice">
+                        Interactive Demonstration Preview — No live backend requests are sent in this sandbox.
+                    </div>
+
+                    <div class="dash-composer">
+                        <input type="text" class="composer-input" id="demoComposerInput" placeholder="Type a prompt to test interface..." onkeydown="handleDemoKey(event)" aria-label="Demo message composer">
+                        <button class="composer-btn" onclick="sendDemoMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="features-section">
+            <div class="section-header">
+                <h2>Architectural Excellence</h2>
+                <p>Engineered for high-assurance local and cloud AI deployment.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Autonomous Orchestration</h3>
+                    <p>Dynamic model routing via OpenJarvis agents, switching seamlessly between local execution and cloud fallback.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Secure Workspace Sandbox</h3>
+                    <p>Isolated execution container with strict resource limits and automated artifact generation.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Real-Time Telemetry</h3>
+                    <p>Live stream tool execution events, audit logs, and agent thought traces directly to your interface.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" class="pricing-section">
+            <div class="section-header">
+                <h2>Transparent Pricing</h2>
+                <p>Select the tier that aligns with your operational scale.</p>
+            </div>
+
+            <div class="pricing-grid">
+                <div class="pricing-card">
+                    <h3>Developer</h3>
+                    <div class="price">Free</div>
+                    <ul>
+                        <li>Local Termux Backend</li>
+                        <li>Standard FreeLLMAPI Routing</li>
+                        <li>Basic Artifact Generation</li>
+                        <li>Community Support</li>
+                    </ul>
+                    <a href="#preview" class="btn btn-secondary">Get Started</a>
+                </div>
+
+                <div class="pricing-card featured">
+                    <h3>Professional</h3>
+                    <div class="price">$49<span>/mo</span></div>
+                    <ul>
+                        <li>Advanced Agent Orchestration</li>
+                        <li>Priority Cloud Model Routing</li>
+                        <li>Unlimited Artifact Sandboxes</li>
+                        <li>Dedicated Priority Support</li>
+                    </ul>
+                    <a href="#preview" class="btn btn-primary">Deploy Now</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="faq-section">
+            <div class="section-header">
+                <h2>Frequently Asked Questions</h2>
+                <p>Everything you need to know about ECLIPSEVEX AI.</p>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+                        <span>How does the local Termux backend operate?</span>
+                        <span>+</span>
+                    </button>
+                    <div class="faq-answer">
+                        The Android app communicates with a Node.js backend running inside Termux on your device. The backend processes request intent and routes payloads through the OpenJarvis orchestrator.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+                        <span>Are file downloads supported in the platform preview?</span>
+                        <span>+</span>
+                    </button>
+                    <div class="faq-answer">
+                        File downloads in this preview are disabled to ensure sandbox security. In the fully installed ECLIPSEVEX AI app, workspace files are securely managed via Gradle and local storage.
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question" onclick="toggleFaq(this)" aria-expanded="false">
+                        <span>What happens if OpenJarvis encounters an error?</span>
+                        <span>+</span>
+                    </button>
+                    <div class="faq-answer">
+                        If the primary OpenJarvis orchestrator encounters connectivity issues, the platform automatically fails over to FreeLLMAPI to ensure uninterrupted conversational continuity.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2026 ECLIPSEVEX AI. All rights reserved. Operating locally via Termux & Node.js backend.</p>
+        </footer>
+    </div>
+
+    <script>
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('open');
+        }
+
+        function closeMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.remove('open');
+        }
+
+        function switchPreviewTab(tab, event) {
+            const buttons = document.querySelectorAll('.dash-nav-item');
+            buttons.forEach(b => b.classList.remove('active'));
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.add('active');
+            }
+
+            const chatArea = document.getElementById('previewChatArea');
+            if (tab === 'chat') {
+                chatArea.innerHTML = `
+                    <div class="chat-bubble user">Build a robust python greeting script and analyze environment variables.</div>
+                    <div class="chat-bubble ai">
+                        <p>Initializing OpenJarvis orchestrator agent. Executing code analysis and generating artifact card...</p>
+                        <div class="artifact-card-preview">
+                            <div class="artifact-header">
+                                <span class="artifact-title">hello.py</span>
+                                <span>Python 3.10</span>
+                            </div>
+                            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); background: var(--void); padding: 8px; border-radius: 4px; margin-bottom: 8px;">
+                                print("Hello from ECLIPSEVEX AI!")
+                            </div>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">Status: Verified & Staged in Workspace</div>
+                            <div class="artifact-actions">
+                                <button class="action-btn" disabled>Download (Disabled in Sandbox)</button>
+                            </div>
+                        </div>
+                    </div>`;
+            } else if (tab === 'agents') {
+                chatArea.innerHTML = `
+                    <div class="chat-bubble ai">
+                        <strong>Active Agent Telemetry:</strong><br>
+                        - OpenJarvis Worker: Running (PID active)<br>
+                        - Model Route: Gemini Cloud / FreeLLMAPI Fallback<br>
+                        - Memory Backend: Initialized & Indexed<br>
+                        - Tool Safety: Sandboxed subprocess active
+                    </div>`;
+            } else if (tab === 'projects') {
+                chatArea.innerHTML = `
+                    <div class="chat-bubble ai">
+                        <strong>Recent Workspace Artifacts:</strong><br>
+                        - hello.py (Python, Staged)<br>
+                        - eclipsevex_landing.html (HTML/CSS, Rendered)<br>
+                        - workspace_audit.db (SQLite, Read-Only)
+                    </div>`;
+            }
+        }
+
+        function sendDemoMessage() {
+            const input = document.getElementById('demoComposerInput');
+            const val = input.value.trim();
+            if (!val) return;
+
+            const chatArea = document.getElementById('previewChatArea');
+            chatArea.innerHTML += `<div class="chat-bubble user">${escapeHtml(val)}</div>`;
+            input.value = '';
+
+            setTimeout(() => {
+                chatArea.innerHTML += `<div class="chat-bubble ai">Demonstration Mode: Received prompt "${escapeHtml(val)}". Connect to local Termux backend for live agent execution.</div>`;
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }, 400);
+        }
+
+        function handleDemoKey(e) {
+            if (e.key === 'Enter') {
+                sendDemoMessage();
+            }
+        }
+
+        function toggleFaq(button) {
+            const item = button.parentElement;
+            const isOpen = item.classList.contains('active');
+            
+            // Close all
+            document.querySelectorAll('.faq-item').forEach(el => {
+                el.classList.remove('active');
+                el.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+            });
+
+            if (!isOpen) {
+                item.classList.add('active');
+                button.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>

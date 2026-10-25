@@ -148,12 +148,20 @@ const {
 
 
 const app = express();
+app.use((req, res, next) => {
+  if (req.path.includes("/artifacts/download") || req.path.includes("/file/download")) {
+    res.on("finish", () => console.log("[ARTDL]", req.method, req.path, "->", res.statusCode, String(req.query.path || "").slice(-60)));
+    console.log("[ARTDL] request:", req.path);
+  }
+  next();
+});
 const PORT = process.env.PORT || 3000;
 
 ensureFiles();
 
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
+app.use((req, res, next) => eclipseReqStore.run({ body: req.body }, next));
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -3081,7 +3089,8 @@ app.post(
         return;
       }
 
-      if (slashCommand && slashCommand.requiresTools) {
+      aiMessage = require("./services/ai/skill-inject").injectSkill(aiMessage, (() => { try { return conversation.id; } catch { return null; } })());
+    if (slashCommand && slashCommand.requiresTools) {
         aiMessage = slashCommands.buildCommandPrompt(
           slashCommand, aiMessage
         );
@@ -3119,6 +3128,7 @@ const intentResult = await classifyIntentFastFirst(aiMessage, files);
 
     let provider;
 
+    aiMessage = require("./services/ai/skill-inject").injectSkill(aiMessage, (() => { try { return conversation.id; } catch { return null; } })());
     if (slashCommand && slashCommand.requiresTools) {
       provider = "openjarvis";
     } else if (explicitlyRequestedProvider === "openjarvis") {
@@ -3557,9 +3567,7 @@ const intentResult = await classifyIntentFastFirst(aiMessage, files);
               status: event.status || null,
               result: event.result || null,
               arguments: event.arguments || null,
-              metadata: event.tool === "render_html"
-                ? null
-                : event.metadata ?? null
+              metadata: (event.tool === "render_html" || eclipseHideHtmlFileMeta(event)) ? null : event.metadata ?? null
             });
 
             return;
@@ -3817,6 +3825,7 @@ app.post(
       });
     }
 
+    aiMessage = require("./services/ai/skill-inject").injectSkill(aiMessage, (() => { try { return conversation.id; } catch { return null; } })());
     if (slashCommand && slashCommand.requiresTools) {
       aiMessage = slashCommands.buildCommandPrompt(
         slashCommand, aiMessage
@@ -4155,7 +4164,31 @@ setImmediate(() => {
 
 
 // ECLIPSEVEX HTML GUARD: cleans model-written HTML before it reaches the app.
-function eclipseGuardHtml(html) {
+const ECLIPSE_CANVAS_SHIM = "<script>/*ECLIPSE_CANVAS_SHIM*/(function(){var C=window.CanvasRenderingContext2D;if(!C)return;var p=C.prototype;if(p.__ecl)return;var o=p.createRadialGradient;function n(v){v=+v;return isFinite(v)&&v>0?v:0}p.createRadialGradient=function(a,b,c,d,e,f){try{var r0=n(c),r1=Math.max(n(f),r0+.01);return o.call(this,+a||0,+b||0,r0,+d||0,+e||0,r1)}catch(_){return o.call(this,0,0,0,0,0,1)}};p.__ecl=1})();</script>";
+const ECLIPSE_HEADER_SHIM = "<script>/*ECLIPSE_HEADER_SHIM*/(function(){function px(s){var m=s.match(/rgba?\\(([^)]+)\\)/);if(!m)return null;var p=m[1].split(',').map(parseFloat);return{r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}}function fix(){try{var bg=px(getComputedStyle(document.body).backgroundColor);if(!bg||bg.a<1)bg=px(getComputedStyle(document.documentElement).backgroundColor);if(!bg||bg.a<1)bg={r:6,g:5,b:13,a:1};var els=document.querySelectorAll('header,nav,[class*=nav],[class*=header]');for(var i=0;i<els.length;i++){var e=els[i],cs=getComputedStyle(e);if(cs.position!=='fixed'&&cs.position!=='sticky')continue;var c=px(cs.backgroundColor);if(!c)continue;if(c.a<0.98){var a=c.a;e.style.backgroundColor='rgb('+Math.round(c.r*a+bg.r*(1-a))+','+Math.round(c.g*a+bg.g*(1-a))+','+Math.round(c.b*a+bg.b*(1-a))+')';e.style.webkitBackdropFilter='none';e.style.backdropFilter='none'}}}catch(_){}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();window.addEventListener('load',fix)})();</script>";
+const ECLIPSE_CSP_META = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'\">";
+const ECLIPSE_FORM_NAV_SHIM = "<script>/*ECLIPSE_FORM_NAV_SHIM*/(function(){function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',f);else f()}document.addEventListener('submit',function(e){var f=e.target;if(!f||f.tagName!=='FORM')return;e.preventDefault();e.stopImmediatePropagation();var n=f.querySelector('[data-ecl-note]');if(!n){n=document.createElement('div');n.setAttribute('data-ecl-note','1');n.style.cssText='margin-top:12px;padding:10px 12px;border:1px solid #c9a227;border-radius:8px;font-size:14px;line-height:1.4;background:rgba(201,162,39,.14);color:inherit';f.appendChild(n)}n.textContent='Preview only: this form does not send messages yet. Connect an email or form service before publishing.'},true);ready(function(){try{var h=document.querySelector('header');if(!h)return;var logos=h.querySelectorAll('[class*=logo],[class*=brand]');for(var i=0;i<logos.length;i++)logos[i].style.whiteSpace='nowrap';var nav=h.querySelector('nav,.nav-links,[class*=nav-links],ul');if(!nav||nav.querySelectorAll('a').length<2||h.querySelector('button'))return;var bg=getComputedStyle(h).backgroundColor;if(!bg||bg==='transparent'||/,\\s*0\\)$/.test(bg))bg=getComputedStyle(document.body).backgroundColor;h.style.setProperty('--ecl-bg',bg);nav.classList.add('ecl-nav');var btn=document.createElement('button');btn.type='button';btn.className='ecl-btn';btn.textContent='Menu';btn.setAttribute('aria-expanded','false');nav.parentNode.insertBefore(btn,nav);btn.addEventListener('click',function(){var o=nav.classList.toggle('ecl-open');btn.setAttribute('aria-expanded',o)});nav.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a')){nav.classList.remove('ecl-open');btn.setAttribute('aria-expanded','false')}});var st=document.createElement('style');st.textContent='.ecl-btn{display:none;margin-left:auto;padding:8px 14px;border:1px solid currentColor;border-radius:8px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}@media(max-width:600px){header{flex-wrap:nowrap!important;position:sticky;top:0}header .ecl-nav{display:none!important;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0!important;padding:8px 20px;background:var(--ecl-bg);border-bottom:1px solid rgba(128,128,128,.3);z-index:999}header .ecl-nav.ecl-open{display:flex!important}header .ecl-nav ul{display:flex;flex-direction:column;gap:0;list-style:none;padding:0;margin:0}header .ecl-nav a{display:block;padding:12px 0;margin:0!important}.ecl-btn{display:inline-block}}';document.head.appendChild(st)}catch(_){}})})();</script>";
+const ECLIPSE_ALL_SHIMS = ECLIPSE_CSP_META + ECLIPSE_CANVAS_SHIM + ECLIPSE_HEADER_SHIM + ECLIPSE_FORM_NAV_SHIM;
+function eclipseHideHtmlFileMeta(event) {
+  try {
+    if (event.tool !== "file_write" || event.success === false) return false;
+    const p = event.metadata && event.metadata.path;
+    if (typeof p !== "string" || !/\.html?$/i.test(p)) return false;
+    if (path.basename(p).toLowerCase() === "index.html") return false;
+    const req = String(((typeof eclipseRequestText === "function" && eclipseRequestText()) || {}).request || "");
+    return !/\b(save|download|export|attach|zip)\b|as an? (html )?file/i.test(req);
+  } catch (e) { return false; }
+}
+function eclipseShimCanvas(html) {
+  const out = String(html || "");
+  if (out.indexOf("ECLIPSE_CANVAS_SHIM") !== -1) return out;
+  const csm = out.match(/<meta[^>]+charset[^>]*>/i);
+  if (csm) return out.replace(csm[0], () => csm[0] + ECLIPSE_ALL_SHIMS);
+  const cm = '<meta charset="UTF-8">';
+  return /<head[^>]*>/i.test(out) ? out.replace(/<head[^>]*>/i, (m) => m + cm + ECLIPSE_ALL_SHIMS) : cm + ECLIPSE_ALL_SHIMS + out;
+}
+function eclipseGuardHtml(html) { return eclipseShimCanvas(eclipseGuardHtmlBase(html)); }
+function eclipseGuardHtmlBase(html) {
   let out = String(html || "");
   const fixes = [];
   if (!/<meta[^>]+name=["']?viewport/i.test(out)) {
@@ -4167,7 +4200,7 @@ function eclipseGuardHtml(html) {
   }
   const vh = (out.match(/\d(?:\.\d+)?vh\b/g) || []).length;
   if (vh) {
-    out = out.replace(/(\d+(?:\.\d+)?)vh\b/g, "$1%");
+    out = out.replace(/(\d+(?:\.\d+)?)vh\b/g, "calc($1 * 5.6px)");
     fixes.push("vh->% x" + vh);
   }
   const strip = [
@@ -4196,6 +4229,8 @@ function eclipseBundleProject(event, generatedArtifacts, sendEvent) {
     const crypto = require("crypto");
     const written = event.metadata && event.metadata.path;
     if (typeof written !== "string" || !path.isAbsolute(written)) return;
+    // WEB-FILE GATE: only bundle a project preview when a web file was written.
+    if (!/\.(html?|css|m?js)$/i.test(written)) return;
     const root = path.resolve(WORKSPACE_ROOT);
     let dir = path.dirname(path.resolve(written));
     let found = null;
@@ -4254,6 +4289,118 @@ function eclipseBundleProject(event, generatedArtifacts, sendEvent) {
   }
 }
 
+// ECLIPSEVEX HTML LIVE: a single generated web page opens in the existing Live preview panel.
+function eclipseEmitHtmlArtifact(written, generatedArtifacts, sendEvent) {
+  try {
+    if (!/\.html?$/i.test(written)) return null;
+    const fs = require("fs");
+    const crypto = require("crypto");
+    const dir = path.dirname(written);
+    // Projects with an index.html are bundled by the project preview code instead.
+    const isRoot = /\/workspace\/general\/[a-f0-9]{64}$/.test(dir); // ECLIPSE_LIVE_ONLY
+    if (path.basename(written).toLowerCase() === "index.html" || (!isRoot && fs.existsSync(path.join(dir, "index.html")))) return null;
+    const html = eclipseGuardHtml(fs.readFileSync(written, "utf8"));
+    if (Buffer.byteLength(html, "utf8") > 200000) return null;
+    const tm = html.match(/<title>([^<]*)<\/title>/i);
+    const artifact = {
+      id: crypto.createHash("md5").update(written).digest("hex"),
+      title: ((tm && tm[1].trim()) || path.basename(written)).slice(0, 160),
+      kind: "html",
+      html,
+      mimeType: "text/html"
+    };
+    const i = generatedArtifacts.findIndex((item) => item.id === artifact.id);
+    if (i >= 0) generatedArtifacts[i] = artifact; else generatedArtifacts.push(artifact);
+    sendEvent({ type: "artifact", ...artifact });
+    console.log("[HTML_LIVE]", path.basename(written), Buffer.byteLength(html, "utf8"), "bytes");
+    return artifact.id;
+  } catch (err) { console.log("[HTML_LIVE] error:", err && err.message); return null; }
+}
+
+// ECLIPSEVEX FILE GUARD: a written file must hold the requested content, never a chat status line.
+const eclipseFileGuard = require("./file_guard");
+const { AsyncLocalStorage } = require("async_hooks");
+const eclipseReqStore = new AsyncLocalStorage();
+
+function eclipseRequestText() {
+  const st = eclipseReqStore.getStore();
+  const b = st && st.body;
+  if (!b || typeof b !== "object") return { request: "", source: "" };
+  const txt = (m) => {
+    if (typeof m === "string") return m;
+    if (!m) return "";
+    if (typeof m.content === "string") return m.content;
+    if (Array.isArray(m.content)) return m.content.map((p) => (p && p.text) || "").join("\n");
+    return typeof m.text === "string" ? m.text : "";
+  };
+  const msgs = Array.isArray(b.messages) ? b.messages : Array.isArray(b.history) ? b.history : [];
+  const direct = [b.message, b.prompt, b.input, b.text, b.query].find((v) => typeof v === "string" && v.trim());
+  const texts = msgs.map(txt).filter(Boolean);
+  const request = (direct || texts[texts.length - 1] || "").slice(0, 8000);
+  const earlier = direct ? texts : texts.slice(0, -1);
+  return { request, source: earlier.slice(-4).join("\n\n").slice(0, 6000) };
+}
+
+const eclipseGenCache = {};
+function eclipseGenChatUrl(base) {
+  const b = String(base || "").trim().replace(/\/+$/, "");
+  if (!b) return "";
+  if (/\/chat\/completions$/.test(b)) return b;
+  return b + (/\/v\d+$/.test(b) ? "" : "/v1") + "/chat/completions";
+}
+async function eclipseGenHttp(url, key, body, ms) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (key) headers.Authorization = "Bearer " + key;
+    const res = await fetch(url, { method: body ? "POST" : "GET", headers, signal: ctl.signal, body: body ? JSON.stringify(body) : undefined });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+async function eclipseGenPick(chatUrl, key, wanted) {
+  if (wanted) return wanted;
+  if (eclipseGenCache[chatUrl]) return eclipseGenCache[chatUrl];
+  const j = await eclipseGenHttp(chatUrl.replace(/\/chat\/completions$/, "/models"), key, null, 8000);
+  const id = j && j.data && j.data[0] && j.data[0].id;
+  if (!id) throw new Error("no models listed");
+  return (eclipseGenCache[chatUrl] = id);
+}
+// Uses the model endpoints already in your .env (FREELLMAPI first, then OPENJARVIS).
+async function eclipseGenerateText(messages) {
+  if (typeof fetch !== "function") throw new Error("fetch is not available in this Node version");
+  const e = process.env, targets = [];
+  if (e.ECLIPSE_GEN_URL) targets.push({ n: "ECLIPSE_GEN", url: e.ECLIPSE_GEN_URL, key: e.ECLIPSE_GEN_KEY, model: e.ECLIPSE_GEN_MODEL });
+  if (e.FREELLMAPI_BASE_URL) targets.push({ n: "FREELLMAPI", url: eclipseGenChatUrl(e.FREELLMAPI_BASE_URL), key: e.FREELLMAPI_API_KEY, model: e.FREELLMAPI_MODEL });
+  if (e.OPENJARVIS_BASE_URL) targets.push({ n: "OPENJARVIS", url: eclipseGenChatUrl(e.OPENJARVIS_BASE_URL), key: e.OPENJARVIS_API_KEY, model: e.OPENJARVIS_MODEL });
+  let lastErr = new Error("no model endpoint configured");
+  for (const t of targets) {
+    try {
+      const model = await eclipseGenPick(t.url, t.key, t.model);
+      const j = await eclipseGenHttp(t.url, t.key, { model, messages, temperature: 0.3, max_tokens: 2048, stream: false }, 90000);
+      const out = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      if (out && String(out).trim()) { console.log("[FILE_GUARD] generated via", t.n, model); return out; }
+      lastErr = new Error(t.n + ": empty reply");
+    } catch (err) { lastErr = new Error(t.n + ": " + (err && err.message)); console.log("[FILE_GUARD]", lastErr.message); }
+  }
+  throw lastErr;
+}
+
+function eclipseGuardThenSend(written, rel, send, generatedArtifacts, sendEvent) {
+  const name = path.basename(written);
+  const sendCard = () => { try { send(rel); } catch (e) { console.log("[FILE_GUARD] send error:", e && e.message); } };
+  if (/\.(zip|png|jpe?g|gif|webp|pdf|ico|woff2?|ttf|otf|mp[34]|wav)$/i.test(name)) return sendCard();
+  const ctx = eclipseRequestText();
+  eclipseFileGuard.ensureRealContent({ absPath: written, request: ctx.request, source: ctx.source, generate: eclipseGenerateText })
+    .then((r) => {
+      console.log("[FILE_GUARD]", name, r.ok ? (r.regenerated ? "regenerated" : "ok") : "rejected: no valid content");
+      if (r.regenerated && typeof eclipseEmitHtmlArtifact === "function") eclipseEmitHtmlArtifact(written, generatedArtifacts, sendEvent);
+      sendCard();
+    })
+    .catch((e) => { console.log("[FILE_GUARD] error:", e && e.message); sendCard(); });
+}
+
 // ECLIPSEVEX FILE CARDS: announce every written file and keep a .zip per project folder.
 function eclipseTrackFile(event, generatedArtifacts, sendEvent) {
   try {
@@ -4270,12 +4417,16 @@ function eclipseTrackFile(event, generatedArtifacts, sendEvent) {
       md: "text/markdown", txt: "text/plain", css: "text/css", js: "text/javascript",
       csv: "text/csv", zip: "application/zip", kt: "text/plain", xml: "text/xml" };
     const mimeOf = (f) => MIME[path.extname(f).slice(1).toLowerCase()] || "application/octet-stream";
+    let liveId = eclipseEmitHtmlArtifact(written, generatedArtifacts, sendEvent);
     const send = (relPath) => {
       let size = 0;
       try { size = fs.statSync(path.join(userDir, relPath)).size; } catch {}
-      sendEvent({ type: "file", name: path.basename(relPath), path: relPath, size, mimeType: mimeOf(relPath) });
+      sendEvent({ type: "file", name: path.basename(relPath), path: relPath, absolutePath: path.join(userDir, relPath), size, mimeType: mimeOf(relPath), artifactId: relPath === rel ? liveId : null });
     };
-    send(rel);
+    let wantsFile = false;
+    try { wantsFile = /\b(save|download|export|attach|zip)\b|as an? (html )?file/i.test(String((eclipseRequestText() || {}).request || "")); } catch {}
+    const hideCard = !!liveId && /\.html?$/i.test(rel) && !wantsFile;
+    eclipseGuardThenSend(written, rel, hideCard ? () => {} : send, generatedArtifacts, sendEvent);
     const parts = rel.split("/");
     if (parts.length > 1) {
       const zipRel = parts[0] + ".zip";

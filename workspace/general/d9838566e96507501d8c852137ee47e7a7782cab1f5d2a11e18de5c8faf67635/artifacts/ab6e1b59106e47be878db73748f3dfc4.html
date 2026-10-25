@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eclipsevex AI — Enterprise Intelligence</title>
+<style>
+  :root {
+    --void: #06050d;
+    --ink: #0d0b18;
+    --corona: #ffe3ae;
+    --ember: #ff8a3d;
+    --halo: #7a5cff;
+    --text: #ece8f5;
+    --muted: #a39bb8;
+    --border: rgba(255, 227, 174, 0.12);
+    --header-height: 72px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--void);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100svh;
+  }
+
+  /* Fixed Header */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    background-color: rgba(6, 5, 13, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 1000;
+  }
+
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .logo-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, var(--corona), var(--ember));
+    box-shadow: 0 0 12px rgba(255, 138, 61, 0.4);
+  }
+
+  .logo-text {
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    font-size: 1.1rem;
+  }
+
+  .logo-text span {
+    color: var(--ember);
+    font-size: 0.8rem;
+    margin-left: 4px;
+    border: 1px solid rgba(255, 138, 61, 0.3);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+  }
+
+  nav a:hover, nav a:focus {
+    color: var(--text);
+  }
+
+  .nav-cta {
+    background: linear-gradient(135deg, var(--halo), var(--ember));
+    color: var(--void);
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: opacity 0.2s ease;
+  }
+
+  .nav-cta:hover {
+    opacity: 0.9;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  /* Hero Section */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    padding-top: var(--header-height);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-left: 24px;
+    padding-right: 24px;
+    overflow: hidden;
+  }
+
+  #eclipse-canvas {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    height: calc(100svh - var(--header-height));
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.85;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    background: radial-gradient(circle at center, rgba(6, 5, 13, 0.75) 0%, rgba(6, 5, 13, 0.3) 70%, transparent 100%);
+    border-radius: 24px;
+  }
+
+  .hero h1 {
+    font-size.clamp: 2.5rem, 5vw, 4.5rem;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--muted);
+    margin-bottom: 32px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--text);
+    color: var(--void);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--corona);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--corona);
+    background: rgba(255, 227, 174, 0.05);
+  }
+
+  /* Hairline Sections */
+  .section {
+    padding: 120px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 80px auto;
+  }
+
+  .section-header h2 {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-header p {
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+
+  /* Product Layers */
+  .layers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 48px;
+  }
+
+  .layer-item {
+    background: var(--ink);
+    border: 1px solid var(--border);
+    padding: 40px;
+    border-radius: 16px;
+    position: relative;
+    transition: border-color 0.3s ease;
+  }
+
+  .layer-item:hover {
+    border-color: rgba(255, 227, 174, 0.3);
+  }
+
+  .layer-number {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ember);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .layer-item h3 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .layer-item p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Proof Numbers */
+  .proof-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 32px;
+    text-align: center;
+    padding: 80px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-top: 1px solid var(--border);
+  }
+
+  .proof-card {
+    padding: 32px;
+  }
+
+  .proof-number {
+    font-size: clamp(3rem, 5vw, 4rem);
+    font-weight: 800;
+    color: var(--corona);
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .proof-label {
+    color: var(--muted);
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* CTA Section */
+  .cta-section {
+    text-align: center;
+    padding: 140px 24px;
+    border-top: 1px solid var(--border);
+    background: radial-gradient(circle at bottom, rgba(122, 92, 255, 0.08) 0%, transparent 60%);
+  }
+
+  .cta-section h2 {
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .cta-section p {
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto 40px auto;
+    font-size: 1.1rem;
+  }
+
+  .waitlist-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .waitlist-input {
+    flex: 1;
+    min-width: 260px;
+    background: var(--ink);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .waitlist-input:focus {
+    border-color: var(--halo);
+  }
+
+  .form-msg {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    min-height: 24px;
+  }
+
+  .form-msg.error {
+    color: #ff6b6b;
+  }
+
+  .form-msg.success {
+    color: var(--corona);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 600px) {
+    nav {
+      display: none;
+      position: absolute;
+      top: var(--header-height);
+      left: 0;
+      width: 100%;
+      background: var(--void);
+      flex-direction: column;
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      gap: 20px;
+    }
+
+    nav.active {
+      display: flex;
+    }
+
+    .mobile-menu-btn {
+      display: block;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <a href="#" class="logo-container">
+      <div class="logo-mark"></div>
+      <div class="logo-text">ECLIPSEVEX<span>AI</span></div>
+    </a>
+    <button class="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+    <nav>
+      <a href="#platform">Platform</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#proof">Proof</a>
+      <a href="#access" class="nav-cta">Request Access</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <canvas id="eclipse-canvas"></canvas>
+    <div class="hero-content">
+      <h1>Total enterprise intelligence</h1>
+      <p>Autonomous orchestration agents engineered for absolute precision, zero latency, and sovereign local execution.</p>
+      <div class="hero-actions">
+        <a href="#access" class="btn-primary">Request access</a>
+        <a href="#platform" class="btn-secondary">See the platform</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="platform" class="section">
+    <div class="section-header">
+      <h2>Three product layers</h2>
+      <p>Integrated architectural tiers built from the void up for mission-critical operations.</p>
+    </div>
+    <div class="layers-grid">
+      <div class="layer-item">
+        <span class="layer-number">Layer 01</span>
+        <h3>Cognitive Orchestration</h3>
+        <p>Dynamic agent routing and multi-step reasoning models designed to resolve complex enterprise workflows autonomously.</p>
+      </div>
+      <div class="layer-item">
+        <span class="layer-number">Layer 02</span>
+        <h3>Sovereign Infrastructure</h3>
+        <p>Encrypted local state machines and hardened execution nodes ensuring absolute data privacy and deterministic uptime.</p>
+      </div>
+      <div class="layer-item">
+        <span class="layer-number">Layer 03</span>
+        <h3>Adaptive Verification</h3>
+        <p>Continuous constraint checking and automated auditing safeguards that eliminate hallucination risks at scale.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="proof" class="proof-section">
+    <div class="proof-card">
+      <div class="proof-number" data-target="99.99">0%</div>
+      <div class="proof-label">Uptime SLA</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-number" data-target="12">0</div>
+      <div class="proof-label">Microsecond Routing</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-number" data-target="100">0%</div>
+      <div class="proof-label">Sovereign Isolation</div>
+    </div>
+  </section>
+
+  <section id="access" class="cta-section">
+    <h2>Secure your allocation</h2>
+    <p>Deploy ECLIPSEVEX AI across your private infrastructure today. Request early enterprise access.</p>
+    <form class="waitlist-form" id="waitlist-form" novalidate>
+      <input type="email" class="waitlist-input" placeholder="Enter corporate email" required aria-label="Email address">
+      <button type="submit" class="btn-primary">Request access</button>
+    </form>
+    <div class="form-msg" id="form-msg" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    <div>&copy; 2026 Eclipsevex AI. All rights reserved.</div>
+    <div>Calm. Exact. Confident.</div>
+  </footer>
+
+  <script>
+    // Mobile Navigation Toggle
+    const menuBtn = document.querySelector('.mobile-menu-btn');
+    const nav = document.querySelector('nav');
+    menuBtn.addEventListener('click', () => {
+      nav.classList.toggle('active');
+    });
+
+    // Close mobile nav on click
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => nav.classList.remove('active'));
+    });
+
+    // Canvas Total Solar Eclipse Animation
+    const canvas = document.getElementById('eclipse-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    let animationFrameId;
+    let isVisible = true;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.offsetWidth;
+      height = canvas.offsetHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousemove', (e) => {
+      if (prefersReducedMotion) return;
+      mouse.targetX = (e.clientX / window.innerWidth - 0.5) * 30;
+      mouse.targetY = (e.clientY / window.innerHeight - 0.5) * 30;
+    });
+
+    // Generate rays
+    const rays = [];
+    for (let i = 0; i < 150; i++) {
+      rays.push({
+        angle: (i / 150) * Math.PI * 2,
+        length: 80 + Math.random() * 140,
+        speed: 0.005 + Math.random() * 0.015,
+        width: 0.5 + Math.random() * 2,
+        alpha: 0.2 + Math.random() * 0.6
+      });
+    }
+
+    // Generate orbiting particles
+    const particles = [];
+    for (let i = 0; i < 100; i++) {
+      particles.push({
+        radius: 120 + Math.random() * 220,
+        angle: Math.random() * Math.PI * 2,
+        speed: (Math.random() - 0.5) * 0.008,
+        size: 1 + Math.random() * 2,
+        alpha: 0.1 + Math.random() * 0.7
+      });
+    }
+
+    let flareAngle = 0;
+    let time = 0;
+
+    function drawEclipse() {
+      if (!isVisible) return;
+
+      mouse.x += (mouse.targetX - mouse.x) * 0.05;
+      mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2 + mouse.x;
+      const cy = height / 2 + mouse.y;
+      const baseRadius = Math.min(width, height) * 0.18;
+
+      time += 0.03;
+      const coronaPulse = baseRadius + Math.sin(time) * 6;
+
+      // 1. Violet Halo Glow
+      const haloGrad = ctx.createRadialGradient(cx, cy, baseRadius * 0.8, cx, cy, baseRadius * 3.5);
+      haloGrad.addColorStop(0, 'rgba(122, 92, 255, 0.25)');
+      haloGrad.addColorStop(0.5, 'rgba(122, 92, 255, 0.08)');
+      haloGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = haloGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseRadius * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Amber Corona Glow
+      const coronaGrad = ctx.createRadialGradient(cx, cy, baseRadius * 0.9, cx, cy, coronaPulse * 1.8);
+      coronaGrad.addColorStop(0, 'rgba(255, 227, 174, 0.4)');
+      coronaGrad.addColorStop(0.4, 'rgba(255, 138, 61, 0.2)');
+      coronaGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = coronaGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coronaPulse * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Shimmering Rays
+      ctx.save();
+      ctx.translate(cx, cy);
+      rays.forEach(ray => {
+        if (!prefersReducedMotion) ray.angle += ray.speed * 0.2;
+        const currentLen = ray.length + Math.sin(time * 2 + ray.angle) * 15;
+        const x1 = Math.cos(ray.angle) * baseRadius;
+        const y1 = Math.sin(ray.angle) * baseRadius;
+        const x2 = Math.cos(ray.angle) * (baseRadius + currentLen);
+        const y2 = Math.sin(ray.angle) * (baseRadius + currentLen);
+
+        const rayGrad = ctx.createLinearGradient(x1, y1, x2, y2);
+        rayGrad.addColorStop(0, 'rgba(255, 227, 174, ' + ray.alpha + ')');
+        rayGrad.addColorStop(1, 'transparent');
+
+        ctx.strokeStyle = rayGrad;
+        ctx.lineWidth = ray.width;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 4. Orbiting Gold Particles
+      ctx.save();
+      ctx.translate(cx, cy);
+      particles.forEach(p => {
+        if (!prefersReducedMotion) p.angle += p.speed;
+        const px = Math.cos(p.angle) * p.radius;
+        const py = Math.sin(p.angle) * (p.radius * 0.6); // elliptic orbit
+        ctx.fillStyle = 'rgba(255, 227, 174, ' + p.alpha + ')';
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // 5. Pure Black Disc with Thin Gold Edge
+      ctx.fillStyle = '#06050d';
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 227, 174, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 6. Diamond-Ring Flare
+      if (!prefersReducedMotion) flareAngle += 0.01;
+      const fx = cx + Math.cos(flareAngle) * baseRadius;
+      const fy = cy + Math.sin(flareAngle) * baseRadius;
+      const flareGrad = ctx.createRadialGradient(fx, fy, 2, fx, fy, 40);
+      flareGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      flareGrad.addColorStop(0.3, 'rgba(255, 227, 174, 0.8)');
+      flareGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = flareGrad;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 40, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!prefersReducedMotion) {
+        animationFrameId = requestAnimationFrame(drawEclipse);
+      }
+    }
+
+    if (prefersReducedMotion) {
+      drawEclipse();
+    } else {
+      animationFrameId = requestAnimationFrame(drawEclipse);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        isVisible = false;
+        cancelAnimationFrame(animationFrameId);
+      } else {
+        isVisible = true;
+        if (!prefersReducedMotion) {
+          animationFrameId = requestAnimationFrame(drawEclipse);
+        }
+      }
+    });
+
+    // IntersectionObserver for Proof Count-Up
+    const proofNumbers = document.querySelectorAll('.proof-number');
+    let counted = false;
+
+    const countObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !counted) {
+          counted = true;
+          proofNumbers.forEach(el => {
+            const target = parseFloat(el.getAttribute('data-target'));
+            const isDecimal = target % 1 !== 0;
+            let current = 0;
+            const duration = 2000;
+            const stepTime = 20;
+            const steps = duration / stepTime;
+            const increment = target / steps;
+
+            const timer = setInterval(() => {
+              current += increment;
+              if (current >= target) {
+                current = target;
+                clearInterval(timer);
+              }
+              el.textContent = isDecimal ? current.toFixed(2) + '%' : Math.round(current) + (target === 100 ? '%' : '');
+            }, stepTime);
+          });
+        }
+      });
+    }, { threshold: 0.5 });
+
+    const proofSection = document.getElementById('proof');
+    if (proofSection) countObserver.observe(proofSection);
+
+    // Waitlist Form Validation
+    const form = document.getElementById('waitlist-form');
+    const input = form.querySelector('.waitlist-input');
+    const msg = document.getElementById('form-msg');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      msg.className = 'form-msg';
+
+      const email = input.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!email) {
+        msg.textContent = 'Please enter your corporate email address.';
+        msg.classList.add('error');
+        input.focus();
+        return;
+      }
+
+      if (!emailRegex.test(email)) {
+        msg.textContent = 'Please enter a valid email address.';
+        msg.classList.add('error');
+        input.focus();
+        return;
+      }
+
+      msg.textContent = 'Access request received. Our team will review your allocation.';
+      msg.classList.add('success');
+      input.value = '';
+    });
+  </script>
+</body>
+</html>

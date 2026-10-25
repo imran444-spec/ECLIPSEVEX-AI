@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX Stream View</title>
+<style>
+  :root {
+    --bg-color: #0b0f19;
+    --card-bg: #121826;
+    --card-border: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent: #38bdf8;
+    --accent-glow: rgba(56, 189, 248, 0.15);
+    --success: #34d399;
+    --error: #f87171;
+    --warning: #fbbf24;
+    --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-stack);
+    min-height: 100vh;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 24px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--card-border);
+    padding-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .meta-badge {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    background: var(--card-bg);
+    padding: 4px 8px;
+    border-radius: 9999px;
+    border: 1px solid var(--card-border);
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+
+  .status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .dot.pulse {
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+
+  .dot.success { background-color: var(--success); box-shadow: 0 0 8px var(--success); }
+  .dot.error { background-color: var(--error); box-shadow: 0 0 8px var(--error); }
+  .dot.warning { background-color: var(--warning); box-shadow: 0 0 8px var(--warning); }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.95); opacity: 0.6; }
+    50% { transform: scale(1.25); opacity: 1; }
+  }
+
+  .token-count {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  /* Chat Stream Output */
+  .stream-viewport {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 14px;
+    flex-grow: 1;
+    min-height: 220px;
+    max-height: 380px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    scroll-behavior: smooth;
+  }
+
+  /* Tool Chips Area */
+  .tools-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tool-chip {
+    background: rgba(30, 41, 59, 0.5);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .tool-chip:hover {
+    background: rgba(30, 41, 59, 0.8);
+  }
+
+  .tool-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tool-name-area {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: monospace;
+    color: var(--accent);
+  }
+
+  .tool-status-icon {
+    font-size: 0.85rem;
+  }
+
+  .tool-details {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    border-top: 1px dashed var(--card-border);
+    padding-top: 4px;
+    display: none;
+    word-break: break-all;
+  }
+
+  .tool-chip.expanded .tool-details {
+    display: block;
+  }
+
+  /* Response Text */
+  .response-text-wrap {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 6px;
+    height: 14px;
+    background-color: var(--accent);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 1s infinite;
+  }
+
+  .cursor.hidden {
+    display: none;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Controls / Buttons */
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn {
+    background: var(--card-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--card-border);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: var(--accent);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0b0f19;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #0ea5e9;
+  }
+
+  .full-width {
+    grid-column: span 2;
+  }
+
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--card-border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>ECLIPSEVEX Stream</h1>
+    <span class="meta-badge" id="env-badge">Live Endpoint</span>
+  </header>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-indicator">
+      <span class="dot pulse" id="status-dot"></span>
+      <span id="status-text" aria-live="polite">Ready</span>
+    </div>
+    <div class="token-count" id="token-display">Tokens: 0</div>
+  </div>
+
+  <!-- Stream Viewport -->
+  <div class="stream-viewport" id="viewport">
+    <div class="tools-container" id="tools-container"></div>
+    <div class="response-text-wrap">
+      <span id="response-text"></span><span class="cursor hidden" id="cursor"></span>
+    </div>
+  </div>
+
+  <!-- Action Controls -->
+  <div class="controls">
+    <button class="btn btn-primary" id="btn-start" onclick="startStream()">Start Stream</button>
+    <button class="btn" id="btn-demo" onclick="startDemo()">Run Demo</button>
+    <button class="btn full-width" id="btn-stop" onclick="stopStream()" disabled>Stop</button>
+  </div>
+</div>
+
+<script>
+  // Configuration constant for backend URL
+  const CONFIG = {
+    STREAM_URL: 'http://localhost:3000/chat/stream'
+  };
+
+  let abortController = null;
+  let isRunning = false;
+  let userScrolledAway = false;
+  let textBuffer = '';
+  let rafPending = false;
+  let toolMap = new Map();
+
+  const viewport = document.getElementById('viewport');
+  const statusDot = document.getElementById('status-dot');
+  const statusText = document.getElementById('status-text');
+  const tokenDisplay = document.getElementById('token-display');
+  const responseText = document.getElementById('response-text');
+  const cursor = document.getElementById('cursor');
+  const toolsContainer = document.getElementById('tools-container');
+  const btnStart = document.getElementById('btn-start');
+  const btnDemo = document.getElementById('btn-demo');
+  const btnStop = document.getElementById('btn-stop');
+
+  // Track scroll position to respect auto-scroll rules
+  viewport.addEventListener('scroll', () => {
+    const threshold = 20;
+    const isAtBottom = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= threshold;
+    userScrolledAway = !isAtBottom;
+  });
+
+  function scrollToBottomIfNeeded() {
+    if (!userScrolledAway) {
+      viewport.scrollTop = viewport.scrollHeight;
+    }
+  }
+
+  function setStatus(text, state = 'pulse') {
+    statusText.textContent = text;
+    statusDot.className = 'dot ' + state;
+  }
+
+  function flushText() {
+    if (textBuffer) {
+      responseText.textContent += textBuffer;
+      textBuffer = '';
+      scrollToBottomIfNeeded();
+    }
+    rafPending = false;
+  }
+
+  function appendTextDelta(delta) {
+    textBuffer += delta;
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(flushText);
+    }
+  }
+
+  function resetState() {
+    if (abortController) {
+      abortController.abort();
+      abortController = null;
+    }
+    isRunning = false;
+    textBuffer = '';
+    rafPending = false;
+    toolMap.clear();
+    toolsContainer.innerHTML = '';
+    responseText.textContent = '';
+    cursor.classList.add('hidden');
+    tokenDisplay.textContent = 'Tokens: 0';
+    btnStart.disabled = false;
+    btnDemo.disabled = false;
+    btnStop.disabled = true;
+  }
+
+  function stopStream() {
+    if (abortController) {
+      abortController.abort();
+      abortController = null;
+    }
+    isRunning = false;
+    cursor.classList.add('hidden');
+    setStatus('Stopped by user', 'warning');
+    btnStart.disabled = false;
+    btnDemo.disabled = false;
+    btnStop.disabled = true;
+  }
+
+  // Real fetch() with ReadableStream reader for POST SSE
+  async function startStream() {
+    resetState();
+    isRunning = true;
+    btnStart.disabled = true;
+    btnDemo.disabled = true;
+    btnStop.disabled = false;
+    cursor.classList.remove('hidden');
+    setStatus('Connecting…', 'pulse');
+
+    abortController = new AbortController();
+
+    try {
+      const response = await fetch(CONFIG.STREAM_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          conversationId: 'client-' + Date.now(),
+          messages: [{ role: 'user', content: 'Build an HTML dashboard' }]
+        }),
+        signal: abortController.signal
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      setStatus('Thinking…', 'pulse');
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop(); // Keep incomplete chunk
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith(':')) continue; // skip comments or empty lines
+
+          if (trimmed.startsWith('data:')) {
+            try {
+              const jsonStr = trimmed.substring(5).trim();
+              const event = JSON.parse(jsonStr);
+              handleEvent(event);
+            } catch (e) {
+              console.error('Failed to parse SSE JSON:', e);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      setStatus('Error: ' + err.message, 'error');
+      cursor.classList.add('hidden');
+      btnStart.disabled = false;
+      btnDemo.disabled = false;
+      btnStop.disabled = true;
+      isRunning = false;
+    }
+  }
+
+  function handleEvent(event) {
+    const { type } = event;
+
+    switch (type) {
+      case 'message_start':
+        setStatus('Writing…', 'pulse');
+        break;
+
+      case 'text_delta':
+        setStatus('Writing…', 'pulse');
+        appendTextDelta(event.text);
+        break;
+
+      case 'tool_start':
+        setStatus(`Using ${event.name}…`, 'pulse');
+        upsertToolChip(event.id, event.name, event.args, '<div class="spinner"></div>', 'Running...');
+        break;
+
+      case 'tool_progress':
+        updateToolChipNote(event.id, event.note);
+        break;
+
+      case 'tool_end':
+        if (event.ok) {
+          updateToolChipResult(event.id, '✓', `${event.summary} (${event.ms}ms)`, 'success');
+        } else {
+          updateToolChipResult(event.id, '✕', `Error: ${event.summary} (${event.ms}ms)`, 'error');
+        }
+        setStatus('Writing…', 'pulse');
+        break;
+
+      case 'retry':
+        setStatus(`Reconnecting, attempt ${event.attempt} of ${event.max}…`, 'warning');
+        break;
+
+      case 'error':
+        setStatus(`Error [${event.code}]: ${event.message}`, 'error');
+        cursor.classList.add('hidden');
+        isRunning = false;
+        btnStart.disabled = false;
+        btnDemo.disabled = false;
+        btnStop.disabled = true;
+        break;
+
+      case 'done':
+        flushText();
+        setStatus('Done', 'success');
+        cursor.classList.add('hidden');
+        tokenDisplay.textContent = `Tokens: ${event.tokens || 0}`;
+        isRunning = false;
+        btnStart.disabled = false;
+        btnDemo.disabled = false;
+        btnStop.disabled = true;
+        break;
+    }
+  }
+
+  // Tool chip DOM helpers with in-place updates and expansion toggle
+  function upsertToolChip(id, name, args, iconHtml, detailText) {
+    let chip = document.getElementById(`tool-${id}`);
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.id = `tool-${id}`;
+      chip.className = 'tool-chip';
+      chip.onclick = () => chip.classList.toggle('expanded');
+      chip.innerHTML = `
+        <div class="tool-header">
+          <div class="tool-name-area">
+            <span class="tool-status-icon" id="tool-icon-${id}">${iconHtml}</span>
+            <span>${name}</span>
+          </div>
+          <span style="font-size:0.7rem; color:var(--text-secondary)">Details ▾</span>
+        </div>
+        <div class="tool-details" id="tool-details-${id}">
+          Args: ${JSON.stringify(args)}<br>
+          <span id="tool-note-${id}">${detailText}</span>
+        </div>
+      `;
+      toolsContainer.appendChild(chip);
+      scrollToBottomIfNeeded();
+    }
+  }
+
+  function updateToolChipNote(id, note) {
+    const noteEl = document.getElementById(`tool-note-${id}`);
+    if (noteEl) noteEl.textContent = note;
+  }
+
+  function updateToolChipResult(id, iconChar, summaryText, statusClass) {
+    const iconEl = document.getElementById(`tool-icon-${id}`);
+    const noteEl = document.getElementById(`tool-note-${id}`);
+    if (iconEl) {
+      iconEl.innerHTML = `<span style="color: var(--${statusClass === 'success' ? 'success' : 'error'})">${iconChar}</span>`;
+    }
+    if (noteEl) {
+      noteEl.textContent = summaryText;
+    }
+  }
+
+  // Local scripted demo runner so it works without backend
+  async function startDemo() {
+    resetState();
+    isRunning = true;
+    btnStart.disabled = true;
+    btnDemo.disabled = true;
+    btnStop.disabled = false;
+    cursor.classList.remove('hidden');
+
+    const demoEvents = [
+      { type: 'message_start', messageId: 'demo_1' },
+      { type: 'text_delta', text: 'Analyzing your request and preparing the workspace...\n' },
+      { type: 'tool_start', id: 't1', name: 'render_html', args: { title: 'Analytics Dashboard' } },
+      { type: 'tool_progress', id: 't1', note: 'Validating HTML structure...' },
+      { type: 'tool_progress', id: 't1', note: 'Rendering live artifact in workspace...' },
+      { type: 'tool_end', id: 't1', ok: true, summary: 'Successfully rendered artifact "Analytics Dashboard" (a8f2c1)', ms: 240 },
+      { type: 'text_delta', text: 'Here is your generated dashboard. All components have been structured successfully.' },
+      { type: 'done', finishReason: 'stop', tokens: 84 }
+    ];
+
+    for (const ev of demoEvents) {
+      if (!isRunning) break;
+      await new Promise(r => setTimeout(r, 600));
+      handleEvent(ev);
+    }
+  }
+</script>
+
+</body>
+</html>

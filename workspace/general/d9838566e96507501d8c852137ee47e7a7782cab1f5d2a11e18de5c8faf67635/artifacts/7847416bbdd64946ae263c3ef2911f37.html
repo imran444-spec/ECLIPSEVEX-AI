@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECLIPSEVEX Console</title>
+<style>
+  :root {
+    --bg: #05060A;
+    --surface: rgba(255, 255, 255, 0.035);
+    --surface-hover: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #EAF0FF;
+    --text-dim: #94A3B8;
+    --amber: #FFB547;
+    --violet: #8B5CF6;
+    --cyan: #22D3EE;
+    --red: #EF4444;
+    --green: #10B981;
+    --radius: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .eclipse-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 10px rgba(255, 181, 71, 0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .eclipse-icon::after {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .header-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  button:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  button.active { background: var(--amber); color: var(--bg); border-color: var(--amber); }
+
+  /* Stat tiles */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s ease;
+  }
+  .stat-card.flash {
+    background: rgba(255, 181, 71, 0.12);
+    border-color: rgba(255, 181, 71, 0.3);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--text);
+  }
+
+  /* Chart section */
+  .chart-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  canvas {
+    width: 100%;
+    height: 90px;
+    display: block;
+    border-radius: 6px;
+  }
+
+  /* Runs section */
+  .runs-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .runs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .runs-title {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .filters {
+    display: flex;
+    gap: 4px;
+  }
+  .filter-btn {
+    padding: 3px 8px;
+    font-size: 10px;
+    border-radius: 6px;
+  }
+  .filter-btn.active {
+    background: var(--cyan);
+    color: var(--bg);
+    border-color: var(--cyan);
+  }
+
+  .runs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .run-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+    animation: slideDown 0.3s ease forwards;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .run-item:hover { background: var(--surface-hover); }
+  .run-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .run-name {
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .run-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .run-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .pill {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pill.running { background: rgba(34, 211, 238, 0.15); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.3); }
+  .pill.done { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+  .pill.failed { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  .run-details {
+    font-size: 11px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+    display: none;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .run-item.expanded .run-details { display: flex; }
+  .step-row {
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="eclipse-icon"></div>
+      <span>ECLIPSEVEX Console</span>
+    </div>
+    <div class="header-controls">
+      <button id="pause-btn" aria-label="Pause simulation">Pause</button>
+    </div>
+  </header>
+
+  <!-- Top row: 3 stat tiles -->
+  <div class="stats-grid">
+    <div class="stat-card" id="card-req">
+      <div class="stat-label">Requests</div>
+      <div class="stat-value" id="val-req">1,248</div>
+    </div>
+    <div class="stat-card" id="card-lat">
+      <div class="stat-label">Avg Latency</div>
+      <div class="stat-value" id="val-lat">342ms</div>
+    </div>
+    <div class="stat-card" id="card-succ">
+      <div class="stat-label">Success Rate</div>
+      <div class="stat-value" id="val-succ">99.4%</div>
+    </div>
+  </div>
+
+  <!-- Live Line Chart -->
+  <div class="chart-section">
+    <div class="chart-header">
+      <span>Throughput (Req/min)</span>
+      <span id="chart-peak">Peak: 84</span>
+    </div>
+    <canvas id="chartCanvas"></canvas>
+  </div>
+
+  <!-- Recent Runs -->
+  <div class="runs-section">
+    <div class="runs-header">
+      <div class="runs-title">Recent Runs</div>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="running">Running</button>
+        <button class="filter-btn" data-filter="done">Done</button>
+        <button class="filter-btn" data-filter="failed">Failed</button>
+      </div>
+    </div>
+    <div class="runs-list" id="runsList">
+      <!-- Injected runs -->
+    </div>
+  </div>
+
+<script>
+(function() {
+  // State variables
+  let stats = { requests: 1248, latency: 342, success: 99.4 };
+  let runs = [
+    { id: 1, name: "Generate React Dashboard", status: "done", ms: 420, steps: ["Parsing prompt (45ms)", "Routing model (12ms)", "Streaming HTML (363ms)"] },
+    { id: 2, name: "Voice Synthesis Stream", status: "running", ms: 180, steps: ["Initializing audio buffer (50ms)", "Neural inference (130ms)"] },
+    { id: 3, name: "Multi-Model Router Query", status: "failed", ms: 1250, steps: ["Primary endpoint timeout (1000ms)", "Fallback failed"] },
+    { id: 4, name: "Code Completion Worker", status: "done", ms: 290, steps: ["Tokenizing context (30ms)", "Generating AST (260ms)"] }
+  ];
+  let currentFilter = "all";
+  let isPaused = false;
+  let chartData = Array.from({length: 30}, () => Math.floor(Math.random() * 40) + 40);
+
+  // DOM elements
+  const valReq = document.getElementById("val-req");
+  const valLat = document.getElementById("val-lat");
+  const valSucc = document.getElementById("val-succ");
+  const cardReq = document.getElementById("card-req");
+  const cardLat = document.getElementById("card-lat");
+  const cardSucc = document.getElementById("card-succ");
+  const runsList = document.getElementById("runsList");
+  const pauseBtn = document.getElementById("pause-btn");
+  const canvas = document.getElementById("chartCanvas");
+  const ctx = canvas.getContext("2d");
+
+  // Flash helper
+  function flashCard(card) {
+    card.classList.add("flash");
+    setTimeout(() => card.classList.remove("flash"), 400);
+  }
+
+  // Update stats UI
+  function updateStatsUI(newStats, changed) {
+    if (changed.requests) { valReq.textContent = newStats.requests.toLocaleString(); flashCard(cardReq); }
+    if (changed.latency) { valLat.textContent = newStats.latency + "ms"; flashCard(cardLat); }
+    if (changed.success) { valSucc.textContent = newStats.success.toFixed(1) + "%"; flashCard(cardSucc); }
+  }
+
+  // Render runs
+  function renderRuns() {
+    const filtered = runs.filter(r => currentFilter === "all" || r.status === currentFilter);
+    runsList.innerHTML = "";
+    filtered.slice(0, 8).forEach(r => {
+      const div = document.createElement("div");
+      div.className = `run-item ${r.expanded ? "expanded" : ""}`;
+      div.innerHTML = `
+        <div class="run-main">
+          <span class="run-name">${escapeHtml(r.name)}</span>
+          <div class="run-meta">
+            <span class="run-time">${r.ms}ms</span>
+            <span class="pill ${r.status}">${r.status}</span>
+          </div>
+        </div>
+        <div class="run-details">
+          ${(r.steps || ["Started", "Processing", "Completed"]).map(s => `<div class="step-row"><span>${escapeHtml(s)}</span></div>`).join('')}
+        </div>
+      `;
+      div.addEventListener("click", () => {
+        r.expanded = !r.expanded;
+        div.classList.toggle("expanded", r.expanded);
+      });
+      runsList.appendChild(div);
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Chart rendering with devicePixelRatio and amber gradient fill
+  function drawChart() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== rect.width * dpr || canvas.height !== rect.height * dpr) {
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+    }
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    const w = rect.width;
+    const h = rect.height;
+    const maxVal = Math.max(...chartData, 100);
+    const stepX = w / (chartData.length - 1);
+
+    // Gradient fill
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "rgba(255, 181, 71, 0.25)");
+    grad.addColorStop(1, "rgba(255, 181, 71, 0)");
+
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    chartData.forEach((val, i) => {
+      const x = i * stepX;
+      const y = h - (val / maxVal) * (h - 10) - 5;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line stroke
+    ctx.beginPath();
+    chartData.forEach((val, i) => {
+      const x = i * stepX;
+      const y = h - (val / maxVal) * (h - 10) - 5;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = "#FFB547";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Moving "now" marker at end
+    const lastX = w;
+    const lastY = h - (chartData[chartData.length - 1] / maxVal) * (h - 10) - 5;
+    ctx.beginPath();
+    ctx.arc(lastX - 2, lastY, 4, 0, Math.PI * 2);
+    ctx.fillStyle = "#22D3EE";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // Simulation loop every 1.5s
+  setInterval(() => {
+    if (isPaused) return;
+
+    // Simulate new data
+    const newReq = stats.requests + Math.floor(Math.random() * 5) + 1;
+    const newLat = Math.floor(320 + Math.random() * 50);
+    const newSucc = Number((99.0 + Math.random() * 0.8).toFixed(1));
+
+    const changed = {
+      requests: newReq !== stats.requests,
+      latency: newLat !== stats.latency,
+      success: newSucc !== stats.success
+    };
+
+    stats = { requests: newReq, latency: newLat, success: newSucc };
+    updateStatsUI(stats, changed);
+
+    // Push new chart point
+    chartData.shift();
+    chartData.push(Math.floor(Math.random() * 50) + 35);
+    drawChart();
+
+    // Occasionally push a run
+    if (Math.random() > 0.4) {
+      const names = ["Analyze Image Asset", "Build Landing Page", "Stream LLM Completion", "Vector Search Indexing", "Route Request"];
+      const statuses = ["done", "running", "failed"];
+      const status = statuses[Math.floor(Math.random() * statuses.length)];
+      const name = names[Math.floor(Math.random() * names.length)];
+      const ms = Math.floor(100 + Math.random() * 800);
+      
+      runs.unshift({
+        id: Date.now(),
+        name,
+        status,
+        ms,
+        steps: ["Queue received", "Execution started", status === "failed" ? "Error in worker" : "Completed successfully"]
+      });
+      if (runs.length > 15) runs.pop();
+      renderRuns();
+    }
+  }, 1500);
+
+  // Pause button handler
+  pauseBtn.addEventListener("click", () => {
+    isPaused = !isPaused;
+    pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+    pauseBtn.classList.toggle("active", isPaused);
+  });
+
+  // Filter buttons handler
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      currentFilter = e.target.getAttribute("data-filter");
+      renderRuns();
+    });
+  });
+
+  // Expose API on window.eclipse
+  window.eclipse = window.eclipse || {};
+  window.eclipse.pushRun = function(run) {
+    runs.unshift({
+      id: Date.now(),
+      name: run.name || "Custom Run",
+      status: run.status || "done",
+      ms: run.ms || 200,
+      steps: run.steps || ["Queued", "Executed"]
+    });
+    if (runs.length > 15) runs.pop();
+    renderRuns();
+  };
+
+  window.eclipse.setStats = function(newStats) {
+    const changed = {
+      requests: newStats.requests !== undefined && newStats.requests !== stats.requests,
+      latency: newStats.latency !== undefined && newStats.latency !== stats.latency,
+      success: newStats.success !== undefined && newStats.success !== stats.success
+    };
+    if (newStats.requests !== undefined) stats.requests = newStats.requests;
+    if (newStats.latency !== undefined) stats.latency = newStats.latency;
+    if (newStats.success !== undefined) stats.success = newStats.success;
+    updateStatsUI(stats, changed);
+  };
+
+  // Initial render
+  renderRuns();
+  drawChart();
+  window.addEventListener("resize", drawChart);
+
+})();
+</script>
+</body>
+</html>

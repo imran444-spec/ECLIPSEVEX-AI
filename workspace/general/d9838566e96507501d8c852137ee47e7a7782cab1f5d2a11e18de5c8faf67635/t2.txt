@@ -1,0 +1,10 @@
+Fruit List
+==========
+Date: 25-10-2026
+
+- Apple
+- Banana
+- Mango
+
+---
+End of file

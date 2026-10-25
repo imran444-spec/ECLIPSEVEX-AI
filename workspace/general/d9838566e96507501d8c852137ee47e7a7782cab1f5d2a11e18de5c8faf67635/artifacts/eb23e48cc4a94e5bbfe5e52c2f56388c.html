@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI Premium Functions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 20px 16px;
+    min-height: 100vh;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  header p {
+    font-size: 0.875rem;
+    color: #94a3b8;
+  }
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    color: #38bdf8;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card p {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .btn {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #fff;
+    border: none;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    transition: opacity 0.2s;
+  }
+  .btn:active {
+    opacity: 0.85;
+  }
+  .output-box {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: #38bdf8;
+    min-height: 40px;
+    word-break: break-word;
+    overflow-x: auto;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #22c55e;
+    border-radius: 50%;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>ECLIPSEVEX Premium</h1>
+    <p><span class="status-dot"></span>Live Interactive Engine Active</p>
+  </header>
+
+  <div class="card">
+    <h2>⚡ Neural Synthesis</h2>
+    <p>Simulate high-speed neural stream processing via Termux & OpenJarvis orchestrator.</p>
+    <button class="btn" onclick="runNeuralStream()">Execute Synthesis</button>
+    <div id="neural-output" class="output-box">Ready for execution...</div>
+  </div>
+
+  <div class="card">
+    <h2>🔒 Quantum Encryption</h2>
+    <p>Generate cryptographic verification keys and secure session tokens instantly.</p>
+    <button class="btn" onclick="generateToken()">Generate Secure Token</button>
+    <div id="token-output" class="output-box">No token generated.</div>
+  </div>
+
+  <div class="card">
+    <h2>📊 Diagnostic Suite</h2>
+    <p>Run simulated system health checks on local node infrastructure.</p>
+    <button class="btn" onclick="runDiagnostics()">Run Diagnostics</button>
+    <div id="diag-output" class="output-box">System idle.</div>
+  </div>
+
+<script>
+  function runNeuralStream() {
+    const box = document.getElementById('neural-output');
+    box.innerText = 'Connecting to local Termux backend...';
+    setTimeout(() => {
+      box.innerText = 'Routing intent -> OpenJarvis orchestrator...';
+    }, 600);
+    setTimeout(() => {
+      box.innerText = 'Success! Neural stream synchronized (Latency: 14ms).';
+    }, 1300);
+  }
+
+  function generateToken() {
+    const box = document.getElementById('token-output');
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    let token = 'EC-SEC-';
+    for (let i = 0; i < 24; i++) {
+      token += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    box.innerText = token;
+  }
+
+  function runDiagnostics() {
+    const box = document.getElementById('diag-output');
+    box.innerText = 'Checking memory pools & socket connections...';
+    setTimeout(() => {
+      box.innerText = 'CPU: Optimal | RAM: 1.2GB/4GB | Node.js: Active | Status: 100% Operational';
+    }, 800);
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECLIPSEVEX AI</title>
+<style>
+  :root {
+    --bg-color: #0b0f19;
+    --card-bg: #131c2e;
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --accent: #ffe3ae;
+    --accent-hover: #ffd490;
+    --border-color: rgba(255, 227, 174, 0.2);
+    --font-stack: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-stack);
+    margin: 0;
+    padding: 24px;
+    min-height: 100%;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 32px;
+    background-color: rgba(11, 15, 25, 0.95);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+
+  .menu-btn {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 40px 0;
+  }
+
+  .hero h1 {
+    font-size: 2.2rem;
+    margin-bottom: 16px;
+    color: var(--text-primary);
+    line-height: 1.2;
+  }
+
+  .hero p {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .btn {
+    display: inline-block;
+    background-color: var(--accent);
+    color: #111;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .section {
+    margin: 48px 0;
+  }
+
+  .section h2 {
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    color: var(--accent);
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  .card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95rem;
+  }
+
+  .stats-row:last-child {
+    border-bottom: none;
+  }
+
+  .stats-value {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  footer {
+    text-align: center;
+    padding: 32px 0 16px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 48px;
+  }
+
+  footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="container">
+  <header>
+    <div class="logo">ECLIPSEVEX AI</div>
+    <button class="menu-btn" onclick="alert('Menu clicked')">Menu</button>
+  </header>
+
+  <section class="hero">
+    <h1>Next-Generation Intelligent Automation</h1>
+    <p>Empowering workflows with adaptive artificial intelligence and real-time processing capabilities designed for modern environments.</p>
+    <a href="#contact" class="btn">Get Started</a>
+  </section>
+
+  <section class="section">
+    <h2>Core Capabilities</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Real-Time Processing
+        </h3>
+        <p>Instantaneous execution and responsive data streams optimized for high-speed operation.</p>
+      </div>
+      <div class="card">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+          Modular Architecture
+        </h3>
+        <p>Scalable framework design allowing seamless integration across diverse technical ecosystems.</p>
+      </div>
+      <div class="card">
+        <h3>
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Secure & Reliable
+        </h3>
+        <p>Built-in protective measures ensuring robust data privacy and dependable system uptime.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Design Targets</h2>
+    <div class="card">
+      <div class="stats-row">
+        <span>Response Latency Target</span>
+        <span class="stats-value" data-target="15" data-suffix="ms">0ms</span>
+      </div>
+      <div class="stats-row">
+        <span>System Availability Target</span>
+        <span class="stats-value" data-target="99.9" data-suffix="%">0%</span>
+      </div>
+      <div class="stats-row">
+        <span>Concurrent Stream Capacity</span>
+        <span class="stats-value" data-target="10000" data-suffix="+">0+</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <h2>Contact Us</h2>
+    <div class="card">
+      <p style="margin-bottom: 16px;">Reach out to our team to discuss integration opportunities or learn more about our platform.</p>
+      <a href="mailto:contact@eclipsevex.ai" class="btn">Email Us</a>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2026 ECLIPSEVEX AI. All rights reserved. | <a href="mailto:contact@eclipsevex.ai">[your email]</a></p>
+  </footer>
+</div>
+
+<script>
+  // Canvas particle animation
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let width, height;
+  let particles = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth * Math.min(window.devicePixelRatio, 2);
+    height = canvas.height = window.innerHeight * Math.min(window.devicePixelRatio, 2);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  const numParticles = 35;
+  for (let i = 0; i < numParticles; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.6,
+      vy: (Math.random() - 0.5) * 0.6,
+      radius: Math.random() * 2 + 1
+    });
+  }
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animate() {
+    try {
+      ctx.clearRect(0, 0, width, height);
+
+      if (!prefersReducedMotion) {
+        ctx.fillStyle = 'rgba(255, 227, 174, 0.15)';
+        ctx.strokeStyle = 'rgba(255, 227, 174, 0.05)';
+        ctx.lineWidth = 1;
+
+        for (let i = 0; i < particles.length; i++) {
+          let p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0) p.x = width;
+          if (p.x > width) p.x = 0;
+          if (p.y < 0) p.y = height;
+          if (p.y > height) p.y = 0;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0, p.radius), 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j++) {
+            let p2 = particles[j];
+            let dx = p.x - p2.x;
+            let dy = p.y - p2.y;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+    } catch (e) {
+      // Catch rendering errors safely
+    }
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(animate);
+
+  // IntersectionObserver for counting up numbers
+  const observerOptions = {
+    threshold: 0.2
+  };
+
+  const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const targetEl = entry.target;
+        const targetVal = parseFloat(targetEl.getAttribute('data-target'));
+        const suffix = targetEl.getAttribute('data-suffix') || '';
+        
+        let startTime = null;
+        const duration = 1500;
+
+        function step(timestamp) {
+          if (!startTime) startTime = timestamp;
+          let progress = Math.min((timestamp - startTime) / duration, 1);
+          let current = progress * targetVal;
+
+          if (targetVal % 1 !== 0) {
+            targetEl.textContent = current.toFixed(1) + suffix;
+          } else {
+            targetEl.textContent = Math.floor(current).toLocaleString() + suffix;
+          }
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            targetEl.textContent = (targetVal % 1 !== 0 ? targetVal.toFixed(1) : targetVal.toLocaleString()) + suffix;
+          }
+        }
+
+        requestAnimationFrame(step);
+        observer.unobserve(targetEl);
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.stats-value').forEach(el => {
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>

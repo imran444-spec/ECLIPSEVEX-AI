@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI</title>
+<style>
+  :root {
+    --bg-void: #06050d;
+    --bg-surface: #100f1c;
+    --bg-card: #18162b;
+    --corona-gold: #ffe3ae;
+    --ember-orange: #ff8a3d;
+    --halo-violet: #7a5cff;
+    --text-main: #f3f2f8;
+    --text-muted: #9e9cb8;
+    --border-color: rgba(255, 227, 174, 0.15);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-void);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 24px 16px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--bg-void);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+    color: var(--corona-gold);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--corona-gold) 0%, var(--ember-orange) 60%, transparent 100%);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 16px;
+    font-size: 0.9rem;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover {
+    color: var(--corona-gold);
+  }
+
+  .hero {
+    padding: 40px 0 30px;
+    text-align: center;
+  }
+
+  .hero h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--text-main) 30%, var(--corona-gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    overflow-wrap: anywhere;
+  }
+
+  .hero p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .btn-primary {
+    background-color: var(--corona-gold);
+    color: var(--bg-void);
+    border: none;
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .canvas-container {
+    width: 100%;
+    max-width: 320px;
+    height: 240px;
+    margin: 20px auto 30px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .section-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-main);
+  }
+
+  .features-section {
+    margin-top: 40px;
+  }
+
+  .feature-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .feature-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background-color: var(--bg-card);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--corona-gold);
+    border: 1px solid var(--border-color);
+  }
+
+  .feature-content h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-main);
+  }
+
+  .feature-content p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .stats-section {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .stat-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--corona-gold);
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .faq-section {
+    margin-top: 40px;
+  }
+
+  .faq-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .faq-question {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+
+  .faq-answer {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-section {
+    margin-top: 40px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px 16px;
+  }
+
+  .contact-section p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon"></div>
+      ECLIPSEVEX AI
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#stats">Targets</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Intelligence in Total Eclipse</h1>
+      <p>Advanced AI architecture connecting mobile agents, real-time tool orchestration, and decentralized execution.</p>
+      
+      <div class="canvas-container">
+        <canvas id="eclipseCanvas"></canvas>
+      </div>
+
+      <a href="#contact" class="btn-primary">Get Started</a>
+    </section>
+
+    <section id="features" class="features-section">
+      <h2 class="section-title">Core Capabilities</h2>
+      
+      <div class="feature-row">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="feature-content">
+          <h3>Real-Time Orchestration</h3>
+          <p>Seamless execution of multi-step tool calls, live streaming progress, and autonomous agent coordination.</p>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <div class="feature-content">
+          <h3>Local & Cloud Hybrid</h3>
+          <p>Built for Android & Termux environments with robust cloud model fallbacks and secure state management.</p>
+        </div>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="feature-content">
+          <h3>Interactive Artifacts</h3>
+          <p>Render live HTML widgets, dashboards, and structured documents directly within your workspace.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="stats" class="stats-section">
+      <div class="stat-card">
+        <div class="stat-number" data-target="99.9">0%</div>
+        <div class="stat-label">System Uptime (Target)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" data-target="45">0ms</div>
+        <div class="stat-label">Avg Latency (Target)</div>
+      </div>
+    </section>
+
+    <section class="faq-section">
+      <h2 class="section-title">Frequently Asked Questions</h2>
+      
+      <div class="faq-item">
+        <div class="faq-question">What is ECLIPSEVEX AI?</div>
+        <div class="faq-answer">An advanced AI assistant interface bridging mobile Node.js backends with intelligent agent orchestration.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">How does local execution work?</div>
+        <div class="faq-answer">Running locally via Termux with direct access to file systems and tool modules for instantaneous workflow automation.</div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+      <h2 class="section-title" style="font-size: 1.2rem; margin-bottom: 12px;">Get in Touch</h2>
+      <p>Ready to integrate advanced AI into your workflow? Reach out via email to discuss custom deployments.</p>
+      <a href="mailto:contact@eclipsevex.ai" class="btn-primary" style="display: block; text-align: center;">Contact via Email</a>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 ECLIPSEVEX AI. All design targets reserved.
+  </footer>
+
+  <script>
+    // Canvas Eclipse Animation with Device Pixel Ratio scaling and bounds safety
+    const canvas = document.getElementById('eclipseCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let angle = 0;
+    function drawEclipse() {
+      try {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        if (width === 0 || height === 0) return;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width / 2;
+        const cy = height / 2;
+        const radius = Math.min(width, height) * 0.35; // well within 0.45 bounds
+
+        // Draw glowing corona
+        const gradient = ctx.createRadialGradient(cx, cy, radius * 0.8, cx, cy, radius * 1.6);
+        gradient.addColorStop(0, 'rgba(255, 227, 174, 0.4)');
+        gradient.addColorStop(0.5, 'rgba(255, 138, 61, 0.15)');
+        gradient.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sun
+        ctx.fillStyle = '#ffe3ae';
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Orbiting moon moving across
+        angle += 0.015;
+        const orbitRadius = radius * 0.4;
+        const mx = cx + Math.cos(angle) * orbitRadius;
+        const my = cy + Math.sin(angle * 0.5) * (orbitRadius * 0.3);
+
+        // Moon (Void Black disk)
+        ctx.fillStyle = '#06050d';
+        ctx.beginPath();
+        ctx.arc(mx, my, radius * 0.95, 0, Math.PI * 2);
+        ctx.fill();
+
+      } catch (e) {
+        // Suppress frame errors safely
+      }
+      requestAnimationFrame(drawEclipse);
+    }
+
+    requestAnimationFrame(drawEclipse);
+
+    // IntersectionObserver for counting numbers once scrolled into view
+    const observerOptions = {
+      root: null,
+      threshold: 0.2
+    };
+
+    const observer = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const targetEl = entry.target;
+          const finalVal = parseFloat(targetEl.getAttribute('data-target'));
+          let startVal = 0;
+          const duration = 1200;
+          const startTime = performance.now();
+
+          function updateCount(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const current = (startVal + (finalVal - startVal) * progress).toFixed(finalVal % 1 !== 0 ? 1 : 0);
+            
+            if (targetEl.closest('.stat-card').querySelector('.stat-label').textContent.includes('MS')) {
+              targetEl.textContent = current + 'ms';
+            } else {
+              targetEl.textContent = current + '%';
+            }
+
+            if (progress < 1) {
+              requestAnimationFrame(updateCount);
+            } else {
+              targetEl.textContent = finalVal + (targetEl.closest('.stat-card').querySelector('.stat-label').textContent.includes('MS') ? 'ms' : '%');
+            }
+          }
+
+          requestAnimationFrame(updateCount);
+          observer.unobserve(targetEl);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.stat-number').forEach(el => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>

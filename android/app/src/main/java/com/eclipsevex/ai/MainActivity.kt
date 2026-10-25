@@ -1,4 +1,6 @@
 package com.eclipsevex.ai
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.shadow
@@ -89,6 +91,8 @@ import kotlin.math.roundToInt
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Divider
@@ -220,6 +224,28 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // ECLIPSE_CRASH_LOGGER: saves an app crash stack trace to Downloads/ECLIPSEVEX
+        run {
+            val eclipsePrevHandler = Thread.getDefaultUncaughtExceptionHandler()
+            val eclipseAppContext = applicationContext
+            Thread.setDefaultUncaughtExceptionHandler { eclipseThread, eclipseError ->
+                try {
+                    val eclipseTrace = java.io.StringWriter()
+                    eclipseError.printStackTrace(java.io.PrintWriter(eclipseTrace))
+                    val eclipseReport = "ECLIPSEVEX crash\nTime: " + java.util.Date() +
+                        "\nThread: " + eclipseThread.name + "\n\n" +
+                        eclipseTrace.toString().take(20000)
+                    createEclipseTextArtifactMediaStore(
+                        eclipseAppContext,
+                        "eclipsevex-crash-" + System.currentTimeMillis() + ".txt",
+                        "text/plain",
+                        eclipseReport
+                    )
+                } catch (_: Throwable) {
+                }
+                eclipsePrevHandler?.uncaughtException(eclipseThread, eclipseError)
+            }
+        }
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -1500,10 +1526,8 @@ private fun downloadEclipseWorkspaceArtifact(
     }
     val connection = URL(downloadUrl).openConnection() as HttpURLConnection
 
-    val tempFile = File(
-        context.cacheDir,
-        "workspace-${System.currentTimeMillis()}-$name"
-    )
+    val tempDir = File(context.cacheDir, "ws-${System.nanoTime()}").apply { mkdirs() } // ECLIPSE_REAL_NAME
+    val tempFile = File(tempDir, name)
 
     try {
         connection.requestMethod = "GET"
@@ -1537,6 +1561,7 @@ private fun downloadEclipseWorkspaceArtifact(
     } finally {
         connection.disconnect()
         tempFile.delete()
+        tempDir.delete()
     }
 }
 
@@ -1564,6 +1589,7 @@ private fun createEclipseWorkspaceArtifact(
             "csv" -> "text/csv"
             "md", "markdown" -> "text/markdown"
             "txt", "log" -> "text/plain"
+                    "zip" -> "application/zip"
             "pdf" -> "application/pdf"
             "docx" ->
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -1921,63 +1947,70 @@ private fun ChatScreen(
     // Scroll to the newest message when a new message is added.
     // Keep manual scrolling completely free.
     // Auto-follow only when the user is already near the bottom.
-    LaunchedEffect(
-        messages.lastOrNull()?.text,
-        isSending
-    ) {
-        if (messages.isEmpty()) return@LaunchedEffect
+    // ECLIPSEVEX_SMART_FOLLOW_BEGIN
+    // Follow a streaming reply only while the reader is at the bottom. The moment the
+    // user drags the list, auto-scroll lets go and never pulls them back. It re-attaches
+    // when they settle at the bottom again, or when a new message is added.
+    var chatFollow by remember { mutableStateOf(true) }
 
-        // Never fight the user's finger/fling.
-        if (chatListState.isScrollInProgress) return@LaunchedEffect
-
-        val lastIndex = messages.lastIndex
-        val layoutInfo = chatListState.layoutInfo
-        val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()
-
-        val distanceToBottom =
-            if (lastVisible != null) {
-                (lastVisible.offset + lastVisible.size) -
-                    layoutInfo.viewportEndOffset
-            } else {
-                Int.MAX_VALUE
-            }
-
-        // Only follow a streaming response when the user is
-        // already close to the bottom.
-        if (isSending && distanceToBottom > 160) {
-            return@LaunchedEffect
-        }
-
-        chatListState.scrollToItem(lastIndex)
-
-        kotlinx.coroutines.yield()
-        kotlinx.coroutines.android.awaitFrame()
-
-        // Align the actual bottom of the final message.
-        val updatedLayout = chatListState.layoutInfo
-        val lastItem =
-            updatedLayout.visibleItemsInfo
-                .firstOrNull { it.index == lastIndex }
-
-        if (lastItem != null) {
-            val viewportHeight =
-                updatedLayout.viewportEndOffset -
-                    updatedLayout.viewportStartOffset
-
-            val targetOffset =
-                (lastItem.size - viewportHeight)
-                    .coerceAtLeast(0)
-
-            // Check again so a user gesture that started during
-            // layout immediately wins over auto-scroll.
-            if (!chatListState.isScrollInProgress) {
-                chatListState.scrollToItem(
-                    index = lastIndex,
-                    scrollOffset = targetOffset
-                )
+    // A finger on the list always wins.
+    LaunchedEffect(chatListState) {
+        chatListState.interactionSource.interactions.collectLatest { interaction ->
+            if (interaction is androidx.compose.foundation.interaction.DragInteraction.Start) {
+                chatFollow = false
             }
         }
     }
+
+    // Settled at the very bottom -> follow again.
+    LaunchedEffect(chatListState) {
+        androidx.compose.runtime.snapshotFlow {
+            val info = chatListState.layoutInfo
+            val tail = info.visibleItemsInfo.lastOrNull()
+            tail != null &&
+                tail.index == info.totalItemsCount - 1 &&
+                (tail.offset + tail.size) - info.viewportEndOffset <= 48 &&
+                !chatListState.isScrollInProgress
+        }.collectLatest { settledAtBottom ->
+            if (settledAtBottom) chatFollow = true
+        }
+    }
+
+    // Keep the newest text in view, but only while chatFollow is true.
+    // The message list is read inside snapshotFlow, not in composition, so every
+    // streamed token no longer recomposes the whole screen through this effect.
+    LaunchedEffect(chatListState, isSending) {
+        if (isSending) chatFollow = true
+        var seenCount = messages.size
+        androidx.compose.runtime.snapshotFlow {
+            Pair(messages.size, messages.lastOrNull()?.text)
+        }.collectLatest { (count, _) ->
+            if (count != seenCount) {
+                seenCount = count
+                chatFollow = true
+            }
+            if (count == 0 || !chatFollow) return@collectLatest
+
+            val before = chatListState.layoutInfo
+            val endIndex = before.totalItemsCount - 1
+            if (endIndex < 0) return@collectLatest
+
+            val seen = before.visibleItemsInfo.lastOrNull()
+            if (seen == null || seen.index != endIndex) {
+                chatListState.scrollToItem(endIndex)
+                kotlinx.coroutines.android.awaitFrame()
+                if (!chatFollow) return@collectLatest
+            }
+
+            val after = chatListState.layoutInfo
+            val tail = after.visibleItemsInfo.lastOrNull()
+            if (tail != null && tail.index == endIndex) {
+                val distance = (tail.offset + tail.size) - after.viewportEndOffset
+                if (distance > 0) chatListState.scrollBy(distance.toFloat())
+            }
+        }
+    }
+    // ECLIPSEVEX_SMART_FOLLOW_END
 
     val attachments = remember {
         mutableStateListOf<AttachmentDraft>()
@@ -3434,7 +3467,8 @@ private fun ChatScreen(
         text = title,
         processId = normalizedPhase,
         processStatus = "running",
-        processStartedAtMs = toolStartedAtMs
+        processStartedAtMs = toolStartedAtMs,
+        toolStartMs = System.currentTimeMillis()
     )
 
     val existingToolIndex = messages.indexOfLast {
@@ -3575,63 +3609,63 @@ private fun ChatScreen(
         messages.add(activityMessage)
     }
 }
-"tool_result" -> {
-    val tool = event.optString("tool").takeIf { it.isNotBlank() }
-
-    /*
-     * Only clear an indicator when its ID exactly identifies this tool.
-     * This avoids clearing a newer activity with a shared category ID.
-     */
+"tool_result" -> { // ECLIPSE_INLINE_TOOLS
+    val tool = event.optString("tool").takeIf { it.isNotBlank() && it != "null" }
     if (tool != null) {
         val matchingId = "tool:$tool"
-        val completedToolStartedAtMs = messages.firstOrNull {
-            it.role == "process" &&
-                it.processId == matchingId &&
-                it.processStartedAtMs > 0L
-        }?.processStartedAtMs
-
-        val wasActive = messages.any {
+        val ok = if (event.has("success")) event.optBoolean("success", true) else true
+        val latencySec = event.optDouble("latency", -1.0)
+        val rowIndex = messages.indexOfLast {
             it.role == "process" && it.processId == matchingId
         }
-        if (wasActive) {
-            // Remove only the tool that has actually finished.
-            messages.removeAll {
-                it.role == "process" && it.processId == matchingId
-            }
-
-            val anotherActiveTool = messages.any {
-                it.role == "process" &&
-                    it.processStatus == "running" &&
-                    it.processId?.startsWith("tool:") == true
-            }
-
-            // Keep other active tools visible; show Thinking only when
-            // no process indicator remains.
-            if (!anotherActiveTool && messages.none {
-                    it.role == "process" &&
-                        it.processStatus == "running"
-                }) {
-                val resumedStartedAtMs =
-                    messages.firstOrNull {
-                        it.role == "process" &&
-                            it.processStartedAtMs > 0L
-                    }?.processStartedAtMs
-                        ?: completedToolStartedAtMs
-                        ?: System.currentTimeMillis()
-
-                messages.add(
-                    ChatMessage(
-                        role = "process",
-                        text = "Thinking…",
-                        processId = "thinking",
-                        processStatus = "running",
-                        processStartedAtMs = resumedStartedAtMs
-                    )
+        val running = if (rowIndex >= 0) messages[rowIndex] else null
+        val measuredMs = if (running != null && running.toolStartMs > 0L) {
+            System.currentTimeMillis() - running.toolStartMs
+        } else {
+            -1L
+        }
+        val durationMs = when {
+            !latencySec.isNaN() && latencySec >= 0.0 -> (latencySec * 1000.0).toLong()
+            measuredMs >= 0L -> measuredMs
+            else -> -1L
+        }
+        val row = ChatMessage(
+            role = "toolrow",
+            text = tool,
+            processStartedAtMs = running?.processStartedAtMs ?: 0L,
+            toolName = tool,
+            toolDetail = eclipseToolDetail(event),
+            toolDurationMs = durationMs,
+            toolOk = ok,
+            toolDoneAtMs = System.currentTimeMillis(),
+            toolStartMs = running?.toolStartMs ?: 0L
+        )
+        if (rowIndex >= 0) {
+            messages[rowIndex] = row
+        } else {
+            messages.add(row)
+        }
+        if (rowIndex >= 0 &&
+            messages.none { it.role == "process" && it.processStatus == "running" }
+        ) {
+            val resumedStartedAtMs = messages.firstOrNull {
+                it.role == "process" && it.processStartedAtMs > 0L
+            }?.processStartedAtMs
+                ?: running?.processStartedAtMs?.takeIf { it > 0L }
+                ?: System.currentTimeMillis()
+            messages.add(
+                ChatMessage(
+                    role = "process",
+                    text = "Thinking…",
+                    processId = "thinking",
+                    processStatus = "running",
+                    processStartedAtMs = resumedStartedAtMs
                 )
-            }
+            )
         }
     }
 }
+
 "content" -> {
                                                             val chunk =
                                                                 event.optString("content")
@@ -3655,28 +3689,36 @@ private fun ChatScreen(
                                                                  * message instead of creating another
                                                                  * assistant bubble for every chunk.
                                                                  */
-                                                                val assistantIndex =
-                                                                    messages.indexOfLast {
-                                                                        it.role == "assistant" &&
-                                                                        it.streaming
-                                                                    }
-
-                                                                if (assistantIndex >= 0) {
-                                                                    messages[assistantIndex] =
-                                                                        messages[assistantIndex].copy(
-                                                                            text =
-                                                                                messages[assistantIndex].text +
-                                                                                    chunk
-                                                                        )
-                                                                } else {
-                                                                    messages.add(
-                                                                        ChatMessage(
-                                                                            role = "assistant",
-                                                                            text = chunk,
-                                                                            streaming = true
-                                                                        )
-                                                                    )
-                                                                }
+                                                                val eclipseLast = messages.lastOrNull()
+                        val eclipseAfterTool = eclipseLast != null && (
+                            eclipseLast.role == "toolrow" ||
+                            (eclipseLast.role == "process" &&
+                                eclipseLast.processId?.startsWith("tool:") == true)
+                        )
+                        var assistantIndex = messages.indexOfLast {
+                            it.role == "assistant" && it.streaming
+                        }
+                        var eclipseContinuation = false
+                        if (eclipseAfterTool && assistantIndex >= 0) {
+                            // ECLIPSE_SEGMENTS: text after a tool call starts a new block below it
+                            messages[assistantIndex] = messages[assistantIndex].copy(streaming = false)
+                            assistantIndex = -1
+                            eclipseContinuation = true
+                        }
+                        if (assistantIndex >= 0) {
+                            messages[assistantIndex] = messages[assistantIndex].copy(
+                                text = messages[assistantIndex].text + chunk
+                            )
+                        } else {
+                            messages.add(
+                                ChatMessage(
+                                    role = "assistant",
+                                    text = chunk,
+                                    streaming = true,
+                                    continuation = eclipseContinuation
+                                )
+                            )
+                        }
                                                             }
                                                         }
 "done" -> {
@@ -3705,7 +3747,7 @@ private fun ChatScreen(
                                                             if (assistantIndex >= 0) {
                                                                 messages[assistantIndex] =
                                                                     messages[assistantIndex].copy(
-                                                                        text = finalText,
+                                                                        text = eclipseSegmentText(messages, assistantIndex, finalText),
                                                                         streaming = false
                                                                     )
                                                             } else if (finalText.isNotBlank()) {
@@ -3777,13 +3819,14 @@ private fun ChatScreen(
                                         .distinct()
                                         .mapNotNull { sourcePath ->
                                             try {
-                                                downloadEclipseWorkspaceArtifact(
+                                                withContext(Dispatchers.IO) { downloadEclipseWorkspaceArtifact(
                                                     context = context,
                                                     token = token,
                                                     projectId = selectedProjectId,
                                                     sourcePath = sourcePath
-                                                )
+                                                ) }.also { if (it == null) eclipseDebugToast(context, "Download or save returned nothing: " + sourcePath.substringAfterLast('/')) }
                                             } catch (fileError: Exception) {
+ eclipseDebugToast(context, "Download failed: " + fileError.javaClass.simpleName + ": " + (fileError.message ?: ""))
                                                 android.util.Log.e(
                                                     "ECLIPSEVEX",
                                                     "Project artifact download failed: $sourcePath",
@@ -3797,7 +3840,8 @@ private fun ChatScreen(
 
                                 val generatedArtifact =
                                     workspaceArtifact
-                                        ?: if (artifactRequest && workspaceArtifacts.isEmpty()) {
+                                        ?: if (artifactRequest && workspaceArtifacts.isEmpty() &&
+                                    result.toolResults.none { it.tool == "file_write" && it.success }) { // ECLIPSE_NO_FAKE
                                             createEclipseArtifact(
                                                 context = context,
                                                 request = messageText,
@@ -6782,10 +6826,33 @@ private data class ChatMessage(
     val processId: String? = null,
     val processStatus: String? = null,
     val processStartedAtMs: Long = 0L,
+    val toolName: String? = null,
+    val toolDetail: String? = null,
+    val toolDurationMs: Long = -1L,
+    val toolOk: Boolean = true,
+    val toolStartMs: Long = 0L,
+    val toolDoneAtMs: Long = 0L,
     val streaming: Boolean = false,
+    val continuation: Boolean = false,
     val responseWarning: String? = null
 )
 
+
+// ECLIPSE_SEGMENTS
+private fun eclipseSegmentText(
+    messages: List<ChatMessage>,
+    index: Int,
+    finalText: String
+): String {
+    var lastUser = -1
+    for (i in index - 1 downTo 0) {
+        if (messages[i].role == "user") { lastUser = i; break }
+    }
+    val earlier = messages.subList(lastUser + 1, index).filter { it.role == "assistant" }
+    if (earlier.isEmpty()) return finalText
+    val committed = earlier.joinToString("") { it.text }
+    return if (finalText.startsWith(committed)) finalText.substring(committed.length) else messages[index].text
+}
 
 private data class WorkflowStep(
     val id: String,
@@ -7588,7 +7655,7 @@ private fun EclipseArtifactCard(
         ) {
             Text(
                 text = extension.take(4),
-                color = EclipsePink,
+                color = eclipseTypeColor(extension),
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -7605,40 +7672,13 @@ private fun EclipseArtifactCard(
                 maxLines = 2
             )
             Text(
-                text = "Generated file",
+                text = eclipseTypeLabel(extension),
                 color = EclipseMuted,
                 fontSize = 11.sp
             )
         }
 
-        TextButton(
-            onClick = {
-                try {
-                    val intent = android.content.Intent(
-                        android.content.Intent.ACTION_VIEW
-                    ).apply {
-                        setDataAndType(uri, mimeType)
-                        addFlags(
-                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        )
-                    }
-                    context.startActivity(intent)
-                } catch (_: Exception) {
-                    android.widget.Toast.makeText(
-                        context,
-                        "Unable to open this file. Try saving it first.",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
-                }
-            },
-            contentPadding = PaddingValues(horizontal = 6.dp)
-        ) {
-            Text(
-                text = "Open",
-                color = EclipseText,
-                fontSize = 12.sp
-            )
-        }
+        EclipseOpenButton(uri = uri, name = name, mimeType = mimeType)
 
         TextButton(
             onClick = {
@@ -7670,11 +7710,7 @@ private fun EclipseArtifactCard(
             },
             contentPadding = PaddingValues(horizontal = 6.dp)
         ) {
-            Text(
-                text = "Share",
-                color = EclipsePink,
-                fontSize = 12.sp
-            )
+            EclipseGlyph("share", EclipsePink, 20.dp)
         }
 
         TextButton(
@@ -7780,11 +7816,7 @@ private fun EclipseArtifactCard(
             },
             contentPadding = PaddingValues(horizontal = 6.dp)
         ) {
-            Text(
-                text = "Save",
-                color = EclipsePink,
-                fontSize = 12.sp
-            )
+            EclipseGlyph("download", EclipsePink, 20.dp)
         }
     }
 }
@@ -8972,6 +9004,13 @@ private fun ChatBubble(
         return
     }
 
+    if (message.role == "toolrow" ||
+        (message.role == "process" && message.processId?.startsWith("tool:") == true)
+    ) {
+        EclipseToolRow(message)
+        return
+    }
+
     if (message.role == "process") {
         var nowMs by remember {
             mutableStateOf(System.currentTimeMillis())
@@ -9420,13 +9459,15 @@ private fun ChatBubble(
             ),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
+        if (!message.continuation) {
+                        Text(
             text = "ECLIPSEVEX AI",
             color = EclipsePurple,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.7.sp
         )
+                    }
 
         if (!message.imageData.isNullOrBlank()) {
             EclipseGeneratedImage(
@@ -11524,6 +11565,35 @@ private fun eclipseAttachmentLanguage(a: AttachmentDraft): String {
     }
 }
 
+private fun eclipseTypeColor(ext: String): Color = when (ext.lowercase()) {
+    "md", "markdown" -> Color(0xFF2563EB)
+    "csv" -> Color(0xFF16A34A)
+    "json" -> Color(0xFFD97706)
+    "html", "htm" -> Color(0xFFEA580C)
+    "py" -> Color(0xFF0891B2)
+    "js", "mjs" -> Color(0xFFCA8A04)
+    "css" -> Color(0xFF0284C7)
+    "xml" -> Color(0xFFBE185D)
+    "zip" -> Color(0xFF0F766E)
+    "log" -> Color(0xFF64748B)
+    else -> Color(0xFF7C3AED)
+}
+
+private fun eclipseTypeLabel(ext: String): String = when (ext.lowercase()) {
+    "txt", "text" -> "Plain text"
+    "md", "markdown" -> "Markdown document"
+    "csv" -> "Spreadsheet data"
+    "json" -> "JSON data"
+    "html", "htm" -> "Web page"
+    "py" -> "Python code"
+    "js", "mjs" -> "JavaScript code"
+    "css" -> "Stylesheet"
+    "xml" -> "XML data"
+    "zip" -> "Archive"
+    "log" -> "Log file"
+    else -> "Generated file"
+}
+
 @Composable
 private fun EclipseGlyph(
     kind: String,
@@ -11551,7 +11621,15 @@ private fun EclipseGlyph(
             )
         }
         when (kind) {
-            "close" -> {
+            "maximize" -> {
+    seg(15f, 3f, 21f, 3f); seg(21f, 3f, 21f, 9f); seg(21f, 3f, 14f, 10f)
+    seg(9f, 21f, 3f, 21f); seg(3f, 21f, 3f, 15f); seg(3f, 21f, 10f, 14f)
+}
+"minimize" -> {
+    seg(4f, 14f, 10f, 14f); seg(10f, 14f, 10f, 20f); seg(10f, 14f, 3f, 21f)
+    seg(20f, 10f, 14f, 10f); seg(14f, 10f, 14f, 4f); seg(14f, 10f, 21f, 3f)
+}
+"close" -> {
                 seg(6f, 6f, 18f, 18f)
                 seg(18f, 6f, 6f, 18f)
             }
@@ -13282,7 +13360,21 @@ private suspend fun sendChatMessageStream(
                              * metadata.path
                              * metadata.size_bytes
                              */
-                            if (json.optString("type") == "tool_result") {
+                            if (json.optString("type") == "file") { // ECLIPSE_FILE_EVENT
+                                    val abs = json.optString("absolutePath").takeIf { it.isNotBlank() }
+                                    if (abs != null) {
+                                        toolResults.add(
+                                            EclipseToolResult(
+                                                tool = "file_write",
+                                                success = true,
+                                                result = null,
+                                                path = abs,
+                                                sizeBytes = json.optLong("size")
+                                            )
+                                        )
+                                    }
+                                }
+                                if (json.optString("type") == "tool_result") {
                                 val metadata =
                                     json.optJSONObject("metadata")
                                 android.util.Log.i(
@@ -14146,3 +14238,580 @@ private fun WorkspaceFilesPanel(
     }
 }
 
+
+private val ECLIPSE_FILE_VIEWER_TEMPLATE = """<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1a1c23;--mu:#6b7280;--bd:#e5e7eb;--ac:#5b3fd0;--ac2:#efeaff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1117;--card:#181b24;--tx:#e8eaf0;--mu:#9aa1b2;--bd:#2a2e3a;--ac:#a99bff;--ac2:#262046}}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:var(--bg);color:var(--tx);font:15px/1.65 system-ui,sans-serif}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;overflow:auto}
+h1{font-size:22px;margin:0 0 6px}h2{font-size:18px;margin:18px 0 6px}h3{font-size:16px;margin:14px 0 4px}
+code,pre,.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+pre{margin:0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--ac2);color:var(--ac);text-align:left;padding:9px 10px;cursor:pointer;white-space:nowrap}
+td{padding:8px 10px;border-top:1px solid var(--bd)}tr:nth-child(even) td{background:rgba(127,127,127,.06)}
+blockquote{margin:8px 0;padding:2px 12px;border-left:3px solid var(--ac);color:var(--mu)}
+hr{border:0;border-top:1px solid var(--bd);margin:12px 0}
+.ln{display:flex}.ln i{width:34px;flex:none;text-align:right;padding-right:10px;color:var(--mu);font-style:normal}
+.k{color:#c2410c}.s{color:#15803d}.c{color:var(--mu)}.n{color:#1d4ed8}
+details{margin-left:14px}summary{cursor:pointer;margin-left:-14px}
+.meta{color:var(--mu);font-size:12px;margin-top:8px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 14px;border-radius:999px;font-size:13px}.tabs .on{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
+iframe{width:100%;height:70vh;border:1px solid var(--bd);border-radius:10px;background:#fff}
+</style></head><body><div id="r"></div>
+<script>
+var D=__DATA__,E="__EXT__",R=document.getElementById("r");
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function txt(){var h="";D.split("\n").forEach(function(l,i){var t=l.trim();
+if(!t){h+="<div style='height:8px'></div>";return}
+if(/^[=\-_*]{3,}$/.test(t)){h+="<hr>";return}
+if(i==0){h+="<h1>"+esc(t)+"</h1>";return}
+if(/^[A-Z0-9 &:\/()-]{3,40}$/.test(t)&&/[A-Z]/.test(t)){h+="<h2>"+esc(t)+"</h2>";return}
+if(/^[-*]\s/.test(t)){h+="<div style='padding-left:16px;text-indent:-12px'>&bull; "+esc(t.slice(2))+"</div>";return}
+h+="<div>"+esc(l)+"</div>"});return h}
+function inl(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/`([^`]+)`/g,"<code>$1</code>")}
+function md(){var L=D.split("\n"),h="",i=0,list=false,m;
+function cl(){if(list){h+="</ul>";list=false}}
+while(i<L.length){var l=L[i];
+if(/^```/.test(l)){cl();var b=[];i++;while(i<L.length&&!/^```/.test(L[i])){b.push(L[i]);i++}i++;h+="<pre class='card' style='margin:8px 0'>"+esc(b.join("\n"))+"</pre>";continue}
+if(/^\|/.test(l)&&i+1<L.length&&/^\|[\s:|-]+\|?\s*$/.test(L[i+1])){cl();h+="<div style='overflow:auto'><table><tr>"+l.split("|").slice(1,-1).map(function(c){return "<th>"+inl(c.trim())+"</th>"}).join("")+"</tr>";i+=2;while(i<L.length&&/^\|/.test(L[i])){h+="<tr>"+L[i].split("|").slice(1,-1).map(function(c){return "<td>"+inl(c.trim())+"</td>"}).join("")+"</tr>";i++}h+="</table></div>";continue}
+if(m=l.match(/^(#{1,3})\s+(.*)/)){cl();h+="<h"+m[1].length+">"+inl(m[2])+"</h"+m[1].length+">"}
+else if(m=l.match(/^\s*[-*]\s+\[( |x)\]\s+(.*)/i)){if(!list){h+="<ul style='list-style:none;padding-left:4px'>";list=true}h+="<li>"+(m[1]==" "?"&#9744; ":"&#9745; ")+inl(m[2])+"</li>"}
+else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(!list){h+="<ul>";list=true}h+="<li>"+inl(m[1])+"</li>"}
+else if(m=l.match(/^>\s?(.*)/)){cl();h+="<blockquote>"+inl(m[1])+"</blockquote>"}
+else if(/^---+$/.test(l.trim())){cl();h+="<hr>"}
+else if(l.trim()){cl();h+="<p style='margin:6px 0'>"+inl(l)+"</p>"}
+else cl();
+i++}
+cl();return h}
+function pcsv(t){var r=[],row=[],c="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];
+if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+else if(ch=='"')q=true;else if(ch==','){row.push(c);c=""}
+else if(ch=="\n"){row.push(c);r.push(row);row=[];c=""}else if(ch!="\r")c+=ch}
+if(c!=""||row.length){row.push(c);r.push(row)}return r}
+function csv(){var r=pcsv(D);if(!r.length)return "<p>Empty file</p>";var hd=r[0],b=r.slice(1),asc=true;
+function draw(){var h="<table><tr>"+hd.map(function(c,j){return "<th data-j='"+j+"'>"+esc(c)+" &#8693;</th>"}).join("")+"</tr>"+b.map(function(x){return "<tr>"+hd.map(function(_,j){return "<td>"+esc(x[j]||"")+"</td>"}).join("")+"</tr>"}).join("")+"</table>";
+document.getElementById("t").innerHTML=h;Array.prototype.forEach.call(document.querySelectorAll("th"),function(e){e.onclick=function(){var j=+e.dataset.j;b.sort(function(p,q){var x=p[j]||"",y=q[j]||"",nx=parseFloat(x.replace(/,/g,"")),ny=parseFloat(y.replace(/,/g,""));var d=(!isNaN(nx)&&!isNaN(ny))?nx-ny:x.localeCompare(y);return asc?d:-d});asc=!asc;draw()}})}
+setTimeout(draw,0);return "<div class='card' id='t' style='padding:0'></div><div class='meta'>"+b.length+" rows &middot; "+hd.length+" columns &middot; tap a header to sort</div>"}
+function node(v,k){var key=k!==undefined?"<span style='color:var(--ac)'>"+esc(JSON.stringify(k))+"</span>: ":"";
+if(v&&typeof v=="object"){var a=Array.isArray(v),ks=Object.keys(v);return "<details open><summary class='mono'>"+key+(a?"[":"{")+" <span class='c'>"+ks.length+(a?" items":" keys")+"</span></summary>"+ks.map(function(x){return node(v[x],a?undefined:x)}).join("")+"<div class='mono'>"+(a?"]":"}")+"</div></details>"}
+var cls=typeof v=="string"?"s":typeof v=="number"?"n":"k";
+return "<div class='mono'>"+key+"<span class='"+cls+"'>"+esc(JSON.stringify(v))+"</span></div>"}
+function json(){try{return node(JSON.parse(D))+"<div class='meta'>Valid JSON</div>"}catch(e){return "<div style='color:#b91c1c'>Invalid JSON: "+esc(e.message)+"</div><pre class='mono' style='margin-top:8px'>"+esc(D)+"</pre>"}}
+var RX=/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#.*|\/\/.*)|\b(def|class|import|from|return|if|elif|else|for|while|try|except|catch|finally|function|const|let|var|new|public|private|static|void|int|string|true|false|null|None|True|False|async|await|fun|val)\b|\b(\d+(?:\.\d+)?)\b/g;
+function hl(l){var o="",p=0,m;RX.lastIndex=0;while((m=RX.exec(l))){o+=esc(l.slice(p,m.index));var c=m[1]?(m[1][0]=="#"||m[1].slice(0,2)=="//"?"c":"s"):m[2]?"k":"n";o+="<span class='"+c+"'>"+esc(m[0])+"</span>";p=RX.lastIndex}return o+esc(l.slice(p))}
+function code(){var L=D.split("\n");return "<div class='card mono' style='padding:12px 0'>"+L.map(function(l,i){return "<div class='ln'><i>"+(i+1)+"</i><span style='white-space:pre-wrap;word-break:break-word'>"+hl(l)+"</span></div>"}).join("")+"</div><div class='meta'>"+L.length+" lines</div>"}
+function html(){return "<div class='tabs'><button class='on' id='b1'>Preview</button><button id='b2'>Source</button></div><div id='v'></div>"}
+function initHtml(){var v=document.getElementById("v"),b1=document.getElementById("b1"),b2=document.getElementById("b2");
+function pv(){v.innerHTML="<iframe sandbox='allow-scripts'></iframe>";v.firstChild.srcdoc=D;b1.className="on";b2.className=""}
+function sr(){v.innerHTML="<div class='card'><pre class='mono'>"+esc(D)+"</pre></div>";b2.className="on";b1.className=""}
+b1.onclick=pv;b2.onclick=sr;pv()}
+var M={txt:txt,text:txt,log:txt,md:md,markdown:md,csv:csv,json:json,html:html,htm:html};
+var f=M[E]||code;
+var wrap=(f===txt||f===md||f===json);
+R.innerHTML=wrap?"<div class='card'>"+f()+"</div>":f();
+if(f===html)initHtml();
+</script></body></html>"""
+
+private fun eclipseFileViewerHtml(ext: String, text: String): String {
+    val data = org.json.JSONObject.quote(text)
+    return ECLIPSE_FILE_VIEWER_TEMPLATE
+        .replace("__DATA__", data)
+        .replace("__EXT__", ext.lowercase())
+}
+
+private fun eclipseTypedViewerHtml(context: android.content.Context, name: String, ext: String, text: String): String {
+    return try {
+        val tpl = context.assets.open("eclipse_file_viewer.html").bufferedReader().use { it.readText() }
+        val data = org.json.JSONObject()
+            .put("name", name)
+            .put("ext", ext)
+            .put("text", text)
+            .toString()
+            .replace("</", "<\\/")
+        tpl.replace("__ECLIPSE_FILE_JSON__", data)
+    } catch (_: Exception) {
+        eclipseFileViewerHtml(ext, text)
+    }
+}
+
+@Composable
+private fun EclipseFileViewerDialog(
+    name: String,
+    uri: android.net.Uri,
+    ext: String,
+    onDismiss: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val text = remember(uri) {
+        try {
+            context.contentResolver.openInputStream(uri)?.use { s ->
+                val bytes = s.readBytes()
+                String(
+                    if (bytes.size > 1_000_000) bytes.copyOf(1_000_000) else bytes,
+                    Charsets.UTF_8
+                )
+            } ?: ""
+        } catch (_: Exception) {
+            ""
+        }
+    }
+    val html = remember(text, ext, name) { eclipseTypedViewerHtml(context, name, ext, text) }
+    val label = eclipseTypeLabel(ext)
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(
+            usePlatformDefaultWidth = false
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(androidx.compose.ui.graphics.Color(0xFFF6F7FB))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(38.dp)
+                        .height(38.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Color(0xFFEFEAFF),
+                            androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                        ),
+                    contentAlignment = androidx.compose.ui.Alignment.Center
+                ) {
+                    Text(
+                        text = ext.take(4).uppercase(),
+                        color = eclipseTypeColor(ext),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = name,
+                        color = EclipseText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                    Text(text = label, color = EclipseMuted, fontSize = 11.sp)
+                }
+                TextButton(
+                    onClick = {
+                        val cm = context.getSystemService(
+                            android.content.Context.CLIPBOARD_SERVICE
+                        ) as android.content.ClipboardManager
+                        cm.setPrimaryClip(
+                            android.content.ClipData.newPlainText(name, text)
+                        )
+                        android.widget.Toast.makeText(
+                            context, "Copied", android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    contentPadding = PaddingValues(horizontal = 6.dp)
+                ) { EclipseGlyph("copy", EclipseText, 20.dp) }
+                TextButton(
+                    onClick = {
+                        try {
+                            val i = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_TEXT, text)
+                                putExtra(android.content.Intent.EXTRA_SUBJECT, name)
+                            }
+                            context.startActivity(
+                                android.content.Intent.createChooser(i, "Share")
+                            )
+                        } catch (_: Exception) {
+                        }
+                    },
+                    contentPadding = PaddingValues(horizontal = 6.dp)
+                ) { EclipseGlyph("share", EclipseText, 20.dp) }
+                TextButton(
+                    onClick = onDismiss,
+                    contentPadding = PaddingValues(horizontal = 6.dp)
+                ) { EclipseGlyph("minimize", EclipseText, 22.dp) }
+            }
+            EclipseHtmlWebPreview(
+                html = html,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun EclipseOpenButton(
+    uri: android.net.Uri,
+    name: String,
+    mimeType: String
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var show by remember { mutableStateOf(false) }
+    val ext = name.substringAfterLast('.', "").lowercase()
+    val inApp = ext in setOf(
+        "txt", "text", "log", "md", "markdown", "csv", "json", "html", "htm",
+        "xml", "py", "js", "ts", "kt", "java", "css", "yml", "yaml", "sh"
+    )
+    TextButton(
+        onClick = {
+            if (inApp) {
+                show = true
+            } else {
+                try {
+                    val intent = android.content.Intent(
+                        android.content.Intent.ACTION_VIEW
+                    ).apply {
+                        setDataAndType(uri, mimeType)
+                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(intent)
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(
+                        context,
+                        "Unable to open this file. Try saving it first.",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        },
+        contentPadding = PaddingValues(horizontal = 6.dp)
+    ) {
+        EclipseGlyph("maximize", EclipseText, 22.dp)
+    }
+    if (show) {
+        EclipseFileViewerDialog(name = name, uri = uri, ext = ext) { show = false }
+    }
+}
+
+private fun eclipseDebugToast(context: android.content.Context, msg: String) {
+    android.os.Handler(android.os.Looper.getMainLooper()).post {
+        android.widget.Toast.makeText(context, msg.take(300), android.widget.Toast.LENGTH_LONG).show()
+    }
+}
+
+
+// ECLIPSE_INLINE_TOOLS
+private data class EclipseToolInfo(val icon: String, val running: String, val done: String)
+
+private fun eclipseToolInfo(tool: String): EclipseToolInfo = when (tool) {
+    "web_search" -> EclipseToolInfo("search", "Searching the web", "Searched the web")
+    "http_request" -> EclipseToolInfo("search", "Fetching a page", "Fetched a page")
+    "file_read" -> EclipseToolInfo("file", "Reading a file", "Read a file")
+    "pdf_extract" -> EclipseToolInfo("file", "Reading a PDF", "Read a PDF")
+    "file_write" -> EclipseToolInfo("save", "Writing a file", "Wrote a file")
+    "apply_patch" -> EclipseToolInfo("save", "Editing a file", "Edited a file")
+    "render_html" -> EclipseToolInfo("save", "Building a preview", "Built a preview")
+    "code_interpreter", "code_interpreter_docker", "repl" ->
+        EclipseToolInfo("code", "Running code", "Ran code")
+    "shell_exec", "docker_shell_exec" ->
+        EclipseToolInfo("code", "Running a command", "Ran a command")
+    "git_status", "git_log", "git_diff", "git_commit" ->
+        EclipseToolInfo("code", "Checking git", "Checked git")
+    // ECLIPSE_TOOL_LABELS
+    "get_weather" -> EclipseToolInfo("dot", "Checking the weather", "Checked the weather")
+    "calendar_search", "calendar_upcoming" -> EclipseToolInfo("dot", "Checking the calendar", "Checked the calendar")
+    "db_query" -> EclipseToolInfo("code", "Querying a database", "Queried a database")
+    "text_to_speech" -> EclipseToolInfo("dot", "Generating speech", "Generated speech")
+    "audio_transcribe" -> EclipseToolInfo("dot", "Transcribing audio", "Transcribed audio")
+    "retrieval", "scan_chunks", "digest_collect" -> EclipseToolInfo("search", "Searching documents", "Searched documents")
+    "llm" -> EclipseToolInfo("dot", "Asking a model", "Asked a model")
+    "skill_manage" -> EclipseToolInfo("dot", "Managing skills", "Managed skills")
+    "user_profile_manage" -> EclipseToolInfo("dot", "Managing profile", "Managed profile")
+    "think" -> EclipseToolInfo("dot", "Thinking", "Thought")
+    "calculator" -> EclipseToolInfo("dot", "Calculating", "Calculated")
+    "image_generate" -> EclipseToolInfo("file", "Generating an image", "Generated an image")
+    else -> {
+        val n = tool.replace('_', ' ').ifBlank { "tool" }
+        EclipseToolInfo("dot", "Using $n", "Used $n")
+    }
+}
+
+private fun eclipseFormatDuration(ms: Long): String = when {
+    ms < 100L -> "<0.1s"
+    ms < 60_000L -> String.format(java.util.Locale.US, "%.1fs", ms / 1000.0)
+    else -> String.format(java.util.Locale.US, "%dm %02ds", ms / 60_000L, (ms % 60_000L) / 1000L)
+}
+
+private fun eclipseToolDetail(event: org.json.JSONObject): String? {
+    val sources = mutableListOf<org.json.JSONObject>()
+    event.optJSONObject("arguments")?.let { sources.add(it) }
+    event.optString("arguments").takeIf { it.startsWith("{") }?.let {
+        try {
+            sources.add(org.json.JSONObject(it))
+        } catch (_: Exception) {
+        }
+    }
+    event.optJSONObject("metadata")?.optJSONObject("arguments")?.let { sources.add(it) }
+    for (src in sources) {
+        for (key in listOf("path", "file_path", "query", "url", "command", "expression", "title", "name")) {
+            val v = src.optString(key).trim()
+            if (v.isNotEmpty() && v != "null") {
+                val shown = if (key == "path" || key == "file_path") v.substringAfterLast('/') else v
+                return shown.replace('\n', ' ').take(80)
+            }
+        }
+    }
+    return null
+}
+
+// ECLIPSE_TOOL_SHARP
+@Composable
+private fun EclipseToolGlyph(kind: String, tint: Color, progress: Float = 1f) {
+    androidx.compose.foundation.Canvas(modifier = Modifier.size(16.dp)) {
+        val w = this.size.width
+        val sw = 1.8f.dp.toPx()
+        val cap = androidx.compose.ui.graphics.StrokeCap.Round
+        val outline = androidx.compose.ui.graphics.drawscope.Stroke(
+            width = sw,
+            cap = cap,
+            join = androidx.compose.ui.graphics.StrokeJoin.Round
+        )
+        fun pt(x: Float, y: Float) =
+            androidx.compose.ui.geometry.Offset(x / 24f * w, y / 24f * w)
+        fun seg(x1: Float, y1: Float, x2: Float, y2: Float) {
+            drawLine(color = tint, start = pt(x1, y1), end = pt(x2, y2), strokeWidth = sw, cap = cap)
+        }
+        when (kind) {
+            "search" -> {
+                drawCircle(tint, radius = 7f / 24f * w, center = pt(11f, 11f), style = outline)
+                seg(16.5f, 16.5f, 21f, 21f)
+            }
+            "file" -> {
+                seg(6f, 3f, 14f, 3f); seg(14f, 3f, 19f, 8f); seg(19f, 8f, 19f, 21f)
+                seg(19f, 21f, 6f, 21f); seg(6f, 21f, 6f, 3f); seg(14f, 3f, 14f, 8f)
+                seg(14f, 8f, 19f, 8f)
+            }
+            "save" -> {
+                seg(12f, 4f, 12f, 15f); seg(7f, 11f, 12f, 16f); seg(17f, 11f, 12f, 16f)
+                seg(5f, 20f, 19f, 20f)
+            }
+            "code" -> {
+                seg(8f, 7f, 3f, 12f); seg(3f, 12f, 8f, 17f)
+                seg(16f, 7f, 21f, 12f); seg(21f, 12f, 16f, 17f)
+            }
+            "check" -> {
+                val p = progress.coerceIn(0f, 1f)
+                val split = 0.32f
+                val a = (p / split).coerceIn(0f, 1f)
+                seg(5f, 12.5f, 5f + 4.5f * a, 12.5f + 4.5f * a)
+                if (p > split) {
+                    val b = ((p - split) / (1f - split)).coerceIn(0f, 1f)
+                    seg(9.5f, 17f, 9.5f + 9.5f * b, 17f - 9.5f * b)
+                }
+            }
+            "cross" -> {
+                seg(6f, 6f, 18f, 18f); seg(18f, 6f, 6f, 18f)
+            }
+            else -> {
+                drawCircle(tint, radius = 3f / 24f * w, center = pt(12f, 12f))
+            }
+        }
+    }
+}
+
+// ECLIPSE_TOOL_POLISH
+private val eclipseSeenToolRows: MutableSet<Long> =
+    java.util.Collections.synchronizedSet(java.util.HashSet<Long>())
+
+@Composable
+private fun EclipseToolRow(message: ChatMessage) {
+    val running = message.role == "process"
+    val rawTool = message.toolName ?: message.processId?.removePrefix("tool:") ?: ""
+    val realTool = rawTool.isNotBlank() && rawTool != "null"
+    val info = eclipseToolInfo(rawTool)
+    val failed = !running && !message.toolOk
+    val accent = if (failed) Color(0xFFE5484D) else EclipsePurple
+    val startMs = if (message.toolStartMs > 0L) message.toolStartMs
+        else if (!realTool) message.processStartedAtMs else 0L
+
+    val idBase = if (message.toolStartMs > 0L) message.toolStartMs else message.processStartedAtMs
+    val rowId = idBase * 31L + rawTool.hashCode().toLong()
+    val firstShow = remember(rowId) { eclipseSeenToolRows.add(rowId) }
+    val reveal = remember(rowId) {
+        androidx.compose.animation.core.Animatable(if (firstShow) 0f else 1f)
+    }
+    LaunchedEffect(rowId) {
+        if (reveal.value < 1f) {
+            reveal.animateTo(
+                1f,
+                tween(durationMillis = 520, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+            )
+        }
+    }
+
+    var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
+    if (running && startMs > 0L) {
+        LaunchedEffect(startMs) {
+            while (true) {
+                nowMs = System.currentTimeMillis()
+                kotlinx.coroutines.delay(200)
+            }
+        }
+    }
+
+    val fx = if (running) rememberInfiniteTransition(label = "toolRowFx") else null
+    val pulseState = fx?.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "toolRowPulseValue"
+    )
+    val shimmerState = fx?.animateFloat(
+        initialValue = -260f,
+        targetValue = 620f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1500, easing = LinearEasing)
+        ),
+        label = "toolRowShimmerValue"
+    )
+
+    val sharp = remember { androidx.compose.animation.core.Animatable(if (running) 0f else 1f) }
+    LaunchedEffect(running) {
+        if (running) {
+            sharp.snapTo(0f)
+            sharp.animateTo(
+                1f,
+                tween(durationMillis = 1600, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+            )
+        } else {
+            sharp.snapTo(1f)
+        }
+    }
+    val sharpness = sharp.value
+    val blurDp = (1f - sharpness) * 2.5f
+
+    val recentlyDone = !running && !failed && message.toolDoneAtMs > 0L &&
+        System.currentTimeMillis() - message.toolDoneAtMs < 1500L
+    val checkProgress = remember {
+        androidx.compose.animation.core.Animatable(if (recentlyDone) 0f else 1f)
+    }
+    LaunchedEffect(Unit) {
+        if (checkProgress.value < 1f) {
+            checkProgress.animateTo(1f, tween(durationMillis = 300, easing = LinearEasing))
+        }
+    }
+
+    val label = when {
+        !realTool -> message.text.ifBlank { "Working…" }
+        running -> info.running
+        failed -> "Failed: " + info.running.lowercase()
+        else -> info.done
+    }
+    val timeText: String? = when {
+        running ->
+            if (startMs > 0L) {
+                eclipseFormatDuration((nowMs - startMs).coerceAtLeast(0L))
+            } else {
+                null
+            }
+        message.toolDurationMs >= 0L -> eclipseFormatDuration(message.toolDurationMs)
+        else -> null
+    }
+    val detail = message.toolDetail
+    val iconKind = when {
+        failed -> "cross"
+        !running -> "check"
+        realTool -> info.icon
+        else -> "dot"
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                alpha = reveal.value
+                translationY = (1f - reveal.value) * 8.dp.toPx()
+            }
+            .then(
+                if (reveal.value < 0.99f) {
+                    Modifier.blur(((1f - reveal.value) * 7f).dp, BlurredEdgeTreatment.Unbounded)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(start = 3.dp, end = 3.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .graphicsLayer { alpha = if (running) (pulseState?.value ?: 1f) else 1f }
+        ) {
+            EclipseToolGlyph(
+                kind = iconKind,
+                tint = accent,
+                progress = if (iconKind == "check") checkProgress.value else 1f
+            )
+        }
+        val labelMod = (if (!realTool) Modifier.weight(1f) else Modifier)
+            .graphicsLayer { alpha = 0.7f + 0.3f * sharpness }
+            .then(
+                if (blurDp > 0.05f) {
+                    Modifier.blur(blurDp.dp, BlurredEdgeTreatment.Unbounded)
+                } else {
+                    Modifier
+                }
+            )
+        if (running) {
+            val x = shimmerState?.value ?: 0f
+            val base = EclipseText.copy(alpha = 0.5f)
+            val brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                colors = listOf(base, EclipseText, base),
+                start = androidx.compose.ui.geometry.Offset(x, 0f),
+                end = androidx.compose.ui.geometry.Offset(x + 240f, 0f)
+            )
+            androidx.compose.foundation.text.BasicText(
+                text = label,
+                modifier = labelMod,
+                style = androidx.compose.ui.text.TextStyle(brush = brush, fontSize = 14.sp),
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                maxLines = 1
+            )
+        } else {
+            Text(
+                text = label,
+                color = EclipseText,
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = labelMod
+            )
+        }
+        if (realTool) {
+            if (!detail.isNullOrBlank()) {
+                Text(
+                    text = detail,
+                    color = EclipseMuted,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            } else {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+        if (timeText != null) {
+            Text(
+                text = timeText,
+                color = EclipseMuted,
+                fontSize = 12.sp,
+                maxLines = 1
+            )
+        }
+    }
+}

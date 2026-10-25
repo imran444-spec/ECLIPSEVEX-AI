@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eclipsevex AI</title>
+<style>
+  :root {
+    --void: #06050d;
+    --ink: #0d0b18;
+    --corona: #ffe3ae;
+    --ember: #ff8a3d;
+    --halo: #7a5cff;
+    --text: #ece8f5;
+    --text-muted: #9e97b8;
+    --border: rgba(255, 227, 174, 0.12);
+    --header-height: 72px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--void);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Focus states */
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--corona);
+    outline-offset: 4px;
+  }
+
+  /* Header */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    background-color: rgba(6, 5, 13, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    z-index: 1000;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .logo span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ember);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  nav a {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  nav a:hover {
+    color: var(--text);
+  }
+
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-size: 0.85srem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .nav-cta:hover {
+    border-color: var(--corona);
+    background: rgba(255, 227, 174, 0.05);
+  }
+
+  .menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    padding-top: var(--header-height);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  #eclipse-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(6, 5, 13, 0.6) 0%, rgba(6, 5, 13, 0.2) 100%);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 36px auto;
+    font-weight: 400;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--corona);
+    color: var(--void);
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--halo);
+  }
+
+  /* Hairline Sections */
+  .section {
+    position: relative;
+    border-top: 1px solid var(--border);
+    padding: 120px 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    max-width: 600px;
+    margin-bottom: 80px;
+  }
+
+  .section-header h2 {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .section-header p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+  }
+
+  /* Product Layers */
+  .layers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 48px;
+  }
+
+  .layer-card {
+    padding: 32px 0;
+    border-top: 1px solid var(--corona);
+  }
+
+  .layer-number {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ember);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .layer-card h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .layer-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Proof Numbers */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 48px;
+    text-align: left;
+  }
+
+  .metric-item {
+    border-left: 2px solid var(--halo);
+    padding-left: 24px;
+  }
+
+  .metric-value {
+    font-size: clamp(3rem, 5vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--corona);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .metric-label {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  /* Closing CTA / Form */
+  .cta-section {
+    border-top: 1px solid var(--border);
+    padding: 140px 32px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 50%, rgba(122, 92, 255, 0.08) 0%, transparent 70%);
+  }
+
+  .cta-container {
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .cta-container h2 {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .cta-container p {
+    color: var(--text-muted);
+    margin-bottom: 40px;
+    font-size: 1.1rem;
+  }
+
+  .waitlist-form {
+    display: flex;
+    gap: 12px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .waitlist-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  .waitlist-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .waitlist-input:focus {
+    border-color: var(--corona);
+    outline: none;
+  }
+
+  .form-message {
+    margin-top: 16px;
+    font-size: 0.9rem;
+    min-height: 24px;
+  }
+
+  .form-error {
+    color: #ff6b6b;
+  }
+
+  .form-success {
+    color: var(--corona);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 32px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 600px) {
+    header {
+      padding: 0 16px;
+    }
+    nav {
+      display: none;
+      position: absolute;
+      top: var(--header-height);
+      left: 0;
+      width: 100%;
+      background: var(--ink);
+      flex-direction: column;
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      align-items: flex-start;
+    }
+    nav.active {
+      display: flex;
+    }
+    .menu-btn {
+      display: block;
+    }
+    .waitlist-form {
+      flex-direction: column;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      eclipsevex <span>ai</span>
+    </div>
+    <button class="menu-btn" aria-label="Toggle navigation" id="menuToggle">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <nav id="navMenu">
+      <a href="#architecture">Architecture</a>
+      <a href="#proof">Performance</a>
+      <button class="nav-cta" onclick="document.getElementById('access').scrollIntoView({behavior: 'smooth'})">Request access</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <canvas id="eclipse-canvas"></canvas>
+    <div class="hero-content">
+      <h1>Intelligence in alignment</h1>
+      <p>Enterprise orchestration engineered for total certainty, zero drift, and absolute scale.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="document.getElementById('access').scrollIntoView({behavior: 'smooth'})">Request access</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('architecture').scrollIntoView({behavior: 'smooth'})">See the platform</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="architecture">
+    <div class="section-header">
+      <h2>Three foundational layers</h2>
+      <p>Built from the void up for mission-critical enterprise environments.</p>
+    </div>
+    <div class="layers-grid">
+      <div class="layer-card">
+        <div class="layer-number">Layer 01</div>
+        <h3>Absolute determinism</h3>
+        <p>Mathematical guardrails ensure every model output aligns precisely with policy, compliance, and intent without sacrificing creative throughput.</p>
+      </div>
+      <div class="layer-card">
+        <div class="layer-number">Layer 02</div>
+        <h3>Zero-latency orchestration</h3>
+        <p>Distributed routing across heterogeneous cluster topologies delivers sub-millisecond inference arbitration at planetary scale.</p>
+      </div>
+      <div class="layer-card">
+        <div class="layer-number">Layer 03</div>
+        <h3>Sovereign security</h3>
+        <p>Encrypted enclaves and air-gapped memory spaces guarantee that enterprise proprietary weights never touch external telemetry.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="proof">
+    <div class="section-header">
+      <h2>Proved under pressure</h2>
+      <p>Validated in production environments requiring uncompromising resilience.</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-item">
+        <div class="metric-value" data-target="99.99">0</div>
+        <div class="metric-label">Uptime SLA guarantee across global inference nodes</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-value" data-target="0">0</div>
+        <div class="metric-label">Unintended token drift or policy violation incidents</div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-value" data-target="4.2">0</div>
+        <div class="metric-label">Millisecond median routing and validation latency</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section" id="access">
+    <div class="cta-container">
+      <h2>Begin your alignment</h2>
+      <p>Request private access to the enterprise platform.</p>
+      <form class="waitlist-form" id="waitlistForm" novalidate>
+        <input type="email" class="waitlist-input" id="emailInput" placeholder="Enter work email" required>
+        <button type="submit" class="btn btn-primary">Request access</button>
+      </form>
+      <div class="form-message" id="formMessage" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; Eclipsevex AI. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Mobile navigation toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navMenu = document.getElementById('navMenu');
+    menuToggle.addEventListener('click', () => {
+      navMenu.classList.toggle('active');
+    });
+
+    // Form validation
+    const form = document.getElementById('waitlistForm');
+    const emailInput = document.getElementById('emailInput');
+    const formMessage = document.getElementById('formMessage');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formMessage.textContent = '';
+      formMessage.className = 'form-message';
+
+      const email = emailInput.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!email) {
+        formMessage.textContent = 'Please enter your work email.';
+        formMessage.classList.add('form-error');
+        emailInput.focus();
+        return;
+      }
+
+      if (!emailRegex.test(email)) {
+        formMessage.textContent = 'Please enter a valid email address.';
+        formMessage.classList.add('form-error');
+        emailInput.focus();
+        return;
+      }
+
+      formMessage.textContent = 'Access request recorded. We will be in touch.';
+      formMessage.classList.add('form-success');
+      form.reset();
+    });
+
+    // IntersectionObserver for counting up metrics
+    const metricsObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const valueEl = entry.target.querySelector('.metric-value');
+          const target = parseFloat(valueEl.getAttribute('data-target'));
+          const isDecimal = target % 1 !== 0;
+          let current = 0;
+          const duration = 1500;
+          const startTime = performance.now();
+
+          function updateCount(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // easeOutExpo
+            const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+            current = easeProgress * target;
+
+            if (target === 99.99) {
+              valueEl.textContent = current.toFixed(2);
+            } else if (target === 4.2) {
+              valueEl.textContent = current.toFixed(1);
+            } else {
+              valueEl.textContent = Math.floor(current);
+            }
+
+            if (progress < 1) {
+              requestAnimationFrame(updateCount);
+            } else {
+              valueEl.textContent = target === 99.99 ? '99.99' : target === 4.2 ? '4.2' : target;
+            }
+          }
+
+          requestAnimationFrame(updateCount);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('.metric-item').forEach(item => {
+      metricsObserver.observe(item);
+    });
+
+    // Total Solar Eclipse Canvas Animation
+    const canvas = document.getElementById('eclipse-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height, dpr;
+    let pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    let isVisible = true;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.parentElement.offsetWidth;
+      height = canvas.parentElement.offsetHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Track pointer for parallax
+    window.addEventListener('mousemove', (e) => {
+      pointer.targetX = (e.clientX / window.innerWidth - 0.5) * 30;
+      pointer.targetY = (e.clientY / window.innerHeight - 0.5) * 30;
+    });
+
+    // Generate rays
+    const rays = [];
+    for (let i = 0; i < 150; i++) {
+      rays.push({
+        angle: (i / 150) * Math.PI * 2,
+        length: 80 + Math.random() * 120,
+        width: 1 + Math.random() * 2,
+        speed: 0.005 + Math.random() * 0.015,
+        offset: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Generate orbiting particles
+    const particles = [];
+    for (let i = 0; i < 100; i++) {
+      particles.push({
+        radius: 120 + Math.random() * 180,
+        angle: Math.random() * Math.PI * 2,
+        speed: 0.002 + Math.random() * 0006,
+        size: 1 + Math.random() * 2,
+        alpha: 0.3 + Math.random() * 0.7
+      });
+    }
+
+    let time = 0;
+
+    function draw(timestamp) {
+      if (!isVisible) return;
+
+      // Smooth pointer interpolation
+      pointer.x += (pointer.targetX - pointer.x) * 0.05;
+      pointer.y += (pointer.targetY - pointer.y) * 0.05;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2 + pointer.x;
+      const cy = height / 2 + pointer.y;
+      const sunRadius = Math.min(width, height) * 0.18;
+
+      if (!prefersReducedMotion) {
+        time = timestamp * 0.001;
+      }
+
+      // 1. Violet halo glow
+      const haloGradient = ctx.createRadialGradient(cx, cy, sunRadius * 0.5, cx, cy, sunRadius * 3.5);
+      haloGradient.addColorStop(0, 'rgba(122, 92, 255, 0.25)');
+      haloGradient.addColorStop(0.5, 'rgba(122, 92, 255, 0.05)');
+      haloGradient.addColorStop(1, 'transparent');
+      ctx.fillStyle = haloGradient;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sunRadius * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Amber corona glow (pulsing)
+      const pulse = Math.sin(time * 2) * 0.08 + 1.0;
+      const coronaRadius = sunRadius * 1.8 * pulse;
+      const coronaGradient = ctx.createRadialGradient(cx, cy, sunRadius * 0.9, cx, cy, coronaRadius);
+      coronaGradient.addColorStop(0, 'rgba(255, 227, 174, 0.4)');
+      coronaGradient.addColorStop(0.4, 'rgba(255, 138, 61, 0.2)');
+      coronaGradient.addColorStop(1, 'transparent');
+      ctx.fillStyle = coronaGradient;
+      ctx.beginPath();
+      ctx.arc(cx, cy, coronaRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3. Shimmering rays (150 noise-driven rays)
+      ctx.save();
+      ctx.translate(cx, cy);
+      rays.forEach((ray) => {
+        const shimmer = Math.sin(time * 3 + ray.offset) * 0.3 + 0.7;
+        const currentLength = ray.length * shimmer * (1 + (pulse - 1) * 0.5);
+        
+        ctx.strokeStyle = `rgba(255, 227, 174, ${0.15 * shimmer})`;
+        ctx.lineWidth = ray.width;
+        ctx.beginPath();
+        const startX = Math.cos(ray.angle) * sunRadius;
+        const startY = Math.sin(ray.angle) * sunRadius;
+        const endX = Math.cos(ray.angle) * (sunRadius + currentLength);
+        const endY = Math.sin(ray.angle) * (sunRadius + currentLength);
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // 4. Orbiting gold particles
+      particles.forEach(p => {
+        if (!prefersReducedMotion) {
+          p.angle += p.speed;
+        }
+        const px = cx + Math.cos(p.angle) * p.radius;
+        const py = cy + Math.sin(p.angle) * (p.radius * 0.6); // elliptic orbit
+        ctx.fillStyle = `rgba(255, 227, 174, ${p.alpha})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 5. Pure black disc with thin gold edge
+      ctx.fillStyle = '#06050d';
+      ctx.beginPath();
+      ctx.arc(cx, cy, sunRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'var(--corona)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, sunRadius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 6. Diamond-ring flare travelling around the rim
+      const flareAngle = time * 0.5;
+      const flareX = cx + Math.cos(flareAngle) * sunRadius;
+      const flareY = cy + Math.sin(flareAngle) * sunRadius;
+      
+      const flareGrad = ctx.createRadialGradient(flareX, flareY, 0, flareX, flareY, 35);
+      flareGrad.addColorStop(0, '#ffffff');
+      flareGrad.addColorStop(0.3, 'rgba(255, 227, 174, 0.8)');
+      flareGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = flareGrad;
+      ctx.beginPath();
+      ctx.arc(flareX, flareY, 35, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (!prefersReducedMotion) {
+        requestAnimationFrame(draw);
+      }
+    }
+
+    // Tab visibility handling
+    document.addEventListener('visibilitychange', () => {
+      isVisible = !document.hidden;
+      if (isVisible && !prefersReducedMotion) {
+        requestAnimationFrame(draw);
+      }
+    });
+
+    if (prefersReducedMotion) {
+      draw(0);
+    } else {
+      requestAnimationFrame(draw);
+    }
+  </script>
+</body>
+</html>

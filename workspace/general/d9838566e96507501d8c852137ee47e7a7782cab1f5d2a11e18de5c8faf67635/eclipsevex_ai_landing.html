@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECLIPSEVEX AI - Enterprise Intelligence</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #030712;
+            color: #f3f4f6;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+        header {
+            max-width: 1200px;
+            margin: 0 auto 40px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 60px 20px;
+        }
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #ffffff 30%, #9ca3af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p.subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: #9ca3af;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        .cta-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            border-radius: 9999px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn-primary {
+            background: #ffffff;
+            color: #030712;
+        }
+        .btn-primary:hover {
+            background: #e5e7eb;
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        .features {
+            max-width: 1200px;
+            margin: 80px auto 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .card {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 32px;
+            backdrop-filter: blur(10px);
+        }
+        .card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+        .card p {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        footer {
+            max-width: 1200px;
+            margin: 80px auto 0 auto;
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.875rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">ECLIPSEVEX AI</div>
+        <div>
+            <a href="#contact" class="btn btn-secondary" style="padding: 8px 20px; font-size: 0.875rem;">Contact</a>
+        </div>
+    </header>
+
+    <main class="hero">
+        <h1>Enterprise AI, at totality</h1>
+        <p class="subtitle">Experience the next horizon of autonomous business intelligence. Unmatched precision, total clarity, and seamless integration for enterprise workloads.</p>
+        <div class="cta-group">
+            <a href="#demo" class="btn btn-primary">Request Demo</a>
+            <a href="#features" class="btn btn-secondary">Explore Features</a>
+        </div>
+
+        <section class="features" id="features">
+            <div class="card">
+                <h3>Autonomous Agents</h3>
+                <p>Deploy intelligent agents capable of handling complex multi-step workflows with real-time adaptation.</p>
+            </div>
+            <div class="card">
+                <h3>Absolute Security</h3>
+                <p>Enterprise-grade encryption and isolated local or private cloud deployments ensure your data remains strictly confidential.</p>
+            </div>
+            <div class="card">
+                <h3>Total Observability</h3>
+                <p>Live streaming tool execution, transparent reasoning steps, and comprehensive audit logs for every operation.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 ECLIPSEVEX AI. All rights reserved.
+    </footer>
+</body>
+</html>

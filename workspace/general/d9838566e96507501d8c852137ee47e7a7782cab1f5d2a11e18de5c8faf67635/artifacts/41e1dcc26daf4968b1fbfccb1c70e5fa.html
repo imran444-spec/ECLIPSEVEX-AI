@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI Enterprise Solutions</title>
+<style>
+:root {
+  --bg-color: #06050d;
+  --card-bg: #0d0c17;
+  --card-border: #1a1829;
+  --accent-blue: #0066ff;
+  --accent-cyan: #00e5ff;
+  --corona-gold: #ffe3ae;
+  --ember-orange: #ff8a3d;
+  --halo-violet: #7a5cff;
+  --text-main: #f0f4f8;
+  --text-muted: #8ca0b3;
+  --success: #00e676;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(6, 5, 13, 0.95);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--card-border);
+}
+.brand {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  background: linear-gradient(135deg, var(--corona-gold), var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+nav a {
+  color: var(--text-muted);
+  text-decoration: none;
+  margin-left: 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+nav a:hover { color: var(--accent-cyan); }
+.hero {
+  position: relative;
+  padding: 60px 24px 40px;
+  text-align: center;
+  background: radial-gradient(circle at center, rgba(122, 92, 255, 0.15) 0%, transparent 70%);
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  margin-bottom: 16px;
+  line-height: 1.2;
+  color: var(--text-main);
+}
+.hero p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 600px;
+  margin: 0 auto 24px;
+  line-height: 1.5;
+}
+.btn {
+  background: linear-gradient(135deg, var(--accent-blue), var(--halo-violet));
+  color: #fff;
+  border: none;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+  box-shadow: 0 4px 20px rgba(0, 102, 255, 0.3);
+}
+.btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+.section-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+  text-align: center;
+  background: linear-gradient(135deg, var(--text-main), var(--text-muted));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 40px;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.card:hover {
+  border-color: var(--halo-violet);
+  transform: translateY(-2px);
+}
+.card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+  color: var(--corona-gold);
+}
+.card p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin-bottom: 60px;
+}
+.pricing-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 32px 24px;
+  text-align: center;
+  position: relative;
+}
+.pricing-card.featured {
+  border-color: var(--accent-cyan);
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05) 0%, var(--card-bg) 100%);
+}
+.pricing-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 8px;
+}
+.price {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 16px 0;
+}
+.price span {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.pricing-card ul {
+  list-style: none;
+  margin: 24px 0;
+  text-align: left;
+}
+.pricing-card li {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pricing-card li::before {
+  content: "✓";
+  color: var(--success);
+  font-weight: bold;
+}
+footer {
+  text-align: center;
+  padding: 40px 24px;
+  border-top: 1px solid var(--card-border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">ECLIPSEVEX AI</div>
+  <nav>
+    <a href="#features">Solutions</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Intelligence Without Limits</h1>
+  <p>Enterprise-grade decentralized AI orchestrator providing multi-model routing, secure tool execution, and lightning-fast edge inference.</p>
+  <button class="btn" onclick="location.href='#pricing'">Deploy Now</button>
+</section>
+
+<div class="container" id="features">
+  <h2 class="section-title">Core Capabilities</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Multi-Provider Orchestration</h3>
+      <p>Seamlessly switch between OpenJarvis primary models and robust local fallbacks with zero operational downtime.</p>
+    </div>
+    <div class="card">
+      <h3>Live Tool Execution</h3>
+      <p>Execute advanced code interpreters, web searches, and file operations in secure isolated container environments.</p>
+    </div>
+    <div class="card">
+      <h3>Edge-Ready Architecture</h3>
+      <p>Optimized for hybrid deployments supporting mobile runtime backends and high-performance cloud clusters.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title" id="pricing">Transparent Pricing</h2>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <h3>Developer</h3>
+      <div class="price">$29<span>/mo</span></div>
+      <ul>
+        <li>10,000 API Requests/mo</li>
+        <li>OpenJarvis Orchestrator</li>
+        <li>Standard Support</li>
+      </ul>
+      <button class="btn" style="width:100%; background: transparent; border: 1px solid var(--card-border);" onclick="alert('Redirecting to Checkout...')">Select Plan</button>
+    </div>
+    <div class="pricing-card featured">
+      <h3>Professional</h3>
+      <div class="price">$99<span>/mo</span></div>
+      <ul>
+        <li>Unlimited API Requests</li>
+        <li>Priority Model Routing</li>
+        <li>Advanced Tool Execution</li>
+        <li>24/7 Dedicated Support</li>
+      </ul>
+      <button class="btn" style="width:100%;" onclick="alert('Redirecting to Checkout...')">Select Plan</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2026 ECLIPSEVEX AI. All rights reserved.
+</footer>
+
+</body>
+</html>

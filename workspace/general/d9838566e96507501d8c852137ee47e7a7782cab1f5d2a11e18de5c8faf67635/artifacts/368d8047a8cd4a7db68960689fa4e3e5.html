@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECLIPSEVEX Ambient</title>
+<style>
+  :root {
+    --void: #05060A;
+    --amber: #FFB547;
+    --violet: #8B5CF6;
+    --cyan: #22D3EE;
+    --surface: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #EAF0FF;
+    --text-dim: #A7B2D4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    background: var(--void);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  #ambient-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .ui-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 380px;
+    background: var(--surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    margin-top: 20px;
+  }
+  h1 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--amber);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--amber);
+  }
+  p.desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin: 0 0 20px 0;
+    line-height: 1.4;
+  }
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+  }
+  .control-label span:last-child {
+    color: var(--amber);
+    font-family: monospace;
+    font-size: 0.9rem;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    outline: none;
+    transition: background 0.2s;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--amber);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255,181,71,0.5);
+    transition: transform 0.1s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+  .preset-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+  button.preset {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  button.preset:hover, button.preset.active {
+    background: var(--amber);
+    color: var(--void);
+    border-color: var(--amber);
+    box-shadow: 0 0 12px rgba(255,181,71,0.3);
+  }
+  .status-footer {
+    position: relative;
+    z-index: 10;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 20px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ambient-canvas"></canvas>
+
+<div class="ui-container">
+  <h1><div class="dot"></div> ECLIPSEVEX Ambient</h1>
+  <p class="desc">A calm, battery-efficient generative background reactive to assistant activity.</p>
+  
+  <div class="control-group">
+    <div class="control-label">
+      <span>Activity Level</span>
+      <span id="level-val">0.20</span>
+    </div>
+    <input type="range" id="activity-slider" min="0" max="1" step="0.01" value="0.2">
+  </div>
+
+  <div class="preset-buttons">
+    <button class="preset" onclick="setPreset(0)">Idle (0)</button>
+    <button class="preset active" onclick="setPreset(0.2)">Calm (0.2)</button>
+    <button class="preset" onclick="setPreset(1)">Working (1.0)</button>
+  </div>
+</div>
+
+<div class="status-footer">
+  Battery saver: 30 FPS • Half resolution • Pauses when hidden
+</div>
+
+<script>
+  (function() {
+    const canvas = document.getElementById('ambient-canvas');
+    const ctx = canvas.getContext('2d');
+    const slider = document.getElementById('activity-slider');
+    const levelVal = document.getElementById('level-val');
+    const presets = document.querySelectorAll('.preset');
+
+    let currentActivity = 0.2;
+    let targetActivity = 0.2;
+    let width = 0;
+    let height = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let lastTime = 0;
+    let fpsInterval = 1000 / 30; // Cap at 30 FPS
+    let isHidden = false;
+    let animationFrameId = null;
+
+    // 60 Faint Stars
+    const stars = [];
+    for (let i = 0; i < 60; i++) {
+      stars.push({
+        x: Math.random(),
+        y: Math.random(),
+        size: Math.random() * 1.5 + 0.5,
+        alpha: Math.random() * 0.4 + 0.1,
+        twinkleSpeed: Math.random() * 0.02 + 0.005,
+        twinkleOffset: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Aurora shapes (blobs)
+    let blob1 = { x: 0.3, y: 0.4, vx: 0.0005, vy: 0.0003, radius: 300, color: 'rgba(255, 181, 71,' };
+    let blob2 = { x: 0.7, y: 0.6, vx: -0.0004, vy: -0.0004, radius: 350, color: 'rgba(139, 92, 246,' };
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function setActivity(val) {
+      targetActivity = Math.max(0, Math.min(1, val));
+      slider.value = targetActivity.toFixed(2);
+      levelVal.textContent = targetActivity.toFixed(2);
+
+      // update preset buttons
+      presets.forEach(p => p.classList.remove('active'));
+      if (targetActivity === 0) presets[0].classList.add('active');
+      else if (Math.abs(targetActivity - 0.2) < 0.05) presets[1].classList.add('active');
+      else if (targetActivity === 1) presets[2].classList.add('active');
+    }
+
+    window.eclipse = {
+      setActivity: setActivity
+    };
+
+    slider.addEventListener('input', (e) => {
+      setActivity(parseFloat(e.target.value));
+    });
+
+    window.setPreset = function(val) {
+      setActivity(val);
+    };
+
+    // Visibility API for battery savings
+    document.addEventListener('visibilitychange', () => {
+      isHidden = document.hidden;
+      if (!isHidden && !animationFrameId) {
+        lastTime = performance.now();
+        animationFrameId = requestAnimationFrame(loop);
+      }
+    });
+
+    function drawGradientBlob(x, y, radius, colorBase, alpha) {
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      grad.addColorStop(0, colorBase + alpha + ')');
+      grad.addColorStop(0.5, colorBase + (alpha * 0.4) + ')');
+      grad.addColorStop(1, colorBase + '0)');
+      
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function loop(timestamp) {
+      if (isHidden) {
+        animationFrameId = null;
+        return;
+      }
+
+      const elapsed = timestamp - lastTime;
+      if (elapsed >= fpsInterval) {
+        lastTime = timestamp - (elapsed % fpsInterval);
+
+        // Smooth interpolation for activity level
+        currentActivity += (targetActivity - currentActivity) * 0.08;
+
+        // Clear canvas
+        ctx.fillStyle = '#05060A';
+        ctx.fillRect(0, 0, width, height);
+
+        // Update blob positions based on activity
+        const speedMultiplier = 0.2 + (currentActivity * 2.2);
+        blob1.x += blob1.vx * speedMultiplier;
+        blob1.y += blob1.vy * speedMultiplier;
+        blob2.x += blob2.vx * speedMultiplier;
+        blob2.y += blob2.vy * speedMultiplier;
+
+        // Bounce blobs gently within bounds
+        if (blob1.x < 0.1 || blob1.x > 0.9) blob1.vx *= -1;
+        if (blob1.y < 0.1 || blob1.y > 0.9) blob1.vy *= -1;
+        if (blob2.x < 0.1 || blob2.x > 0.9) blob2.vx *= -1;
+        if (blob2.y < 0.1 || blob2.y > 0.9) blob2.vy *= -1;
+
+        // Draw Aurora blobs
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        const alpha1 = 0.08 + (currentActivity * 0.18);
+        const alpha2 = 0.06 + (currentActivity * 0.15);
+        const radius1 = blob1.radius * (0.9 + currentActivity * 0.2);
+        const radius2 = blob2.radius * (0.9 + currentActivity * 0.2);
+
+        drawGradientBlob(blob1.x * width, blob1.y * height, radius1, 'rgba(255, 181, 71,', alpha1);
+        drawGradientBlob(blob2.x * width, blob2.y * height, radius2, 'rgba(139, 92, 246,', alpha2);
+
+        ctx.restore();
+
+        // Draw Twinkling Stars
+        stars.forEach((star, index) => {
+          star.twinkleOffset += star.twinkleSpeed * (0.5 + currentActivity * 1.5);
+          const currentAlpha = star.alpha * (0.5 + 0.5 * Math.sin(star.twinkleOffset));
+          
+          ctx.fillStyle = `rgba(234, 240, 255, ${currentAlpha})`;
+          ctx.fillRect(star.x * width, star.y * height, star.size, star.size);
+        });
+      }
+
+      animationFrameId = requestAnimationFrame(loop);
+    }
+
+    animationFrameId = requestAnimationFrame(loop);
+  })();
+</script>
+
+</body>
+</html>

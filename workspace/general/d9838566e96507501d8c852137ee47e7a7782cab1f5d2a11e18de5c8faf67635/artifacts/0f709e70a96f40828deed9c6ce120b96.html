@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Streaming Response with Inline Tool Loop</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --text-muted: #6e6e73;
+    --text-subtle: #86868b;
+    --accent: #2c59d9;
+    --accent-glow: rgba(44, 89, 217, 0.15);
+    --surface: #f5f5f7;
+    --surface-border: #e5e5ea;
+    --success: #1a9952;
+    --font-serif: "Newsreader", "Charter", "Georgia", "Cambria", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "ui-monospace", "Menlo", "Consolas", monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121214;
+      --text: #f0f0f2;
+      --text-muted: #a1a1a6;
+      --text-subtle: #636366;
+      --accent: #5b8bf7;
+      --accent-glow: rgba(91, 139, 247, 0.22);
+      --surface: #1c1c1f;
+      --surface-border: #2c2c2e;
+      --success: #30d158;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-subtle);
+    letter-spacing: -0.01em;
+    user-select: none;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-indicator-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    transition: background 0.3s ease;
+  }
+
+  .status-indicator-dot.pulse {
+    animation: statusPulse 1.8s infinite ease-in-out;
+  }
+
+  .status-indicator-dot.complete {
+    background: var(--success);
+    animation: none;
+  }
+
+  @keyframes statusPulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  .status-role {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .status-action {
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .status-time {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+
+  /* Response Content Area */
+  .response-stream {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    min-height: 280px;
+  }
+
+  .response-stream h1, .response-stream h2, .response-stream h3 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.35;
+    margin: 20px 0 10px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .response-stream h1 { font-size: 21px; }
+
+  .response-stream p {
+    margin: 12px 0;
+  }
+
+  .response-stream ul {
+    margin: 10px 0 14px 22px;
+    padding: 0;
+  }
+
+  .response-stream li {
+    margin: 5px 0;
+  }
+
+  .response-stream blockquote {
+    margin: 14px 0;
+    padding-left: 14px;
+    border-left: 2px solid var(--text-subtle);
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .response-stream code {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    background: var(--surface);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--surface-border);
+  }
+
+  /* Code Block */
+  .code-block-card {
+    margin: 16px 0;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: var(--font-mono);
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    font-size: 11px;
+    color: var(--text-subtle);
+    background: rgba(0, 0, 0, 0.02);
+    border-bottom: 1px solid var(--surface-border);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .code-copy-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .code-copy-btn:hover {
+    background: var(--surface-border);
+    color: var(--text);
+  }
+
+  .code-content {
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre;
+  }
+
+  /* Inline Tool-Call Stream Indicator - Clean, Quiet, No Underlines */
+  .tool-inline-event {
+    margin: 16px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    padding: 8px 4px;
+    position: relative;
+    user-select: none;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  .tool-inline-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .tool-icon-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--accent);
+    z-index: 2;
+  }
+
+  .tool-inline-event.running .tool-icon-wrapper {
+    animation: iconFadePulse 1.2s infinite ease-in-out;
+  }
+
+  @keyframes iconFadePulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+
+  .tool-inline-event.done .tool-icon-wrapper {
+    color: var(--success);
+    animation: none;
+  }
+
+  /* Rich Text Container with dynamic blur overlay loading */
+  .tool-rich-text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    transition: filter 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.3s ease;
+  }
+
+  /* Overly blur loading state when tool is active */
+  .tool-inline-event.running .tool-rich-text {
+    filter: blur(5px);
+    opacity: 0.72;
+    animation: richTextShimmer 2s infinite ease-in-out;
+  }
+
+  @keyframes richTextShimmer {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 0.88; }
+  }
+
+  /* Fully sharp and clear when complete */
+  .tool-inline-event.done .tool-rich-text {
+    filter: blur(0px) !important;
+    opacity: 1 !important;
+    animation: none;
+  }
+
+  .tool-verb {
+    font-weight: 500;
+    color: var(--text);
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .tool-inline-event.done .tool-verb {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .tool-query {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tool-meta {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-subtle);
+    flex-shrink: 0;
+    white-space: nowrap;
+    z-index: 2;
+    text-align: right;
+  }
+
+  /* Cursor */
+  .stream-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.15em;
+    background: var(--accent);
+    vertical-align: -0.15em;
+    margin-left: 2px;
+    animation: cursorBlink 0.9s infinite step-end;
+    transition: opacity 0.4s ease;
+  }
+
+  .stream-cursor.hidden {
+    opacity: 0;
+    animation: none;
+  }
+
+  @keyframes cursorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Footer Controls & Stats */
+  .footer-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--surface-border);
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+
+  .footer-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+  }
+
+  .footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+  }
+
+  .btn:hover {
+    background: var(--surface-border);
+  }
+
+  .btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tool-inline-event.running .tool-icon-wrapper,
+    .tool-inline-event.running .tool-rich-text,
+    .status-indicator-dot.pulse,
+    .stream-cursor {
+      animation: none !important;
+      filter: none !important;
+      opacity: 1 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" role="main">
+  <!-- Status Header -->
+  <header class="status-bar" aria-live="polite">
+    <div class="status-left">
+      <div id="statusDot" class="status-indicator-dot pulse"></div>
+      <span class="status-role">Assistant</span>
+      <span class="status-sep">/</span>
+      <span id="statusAction" class="status-action">Writing</span>
+    </div>
+    <div id="statusElapsed" class="status-time">0.0s</div>
+  </header>
+
+  <!-- Streaming Response Container -->
+  <div id="streamArea" class="response-stream" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Footer Stats & Speed Controls -->
+  <footer class="footer-panel">
+    <div class="footer-stats">
+      <span id="tokenCounter">0 tokens</span>
+      <span>•</span>
+      <span id="toolsCounter">0/2 tools</span>
+      <span>•</span>
+      <span id="speedMetric">0 t/s</span>
+    </div>
+    <div class="footer-actions">
+      <button id="spd1" class="btn active" onclick="setSpeed(1)">1x</button>
+      <button id="spd2" class="btn" onclick="setSpeed(2)">2x</button>
+      <button id="spd4" class="btn" onclick="setSpeed(4)">4x</button>
+      <button class="btn" onclick="restartStream()">Replay</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const SCRIPT_SEQUENCE = [
+    { type: 'text', content: "# Checking the docs\n\nLet me look up how Compose handles **text reveal** before I answer.\n\n" },
+    {
+      type: 'tool',
+      id: 'tool_1',
+      toolName: 'web_search',
+      runningLabel: 'Searching the web…',
+      doneLabel: 'Searched the web',
+      query: 'compose withFrameNanos text reveal',
+      expectedDuration: 2400,
+      resultText: 'developer.android.com +3'
+    },
+    {
+      type: 'text',
+      content: "\nFound it. Three things matter:\n- Coalesce updates to **one per frame**\n- Fade new text with draw-phase `alpha`\n- Keep *one Text* per block\n\n"
+    },
+    {
+      type: 'tool',
+      id: 'tool_2',
+      toolName: 'run_code',
+      runningLabel: 'Running benchmark…',
+      doneLabel: 'Ran benchmark',
+      query: 'count recompositions while streaming',
+      expectedDuration: 2800,
+      resultText: '0 re-renders in 412 updates'
+    },
+    {
+      type: 'text',
+      content: "\n> Earlier blocks stayed untouched.\n\n```kotlin\nwithFrameNanos { shown = reveal(buf) }\n```\n\nThe stream is complete. Total time is shown above."
+    }
+  ];
+
+  // SVG Icons
+  const SEARCH_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`;
+  const CODE_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+  const CHECK_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  let speedMultiplier = 1;
+  let activeToolCount = 0;
+  let totalToolsDone = 0;
+  let totalTokens = 0;
+  let streamStartTime = null;
+  let isStreamFinished = false;
+  let timerIntervalId = null;
+  let currentStepIndex = 0;
+  let isPlaying = false;
+
+  const streamArea = document.getElementById('streamArea');
+  const statusDot = document.getElementById('statusDot');
+  const statusAction = document.getElementById('statusAction');
+  const statusElapsed = document.getElementById('statusElapsed');
+  const tokenCounter = document.getElementById('tokenCounter');
+  const toolsCounter = document.getElementById('toolsCounter');
+  const speedMetric = document.getElementById('speedMetric');
+
+  // Markdown parsing state
+  let currentBlockType = null;
+  let currentBlockElement = null;
+  let rawAccumulator = '';
+  let cursorElement = null;
+
+  function createCursor() {
+    const span = document.createElement('span');
+    span.className = 'stream-cursor';
+    span.setAttribute('aria-hidden', 'true');
+    return span;
+  }
+
+  function ensureCursorAttached() {
+    if (!cursorElement) cursorElement = createCursor();
+    if (currentBlockElement) {
+      currentBlockElement.appendChild(cursorElement);
+      cursorElement.classList.remove('hidden');
+    }
+  }
+
+  function hideCursor() {
+    if (cursorElement) cursorElement.classList.add('hidden');
+  }
+
+  function formatDuration(ms) {
+    return (ms / 1000).toFixed(1) + 's';
+  }
+
+  function updateElapsedTimer() {
+    if (!streamStartTime || isStreamFinished) return;
+    const now = performance.now();
+    const elapsed = now - streamStartTime;
+    statusElapsed.textContent = formatDuration(elapsed);
+
+    if (elapsed > 400 && totalTokens > 0) {
+      const tps = Math.round((totalTokens / (elapsed / 1000)));
+      speedMetric.textContent = `${tps} t/s`;
+    }
+  }
+
+  // Inline Tool Rendering with Overly Blur Loading and No Underlines
+  function runInlineTool(toolItem, onComplete) {
+    activeToolCount++;
+    statusAction.textContent = `Using ${toolItem.toolName}`;
+    hideCursor();
+
+    const toolEl = document.createElement('div');
+    toolEl.className = 'tool-inline-event running';
+    toolEl.setAttribute('id', toolItem.id);
+
+    const mainCol = document.createElement('div');
+    mainCol.className = 'tool-inline-main';
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'tool-icon-wrapper';
+    iconWrap.innerHTML = toolItem.toolName === 'web_search' ? SEARCH_ICON : CODE_ICON;
+
+    const richText = document.createElement('div');
+    richText.className = 'tool-rich-text';
+
+    const verb = document.createElement('span');
+    verb.className = 'tool-verb';
+    verb.textContent = toolItem.runningLabel;
+
+    const query = document.createElement('span');
+    query.className = 'tool-query';
+    query.textContent = toolItem.query;
+
+    richText.appendChild(verb);
+    richText.appendChild(query);
+
+    mainCol.appendChild(iconWrap);
+    mainCol.appendChild(richText);
+
+    const meta = document.createElement('div');
+    meta.className = 'tool-meta';
+    meta.textContent = '0.0s';
+
+    toolEl.appendChild(mainCol);
+    toolEl.appendChild(meta);
+
+    // Attach inline directly to the stream area
+    streamArea.appendChild(toolEl);
+
+    const toolStart = performance.now();
+    const duration = toolItem.expectedDuration / speedMultiplier;
+
+    // Tool progress loop
+    const toolTimer = setInterval(() => {
+      const elapsed = performance.now() - toolStart;
+      const progress = Math.min(0.92, elapsed / duration);
+
+      // Overly blur loading: dynamic calculation from 6.5px down to 3.2px while running
+      const blurPx = Math.max(3.2, 2.0 + 5.5 * Math.pow(1.0 - progress, 2));
+      richText.style.filter = `blur(${blurPx.toFixed(2)}px)`;
+      meta.textContent = formatDuration(elapsed);
+
+      if (elapsed >= duration) {
+        clearInterval(toolTimer);
+        finalizeTool();
+      }
+    }, 60);
+
+    function finalizeTool() {
+      const finalDurationMs = toolItem.expectedDuration;
+      toolEl.classList.remove('running');
+      toolEl.classList.add('done');
+
+      // Sharp & clear completion
+      richText.style.filter = 'blur(0px)';
+      verb.textContent = toolItem.doneLabel;
+      query.textContent = `${toolItem.resultText} · ${formatDuration(finalDurationMs)}`;
+      meta.textContent = '';
+      iconWrap.innerHTML = CHECK_ICON;
+
+      activeToolCount--;
+      totalToolsDone++;
+      toolsCounter.textContent = `${totalToolsDone}/2 tools`;
+
+      statusAction.textContent = 'Writing';
+      ensureCursorAttached();
+
+      setTimeout(onComplete, 180 / speedMultiplier);
+    }
+  }
+
+  // Pure Markdown to HTML Parser
+  function parseMarkdown(md) {
+    let clean = md;
+    clean = clean.replace(/(\*\*|__)(.*?)\1/g, '<strong>$2</strong>');
+    clean = clean.replace(/(\*|_)(.*?)\1/g, '<em>$2</em>');
+    clean = clean.replace(/`([^`]+)`/g, '<code>$1</code>');
+    return clean;
+  }
+
+  function appendChunk(chunk, onDone) {
+    let i = 0;
+    const len = chunk.length;
+
+    function streamStep() {
+      if (i >= len) {
+        onDone();
+        return;
+      }
+
+      // Adaptive character burst per frame
+      const stepSize = Math.max(2, Math.min(6, Math.floor((len - i) / 5))) * speedMultiplier;
+      const nextI = Math.min(len, i + stepSize);
+      const piece = chunk.slice(i, nextI);
+      i = nextI;
+
+      rawAccumulator += piece;
+      totalTokens += Math.max(1, Math.round(piece.length / 4));
+      tokenCounter.textContent = `${totalTokens} tokens`;
+
+      renderAccumulatedMarkdown();
+      requestAnimationFrame(streamStep);
+    }
+
+    requestAnimationFrame(streamStep);
+  }
+
+  function renderAccumulatedMarkdown() {
+    const raw = rawAccumulator;
+
+    if (raw.startsWith('```')) {
+      if (!currentBlockElement || currentBlockType !== 'code') {
+        currentBlockType = 'code';
+        const card = document.createElement('div');
+        card.className = 'code-block-card';
+
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        header.innerHTML = `<span>kotlin</span><button class="code-copy-btn" onclick="copyCode(this)">Copy</button>`;
+
+        const pre = document.createElement('div');
+        pre.className = 'code-content';
+
+        card.appendChild(header);
+        card.appendChild(pre);
+        streamArea.appendChild(card);
+        currentBlockElement = pre;
+      }
+
+      let codeText = raw.replace(/^```[a-z]*\n?/, '');
+      codeText = codeText.replace(/\n?```$/, '');
+      currentBlockElement.textContent = codeText;
+      return;
+    }
+
+    if (raw.startsWith('# ')) {
+      if (!currentBlockElement || currentBlockType !== 'h1') {
+        currentBlockType = 'h1';
+        currentBlockElement = document.createElement('h1');
+        streamArea.appendChild(currentBlockElement);
+      }
+      currentBlockElement.innerHTML = parseMarkdown(raw.slice(2));
+      ensureCursorAttached();
+      return;
+    }
+
+    if (raw.startsWith('> ')) {
+      if (!currentBlockElement || currentBlockType !== 'quote') {
+        currentBlockType = 'quote';
+        currentBlockElement = document.createElement('blockquote');
+        streamArea.appendChild(currentBlockElement);
+      }
+      currentBlockElement.innerHTML = parseMarkdown(raw.slice(2));
+      ensureCursorAttached();
+      return;
+    }
+
+    if (raw.startsWith('- ')) {
+      if (!currentBlockElement || currentBlockType !== 'list') {
+        currentBlockType = 'list';
+        currentBlockElement = document.createElement('ul');
+        streamArea.appendChild(currentBlockElement);
+      }
+      const items = raw.split(/\n- /);
+      currentBlockElement.innerHTML = '';
+      items.forEach((itemText) => {
+        const li = document.createElement('li');
+        li.innerHTML = parseMarkdown(itemText.replace(/^- /, ''));
+        currentBlockElement.appendChild(li);
+      });
+      ensureCursorAttached();
+      return;
+    }
+
+    if (!currentBlockElement || currentBlockType !== 'p') {
+      currentBlockType = 'p';
+      currentBlockElement = document.createElement('p');
+      streamArea.appendChild(currentBlockElement);
+    }
+    currentBlockElement.innerHTML = parseMarkdown(raw);
+    ensureCursorAttached();
+  }
+
+  function executeStep(index) {
+    if (index >= SCRIPT_SEQUENCE.length) {
+      finalizeStream();
+      return;
+    }
+
+    const step = SCRIPT_SEQUENCE[index];
+
+    if (step.type === 'tool') {
+      rawAccumulator = '';
+      currentBlockElement = null;
+      currentBlockType = null;
+      runInlineTool(step, () => {
+        executeStep(index + 1);
+      });
+    } else if (step.type === 'text') {
+      const parts = step.content.split('\n\n');
+      let partIdx = 0;
+
+      function nextPart() {
+        if (partIdx >= parts.length) {
+          executeStep(index + 1);
+          return;
+        }
+        const p = parts[partIdx++];
+        if (!p.trim()) {
+          nextPart();
+          return;
+        }
+
+        rawAccumulator = '';
+        currentBlockElement = null;
+        currentBlockType = null;
+
+        appendChunk(p, () => {
+          setTimeout(nextPart, 90 / speedMultiplier);
+        });
+      }
+
+      nextPart();
+    }
+  }
+
+  function finalizeStream() {
+    isStreamFinished = true;
+    clearInterval(timerIntervalId);
+    hideCursor();
+
+    statusAction.textContent = 'Complete';
+    statusDot.classList.remove('pulse');
+    statusDot.classList.add('complete');
+
+    const totalElapsed = performance.now() - streamStartTime;
+    statusElapsed.textContent = formatDuration(totalElapsed);
+  }
+
+  window.setSpeed = function(spd) {
+    speedMultiplier = spd;
+    document.querySelectorAll('.footer-actions .btn').forEach(b => {
+      if (b.textContent === spd + 'x') b.classList.add('active');
+      else if (b.textContent.includes('x')) b.classList.remove('active');
+    });
+  };
+
+  window.copyCode = function(btn) {
+    const code = btn.closest('.code-block-card').querySelector('.code-content').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = original; }, 1500);
+    });
+  };
+
+  window.restartStream = function() {
+    clearInterval(timerIntervalId);
+    streamArea.innerHTML = '';
+    rawAccumulator = '';
+    currentBlockElement = null;
+    currentBlockType = null;
+    cursorElement = null;
+
+    activeToolCount = 0;
+    totalToolsDone = 0;
+    totalTokens = 0;
+    isStreamFinished = false;
+
+    statusDot.classList.remove('complete');
+    statusDot.classList.add('pulse');
+    statusAction.textContent = 'Writing';
+    statusElapsed.textContent = '0.0s';
+    tokenCounter.textContent = '0 tokens';
+    toolsCounter.textContent = '0/2 tools';
+    speedMetric.textContent = '0 t/s';
+
+    streamStartTime = performance.now();
+    timerIntervalId = setInterval(updateElapsedTimer, 100);
+
+    executeStep(0);
+  };
+
+  // Launch on load
+  window.addEventListener('DOMContentLoaded', () => {
+    window.restartStream();
+  });
+})();
+</script>
+
+</body>
+</html>

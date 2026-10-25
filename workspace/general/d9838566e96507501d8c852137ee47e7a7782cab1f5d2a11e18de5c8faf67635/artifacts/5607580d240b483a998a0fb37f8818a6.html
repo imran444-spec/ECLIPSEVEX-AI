@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ECLIPSEVEX AI</title>
+<style>
+  :root {
+    --bg-void: #05060A;
+    --bg-indigo: #0B0F24;
+    --corona-amber: #FFB547;
+    --hot-violet: #8B5CF6;
+    --cyan-accent: #22D3EE;
+    --text-main: #E8ECF8;
+    --text-muted: #8E98C0;
+    --success-green: #10B981;
+    --error-red: #EF4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-void);
+    color: var(--text-main);
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: rgba(5, 6, 10, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(142, 152, 192, 0.1);
+  }
+
+  .wordmark {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--text-main) 0%, var(--corona-amber) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wordmark::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 8s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { left: -100%; }
+    20% { left: 100%; }
+    100% { left: 100%; }
+  }
+
+  .demo-toggle-btn {
+    background: rgba(139, 92, 246, 0.15);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    color: var(--cyan-accent);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+
+  .demo-toggle-btn:hover {
+    background: rgba(139, 92, 246, 0.25);
+    border-color: var(--cyan-accent);
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 24px 16px;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .canvas-container {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (min-width: 480px) {
+    .canvas-container {
+      width: 340px;
+      height: 340px;
+    }
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .core-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(11, 15, 36, 0.6);
+    border: 1px solid rgba(142, 152, 192, 0.2);
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+  }
+
+  .status-message {
+    font-size: 14px;
+    color: var(--text-main);
+    font-weight: 500;
+    max-width: 260px;
+    line-height: 1.4;
+    min-height: 20px;
+  }
+
+  .progress-ring-container {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .progress-ring-container.active {
+    opacity: 1;
+  }
+
+  .progress-svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .progress-circle-bg {
+    fill: none;
+    stroke: rgba(142, 152, 192, 0.1);
+    stroke-width: 3;
+  }
+
+  .progress-circle-fill {
+    fill: none;
+    stroke: var(--cyan-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 880;
+    stroke-dashoffset: 880;
+    transition: stroke-dashoffset 0.3s ease;
+  }
+
+  .panel-container {
+    width: 100%;
+    background: rgba(11, 15, 36, 0.6);
+    border: 1px solid rgba(142, 152, 192, 0.15);
+    border-radius: 16px;
+    padding: 20px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(5, 6, 10, 0.3);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .step-item.active {
+    border-color: rgba(34, 211, 238, 0.3);
+    background: rgba(34, 211, 238, 0.05);
+  }
+
+  .step-item.done {
+    border-color: rgba(16, 185, 129, 0.2);
+    background: rgba(16, 185, 129, 0.03);
+  }
+
+  .step-icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+
+  .step-item.active .step-status-dot {
+    background: var(--cyan-accent);
+    box-shadow: 0 0 8px var(--cyan-accent);
+    animation: pulse-dot 1.5s infinite;
+  }
+
+  .step-item.done .step-status-dot {
+    background: var(--success-green);
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+  }
+
+  .step-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .step-item.active .step-text {
+    color: var(--text-main);
+    font-weight: 600;
+  }
+
+  .step-item.done .step-text {
+    color: var(--text-main);
+  }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(34, 211, 238, 0.2);
+    border-top-color: var(--cyan-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .check-icon {
+    color: var(--success-green);
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .demo-controls {
+    display: none;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(142, 152, 192, 0.15);
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .demo-controls.visible {
+    display: flex;
+  }
+
+  .button-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  @media (min-width: 400px) {
+    .button-group {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  .control-btn {
+    background: rgba(142, 152, 192, 0.1);
+    border: 1px solid rgba(142, 152, 192, 0.2);
+    color: var(--text-main);
+    padding: 10px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 44px;
+    transition: all 0.2s ease;
+  }
+
+  .control-btn:hover, .control-btn.active {
+    background: var(--cyan-accent);
+    color: var(--bg-void);
+    border-color: var(--cyan-accent);
+  }
+
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan-accent);
+    height: 6px;
+    background: rgba(142, 152, 192, 0.2);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  .retry-btn {
+    background: var(--error-red);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    display: none;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  }
+
+  .retry-btn.visible {
+    display: flex;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wordmark">ECLIPSEVEX AI</div>
+  <button class="demo-toggle-btn" id="demoToggle">Demo Mode</button>
+</header>
+
+<main>
+  <div class="canvas-container">
+    <canvas id="eclipseCanvas"></canvas>
+    
+    <div class="progress-ring-container" id="progressRingContainer">
+      <svg class="progress-svg" viewBox="0 0 300 300">
+        <circle class="progress-circle-bg" cx="150" cy="150" r="140"></circle>
+        <circle class="progress-circle-fill" id="progressCircle" cx="150" cy="150" r="140"></circle>
+      </svg>
+    </div>
+
+    <div class="core-content">
+      <div class="status-badge" id="statusBadge">Idle</div>
+      <div class="status-message" id="statusMessage">System primed &amp; awaiting tasks</div>
+    </div>
+  </div>
+
+  <div class="panel-container">
+    <div class="steps-list" id="stepsList">
+      <!-- Steps rendered dynamically -->
+    </div>
+    <button class="retry-btn" id="retryBtn">Retry Operation</button>
+
+    <div class="demo-controls" id="demoControls">
+      <div class="button-group">
+        <button class="control-btn active" data-state="idle">Idle</button>
+        <button class="control-btn" data-state="thinking">Thinking</button>
+        <button class="control-btn" data-state="building">Building</button>
+        <button class="control-btn" data-state="success">Success</button>
+        <button class="control-btn" data-state="error">Error</button>
+      </div>
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Progress Simulation</span>
+          <span id="progressVal">0%</span>
+        </div>
+        <input type="range" id="progressSlider" min="0" max="100" value="0">
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="sr-only" aria-live="polite" id="ariaAnnouncer">System initialized in idle state.</div>
+
+<script>
+/**
+ * ECLIPSEVEX AI CORE ANIMATION & STATE MACHINE
+ */
+
+(function() {
+  const CONFIG = {
+    particleCount: 160,
+    flareCount: 4,
+    colors: {
+      void: '#05060A',
+      indigo: '#0B0F24',
+      amber: '#FFB547',
+      violet: '#8B5CF6',
+      cyan: '#22D3EE',
+      text: '#E8ECF8',
+      success: '#10B981',
+      error: '#EF4444'
+    }
+  };
+
+  // State
+  let currentState = 'idle'; // idle, thinking, building, success, error
+  let currentProgress = 0;
+  let currentMessage = 'System primed & awaiting tasks';
+  let stepsData = [
+    { label: 'Planning architecture', status: 'pending' },
+    { label: 'Generating core files', status: 'pending' },
+    { label: 'Configuring modules', status: 'pending' },
+    { label: 'Running verification', status: 'pending' },
+    { label: 'Deployment ready', status: 'pending' }
+  ];
+
+  // DOM Elements
+  const canvas = document.getElementById('eclipseCanvas');
+  const ctx = canvas.getContext('2d');
+  const statusBadge = document.getElementById('statusBadge');
+  const statusMessage = document.getElementById('statusMessage');
+  const progressRingContainer = document.getElementById('progressRingContainer');
+  const progressCircle = document.getElementById('progressCircle');
+  const stepsList = document.getElementById('stepsList');
+  const retryBtn = document.getElementById('retryBtn');
+  const demoToggle = document.getElementById('demoToggle');
+  const demoControls = document.getElementById('demoControls');
+  const progressSlider = document.getElementById('progressSlider');
+  const progressVal = document.getElementById('progressVal');
+  const ariaAnnouncer = document.getElementById('ariaAnnouncer');
+
+  // Canvas setup with devicePixelRatio
+  let width, height, dpr, radius;
+  let mouse = { x: 0, y: 0, targetX: 0, targetY: 0, active: false };
+  let particles = [];
+  let flares = [];
+  let animId = null;
+  let isVisible = true;
+  let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Initialize Particles & Flares
+  function initEntities() {
+    particles = [];
+    for (let i = 0; i < CONFIG.particleCount; i++) {
+      particles.push({
+        angle: Math.random() * Math.PI * 2,
+        dist: 70 + Math.random() * 90,
+        speed: (Math.random() * 0.008 + 0.002) * (Math.random() < 0.5 ? 1 : -1),
+        size: Math.random() * 2 + 0.8,
+        alpha: Math.random() * 0.7 + 0.3,
+        colorIndex: Math.random()
+      });
+    }
+
+    flares = [];
+    for (let i = 0; i < CONFIG.flareCount; i++) {
+      flares.push({
+        angle: (i / CONFIG.flareCount) * Math.PI * 2,
+        length: 110 + Math.random() * 30,
+        width: Math.random() * 20 + 10,
+        speed: (Math.random() * 0.003 + 0.001) * (i % 2 === 0 ? 1 : -1),
+        alphaPulse: Math.random() * Math.PI
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    ctx.scale(dpr, dpr);
+
+    radius = Math.min(width, height) / 2;
+  }
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+  });
+
+  // Mouse / Touch interaction for starfield parallax
+  window.addEventListener('mousemove', (e) => {
+    mouse.targetX = (e.clientX / window.innerWidth - 0.5) * 20;
+    mouse.targetY = (e.clientY / window.innerHeight - 0.5) * 20;
+    mouse.active = true;
+  });
+
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 0) {
+      mouse.targetX = (e.touches[0].clientX / window.innerWidth - 0.5) * 20;
+      mouse.targetY = (e.touches[0].clientY / window.innerHeight - 0.5) * 20;
+      mouse.active = true;
+    }
+  }, { passive: true });
+
+  // Render Loop
+  let lastTime = 0;
+  function render(time) {
+    if (!isVisible) return;
+    
+    // Smooth mouse interpolation
+    mouse.x += (mouse.targetX - mouse.x) * 0.05;
+    mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+    ctx.clearRect(0, 0, width, height);
+
+    const cx = width / 2 + mouse.x * 0.3;
+    const cy = height / 2 + mouse.y * 0.3;
+    const coreRadius = Math.min(width, height) * 0.28;
+
+    // 1. Draw Starfield Parallax / Background glow
+    const bgGrad = ctx.createRadialGradient(cx, cy, coreRadius * 0.5, cx, cy, radius * 0.9);
+    bgGrad.addColorStop(0, 'rgba(11, 15, 36, 0.8)');
+    bgGrad.addColorStop(0.5, 'rgba(5, 6, 10, 0.4)');
+    bgGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = bgGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Draw Flares
+    flares.forEach((flare, idx) => {
+      if (!reducedMotion) {
+        flare.angle += flare.speed;
+        flare.alphaPulse += 0.02;
+      }
+      const alpha = (0.15 + Math.sin(flare.alphaPulse) * 0.1) * (currentState === 'thinking' ? 1.5 : 1);
+      
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(flare.angle);
+
+      const flareGrad = ctx.createRadialGradient(0, 0, coreRadius * 0.9, 0, 0, flare.length);
+      let flareColor = CONFIG.colors.amber;
+      if (currentState === 'success') flareColor = CONFIG.colors.success;
+      if (currentState === 'error') flareColor = CONFIG.colors.error;
+
+      flareGrad.addColorStop(0, hexToRGBA(flareColor, alpha));
+      flareGrad.addColorStop(0.5, hexToRGBA(CONFIG.colors.violet, alpha * 0.5));
+      flareGrad.addColorStop(1, 'transparent');
+
+      ctx.fillStyle = flareGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, flare.length, flare.width, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 3. Draw Corona (Layered radial gradients)
+    const timeFactor = reducedMotion ? 0 : time * 0.001;
+    const breath = Math.sin(timeFactor * (currentState === 'thinking' ? 3 : 1)) * (currentState === 'thinking' ? 8 : 4);
+    const currentCoronaRadius = coreRadius + 15 + breath;
+
+    const coronaGrad = ctx.createRadialGradient(cx, cy, coreRadius * 0.9, cx, cy, currentCoronaRadius);
+    let primaryColor = CONFIG.colors.amber;
+    let secondaryColor = CONFIG.colors.violet;
+    
+    if (currentState === 'success') {
+      primaryColor = CONFIG.colors.success;
+      secondaryColor = CONFIG.colors.cyan;
+    } else if (currentState === 'error') {
+      primaryColor = CONFIG.colors.error;
+      secondaryColor = CONFIG.colors.amber;
+    } else if (currentState === 'thinking') {
+      primaryColor = CONFIG.colors.cyan;
+      secondaryColor = CONFIG.colors.violet;
+    }
+
+    coronaGrad.addColorStop(0, hexToRGBA(primaryColor, 0.8));
+    coronaGrad.addColorStop(0.4, hexToRGBA(secondaryColor, 0.4));
+    coronaGrad.addColorStop(0.8, hexToRGBA(CONFIG.colors.cyan, 0.1));
+    coronaGrad.addColorStop(1, 'transparent');
+
+    ctx.fillStyle = coronaGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, currentCoronaRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. Draw Orbiting Particles
+    particles.forEach(p => {
+      if (!reducedMotion) {
+        let speedMultiplier = 1;
+        if (currentState === 'thinking') speedMultiplier = 3.5;
+        if (currentState === 'building') speedMultiplier = 1.8;
+        p.angle += p.speed * speedMultiplier;
+      }
+
+      // If thinking, pull particles into a tighter ring
+      let targetDist = p.dist;
+      if (currentState === 'thinking') {
+        targetDist = coreRadius + 20 + (p.colorIndex * 15);
+      }
+      
+      const px = cx + Math.cos(p.angle) * targetDist;
+      const py = cy + Math.sin(p.angle) * targetDist;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = p.colorIndex > 0.5 ? primaryColor : CONFIG.colors.cyan;
+      ctx.globalAlpha = p.alpha;
+      ctx.beginPath();
+      ctx.arc(px, py, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    // 5. Central Black Disc (Moon)
+    ctx.fillStyle = CONFIG.colors.void;
+    ctx.beginPath();
+    ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner rim highlight
+    ctx.strokeStyle = hexToRGBA(primaryColor, 0.3);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    animId = requestAnimationFrame(render);
+  }
+
+  function hexToRGBA(hex, alpha) {
+    let c = hex.replace('#', '');
+    if (c.length === 3) c = c.split('').map(x => x + x).join('');
+    const num = parseInt(c, 16);
+    return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+  }
+
+  // State Machine Controller
+  function updateUIState() {
+    statusBadge.textContent = currentState.toUpperCase();
+    statusMessage.textContent = currentMessage;
+
+    // Badge styling based on state
+    statusBadge.style.borderColor = 'rgba(142, 152, 192, 0.2)';
+    statusBadge.style.color = CONFIG.colors.text;
+
+    if (currentState === 'success') {
+      statusBadge.style.borderColor = CONFIG.colors.success;
+      statusBadge.style.color = CONFIG.colors.success;
+    } else if (currentState === 'error') {
+      statusBadge.style.borderColor = CONFIG.colors.error;
+      statusBadge.style.color = CONFIG.colors.error;
+    } else if (currentState === 'building' || currentState === 'thinking') {
+      statusBadge.style.borderColor = CONFIG.colors.cyan;
+      statusBadge.style.color = CONFIG.colors.cyan;
+    }
+
+    // Progress Ring & Controls
+    if (currentState === 'building') {
+      progressRingContainer.classList.add('active');
+      const offset = 880 - (880 * currentProgress) / 100;
+      progressCircle.style.strokeDashoffset = offset;
+    } else {
+      progressRingContainer.classList.remove('active');
+    }
+
+    // Retry Button
+    if (currentState === 'error') {
+      retryBtn.classList.add('visible');
+    } else {
+      retryBtn.classList.remove('visible');
+    }
+
+    // Render Steps
+    renderSteps();
+
+    // Accessibility Announcement
+    ariaAnnouncer.textContent = `State changed to ${currentState}. ${currentMessage}.`;
+  }
+
+  function renderSteps() {
+    stepsList.innerHTML = '';
+    stepsData.forEach((step, idx) => {
+      const item = document.createElement('div');
+      item.className = `step-item ${step.status}`;
+
+      let iconHtml = '<div class="step-status-dot"></div>';
+      if (step.status === 'active') {
+        iconHtml = '<div class="spinner"></div>';
+      } else if (step.status === 'done') {
+        iconHtml = '<div class="check-icon">&#10003;</div>';
+      }
+
+      item.innerHTML = `
+        <div class="step-icon">${iconHtml}</div>
+        <div class="step-text">${step.label}</div>
+      `;
+      stepsList.appendChild(item);
+    });
+  }
+
+  // Public API
+  window.eclipse = {
+    setState(name) {
+      if (['idle', 'thinking', 'building', 'success', 'error'].includes(name)) {
+        currentState = name;
+        updateUIState();
+        syncDemoControls();
+      }
+    },
+    setProgress(val) {
+      currentProgress = Math.max(0, Math.min(100, val));
+      if (currentState === 'building') {
+        const offset = 880 - (880 * currentProgress) / 100;
+        progressCircle.style.strokeDashoffset = offset;
+      }
+      progressSlider.value = currentProgress;
+      progressVal.textContent = `${currentProgress}%`;
+    },
+    setSteps(newSteps) {
+      if (Array.isArray(newSteps)) {
+        stepsData = newSteps;
+        renderSteps();
+      }
+    },
+    setMessage(msg) {
+      currentMessage = msg;
+      statusMessage.textContent = msg;
+    }
+  };
+
+  // Demo Controls Integration
+  demoToggle.addEventListener('click', () => {
+    demoControls.classList.toggle('visible');
+    demoToggle.classList.toggle('active');
+  });
+
+  document.querySelectorAll('.control-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.control-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      const state = e.target.getAttribute('data-state');
+      
+      // Auto-simulate step progression during demo building
+      if (state === 'building') {
+        window.eclipse.setState('building');
+        window.eclipse.setMessage('Generating architectural modules...');
+        window.eclipse.setProgress(20);
+        window.eclipse.setSteps([
+          { label: 'Planning architecture', status: 'done' },
+          { label: 'Generating core files', status: 'active' },
+          { label: 'Configuring modules', status: 'pending' },
+          { label: 'Running verification', status: 'pending' },
+          { label: 'Deployment ready', status: 'pending' }
+        ]);
+      } else if (state === 'success') {
+        window.eclipse.setState('success');
+        window.eclipse.setMessage('Build completed successfully.');
+        window.eclipse.setProgress(100);
+        window.eclipse.setSteps([
+          { label: 'Planning architecture', status: 'done' },
+          { label: 'Generating core files', status: 'done' },
+          { label: 'Configuring modules', status: 'done' },
+          { label: 'Running verification', status: 'done' },
+          { label: 'Deployment ready', status: 'done' }
+        ]);
+      } else if (state === 'error') {
+        window.eclipse.setState('error');
+        window.eclipse.setMessage('Build failed: module conflict detected.');
+        window.eclipse.setSteps([
+          { label: 'Planning architecture', status: 'done' },
+          { label: 'Generating core files', status: 'done' },
+          { label: 'Configuring modules', status: 'active' },
+          { label: 'Running verification', status: 'pending' },
+          { label: 'Deployment ready', status: 'pending' }
+        ]);
+      } else if (state === 'thinking') {
+        window.eclipse.setState('thinking');
+        window.eclipse.setMessage('Analyzing context & parameters...');
+        window.eclipse.setSteps([
+          { label: 'Planning architecture', status: 'active' },
+          { label: 'Generating core files', status: 'pending' },
+          { label: 'Configuring modules', status: 'pending' },
+          { label: 'Running verification', status: 'pending' },
+          { label: 'Deployment ready', status: 'pending' }
+        ]);
+      } else {
+        window.eclipse.setState('idle');
+        window.eclipse.setMessage('System primed & awaiting tasks');
+        window.eclipse.setProgress(0);
+        window.eclipse.setSteps([
+          { label: 'Planning architecture', status: 'pending' },
+          { label: 'Generating core files', status: 'pending' },
+          { label: 'Configuring modules', status: 'pending' },
+          { label: 'Running verification', status: 'pending' },
+          { label: 'Deployment ready', status: 'pending' }
+        ]);
+      }
+    });
+  });
+
+  progressSlider.addEventListener('input', (e) => {
+    const val = parseInt(e.target.value, 10);
+    window.eclipse.setProgress(val);
+  });
+
+  retryBtn.addEventListener('click', () => {
+    window.eclipse.setState('building');
+    window.eclipse.setMessage('Retrying operation...');
+    window.eclipse.setProgress(40);
+    window.eclipse.setSteps([
+      { label: 'Planning architecture', status: 'done' },
+      { label: 'Generating core files', status: 'done' },
+      { label: 'Configuring modules', status: 'active' },
+      { label: 'Running verification', status: 'pending' },
+      { label: 'Deployment ready', status: 'pending' }
+    ]);
+  });
+
+  function syncDemoControls() {
+    document.querySelectorAll('.control-btn').forEach(b => {
+      if (b.getAttribute('data-state') === currentState) {
+        b.classList.add('active');
+      } else {
+        b.classList.remove('active');
+      }
+    });
+  }
+
+  // Visibility API handling to pause loop when hidden
+  document.addEventListener('visibilitychange', () => {
+    isVisible = !document.hidden;
+    if (isVisible) {
+      lastTime = performance.now();
+      animId = requestAnimationFrame(render);
+    } else {
+      if (animId) cancelAnimationFrame(animId);
+    }
+  });
+
+  // Init
+  initEntities();
+  resizeCanvas();
+  renderSteps();
+  animId = requestAnimationFrame(render);
+
+})();
+</script>
+</body>
+</html>

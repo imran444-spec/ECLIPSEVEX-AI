@@ -1,0 +1,9 @@
+source = "github:yt-seo"
+commit = "a2feb2104981a375ffd4f87ee04f4f5344ac43c6"
+category = "skills"
+installed_at = "2026-10-25T11:43:56Z"
+translated_tools = ["Read->file_read"]
+missing_tools = ["YouTube"]
+scripts_imported = false
+trust_tier = "unreviewed"
+dangerous_capabilities = []

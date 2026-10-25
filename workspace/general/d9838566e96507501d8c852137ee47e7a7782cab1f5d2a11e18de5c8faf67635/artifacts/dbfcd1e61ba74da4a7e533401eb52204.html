@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EclipseVex Streaming AI Response</title>
+<style>
+  :root {
+    --bg-light: #fbfbfa;
+    --text-light: #1a1a18;
+    --muted-light: #70706b;
+    --border-light: #e6e5e0;
+    --accent: #b5451b;
+    --accent-subtle: rgba(181, 69, 27, 0.08);
+    --code-bg-light: #f2f1ec;
+    --success: #2e7d32;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-light: #121210;
+      --text-light: #edece9;
+      --muted-light: #9c9b95;
+      --border-light: #2c2c28;
+      --accent: #e06030;
+      --accent-subtle: rgba(224, 96, 48, 0.12);
+      --code-bg-light: #1a1a17;
+      --success: #4caf50;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg-light);
+    color: var(--text-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 24px 16px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 620px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Status Header */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: sans-serif;
+    font-size: 13px;
+    color: var(--muted-light);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+    position: relative;
+  }
+
+  .progress-hairline {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background-color: var(--accent);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* Response Body */
+  .response-body {
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 66ch;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  p { margin: 0; }
+  h1, h2, h3 { font-family: sans-serif; font-weight: 600; margin-top: 10px; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 19px; }
+  h3 { font-size: 17px; }
+
+  ul, ol { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+
+  blockquote {
+    border-left: 2px solid var(--accent);
+    padding-left: 14px;
+    margin: 8px 0;
+    color: var(--muted-light);
+    font-style: italic;
+  }
+
+  code {
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 14px;
+    background: var(--code-bg-light);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: var(--code-bg-light);
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-family: monospace;
+    font-size: 13px;
+    margin: 8px 0;
+  }
+
+  /* Inline Streaming Event Loop Tool Indicator */
+  .inline-event-loop {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: sans-serif;
+    font-size: 13px;
+    color: var(--muted-light);
+    background: var(--accent-subtle);
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin: 4px 0;
+    transition: all 0.3s ease;
+  }
+
+  .inline-event-loop.running .event-icon {
+    animation: pulseIcon 1.2s infinite ease-in-out;
+    color: var(--accent);
+  }
+
+  .inline-event-loop.done .event-icon {
+    color: var(--success);
+  }
+
+  .event-text {
+    filter: blur(1.2px);
+    transition: filter 0.5s ease;
+  }
+
+  .event-text.sharp {
+    filter: blur(0px);
+  }
+
+  @keyframes pulseIcon {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* Cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 16px;
+    background-color: var(--accent);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 0.8s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .cursor.hidden {
+    display: none;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-light);
+    font-family: sans-serif;
+    font-size: 13px;
+    color: var(--muted-light);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  button {
+    background: transparent;
+    border: 1px solid var(--border-light);
+    color: var(--text-light);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: sans-serif;
+    font-size: 12px;
+    transition: background 0.2s;
+  }
+
+  button:hover {
+    background: var(--border-light);
+  }
+
+  button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="status-bar">
+    <span id="statusText">Assistant / Writing</span>
+    <span id="elapsedTimer">0.0s</span>
+    <div class="progress-hairline" id="progressHairline"></div>
+  </div>
+
+  <div class="response-body" id="responseBody">
+    <!-- Streamed content appears here -->
+  </div>
+
+  <div class="controls">
+    <span id="statsInfo">Tokens: 0 | Speed: 1x</span>
+    <div class="btn-group">
+      <button onclick="setSpeed(1)" id="btn1x" class="active">1x</button>
+      <button onclick="setSpeed(2)" id="btn2x">2x</button>
+      <button onclick="setSpeed(4)" id="btn4x">4x</button>
+      <button onclick="replayStream()">Replay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_SEQUENCE = [
+    { type: 'text', content: '# Checking the docs\n\nLet me look up how Compose handles **text reveal** before I answer.\n\n' },
+    { type: 'tool', running: 'Searching the web', done: 'Searched the web', arg: 'compose withFrameNanos text reveal', duration: 2400, result: '4 results' },
+    { type: 'text', content: 'Found it. Three things matter:\n- Coalesce updates to **one per frame**\n- Fade new text with draw-phase `alpha`\n- Keep *one Text* per block\n\n' },
+    { type: 'tool', running: 'Running code', done: 'Ran code', arg: 'count recompositions while streaming', duration: 3000, result: '0 re-renders' },
+    { type: 'text', content: '> Earlier blocks stayed untouched.\n\n```kotlin\nwithFrameNanos { shown = reveal(buf) }\n```\n\nThe stream is complete. Total time is shown above.' }
+  ];
+
+  let currentSpeed = 1;
+  let startTime = null;
+  let timerInterval = null;
+  let isRunning = false;
+
+  const responseBody = document.getElementById('responseBody');
+  const statusText = document.getElementById('statusText');
+  const elapsedTimer = document.getElementById('elapsedTimer');
+  const progressHairline = document.getElementById('progressHairline');
+  const statsInfo = document.getElementById('statsInfo');
+
+  function setSpeed(s) {
+    currentSpeed = s;
+    document.querySelectorAll('.btn-group button').forEach(b => {
+      if(b.textContent.includes('x')) b.classList.remove('active');
+    });
+    document.getElementById('btn' + s + 'x').classList.add('active');
+  }
+
+  function formatMarkdown(text) {
+    // Simple light parser for live preview
+    let html = text
+      .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+      .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+      .replace(/^> (.*$)/gm, '<blockquote>$1</blockquote>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/`(.*?)`/g, '<code>$1</code>')
+      .replace(/^- (.*$)/gm, '<li>$1</li>');
+
+    if (html.includes('<li>')) {
+      html = html.replace(/(<li>.*<\/li>)+/g, '<ul>$&</ul>');
+    }
+
+    if (html.includes('```kotlin')) {
+      html = html.replace(/```kotlin([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    }
+
+    return html.replace(/\n/g, '<br>');
+  }
+
+  async function replayStream() {
+    responseBody.innerHTML = '';
+    if (timerInterval) clearInterval(timerInterval);
+    startTime = performance.now();
+    isRunning = true;
+
+    timerInterval = setInterval(() => {
+      if (!isRunning) return;
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+      elapsedTimer.textContent = `${elapsed}s`;
+    }, 100);
+
+    let totalSteps = SCRIPT_SEQUENCE.length;
+    let completedSteps = 0;
+
+    for (let i = 0; i < SCRIPT_SEQUENCE.length; i++) {
+      const step = SCRIPT_SEQUENCE[i];
+      
+      if (step.type === 'text') {
+        statusText.textContent = 'Assistant / Writing';
+        let blockDiv = document.createElement('div');
+        blockDiv.innerHTML = '';
+        responseBody.appendChild(blockDiv);
+
+        let chars = step.content.split('');
+        let currentText = '';
+        
+        for (let c of chars) {
+          currentText += c;
+          blockDiv.innerHTML = formatMarkdown(currentText) + '<span class="cursor"></span>';
+          progressHairline.style.width = `${((i + 1) / totalSteps) * 100}%`;
+          statsInfo.textContent = `Tokens: ${responseBody.innerText.length} | Speed: ${currentSpeed}x`;
+          await new Promise(r => setTimeout(r, 15 / currentSpeed));
+        }
+        // Remove cursor from finished block
+        let cur = blockDiv.querySelector('.cursor');
+        if (cur) cur.remove();
+
+      } else if (step.type === 'tool') {
+        statusText.textContent = `Assistant / Using ${step.running.toLowerCase()}`;
+        
+        // Render inline event loop indicator right in the stream flow
+        let toolDiv = document.createElement('div');
+        toolDiv.className = 'inline-event-loop running';
+        toolDiv.innerHTML = `
+          <span class="event-icon">⚡</span>
+          <span class="event-text" id="toolText_${i}">${step.running} (${step.arg})</span>
+        `;
+        responseBody.appendChild(toolDiv);
+
+        // Simulate tool execution time with thin blur sharpening
+        let toolDuration = step.duration / currentSpeed;
+        let toolStart = performance.now();
+
+        await new Promise(resolve => {
+          function updateToolProgress() {
+            let elapsed = performance.now() - toolStart;
+            let progress = Math.min(1, elapsed / toolDuration);
+            
+            // Sharpen blur as progress advances (thin blur start at 1.2px down to 0)
+            let currentBlur = 1.2 * (1 - progress);
+            let tEl = document.getElementById(`toolText_${i}`);
+            if (tEl) tEl.style.filter = `blur(${currentBlur}px)`;
+
+            if (progress < 1) {
+              requestAnimationFrame(updateToolProgress);
+            } else {
+              toolDiv.classList.remove('running');
+              toolDiv.classList.add('done');
+              toolDiv.querySelector('.event-icon').textContent = '✓';
+              if (tEl) {
+                tEl.textContent = `${step.done} · ${step.result} · ${(step.duration/1000).toFixed(1)}s`;
+                tEl.classList.add('sharp');
+                tEl.style.filter = 'none';
+              }
+              resolve();
+            }
+          }
+          requestAnimationFrame(updateToolProgress);
+        });
+      }
+      completedSteps++;
+    }
+
+    isRunning = false;
+    statusText.textContent = 'Assistant / Complete';
+    progressHairline.style.width = '100%';
+    clearInterval(timerInterval);
+  }
+
+  // Auto start on load
+  replayStream();
+</script>
+
+</body>
+</html>

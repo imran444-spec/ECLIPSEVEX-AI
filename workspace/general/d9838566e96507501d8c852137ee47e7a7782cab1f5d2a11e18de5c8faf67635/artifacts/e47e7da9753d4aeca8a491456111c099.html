@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI - Enterprise AI, at totality</title>
+<style>
+  :root {
+    --bg-color: #030712;
+    --text-color: #f3f4f6;
+    --muted-color: #9ca3af;
+    --accent-color: #8b5cf6;
+    --accent-glow: rgba(139, 92, 246, 0.4);
+    --border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    margin: 0;
+    padding: 24px;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto 40px auto;
+    padding: 0 16px;
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.025em;
+    background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    font-size: 0.875rem;
+    color: var(--muted-color);
+  }
+
+  .hero-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease-out, transform 1s ease-out;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 16px;
+  }
+
+  .hero-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    max-width: 900px;
+    background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  p.subtitle {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--muted-color);
+    max-width: 600px;
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  .cta-group {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 28px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    border: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    color: #ffffff;
+    box-shadow: 0 0 25px rgba(139, 92, 246, 0.5);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 35px rgba(139, 92, 246, 0.7);
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(8px);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .canvas-container {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 450px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    background: rgba(15, 23, 42, 0.6);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 640px) {
+    .canvas-container {
+      height: 350px;
+    }
+    header {
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">ECLIPSEVEX AI</div>
+    <div class="nav-links">
+      <span>Platform</span>
+      <span>Solutions</span>
+      <span>Enterprise</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section" id="heroSection">
+      <h1>Enterprise AI, at totality</h1>
+      <p class="subtitle">Experience absolute clarity, unmatched power, and deep intelligence for your enterprise operations.</p>
+      
+      <div class="cta-group">
+        <a href="#" class="btn btn-primary">Start Free Trial</a>
+        <a href="#" class="btn btn-secondary">Request Demo</a>
+      </div>
+
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="orbCanvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Reveal section after 1 second
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        document.getElementById('heroSection').classList.add('visible');
+      }, 1000);
+    });
+
+    const canvas = document.getElementById('orbCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+
+    function resizeCanvas() {
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Mouse & Orb state
+    const mouse = {
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      targetX: canvas.width / 2,
+      targetY: canvas.height / 2
+    };
+
+    const orb = {
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      radius: 70,
+      baseRadius: 70,
+      pulseSpeed: 0.003,
+      angle: 0
+    };
+
+    container.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.targetX = e.clientX - rect.left;
+      mouse.targetY = e.clientY - rect.top;
+    });
+
+    container.addEventListener('mouseleave', () => {
+      mouse.targetX = canvas.width / 2;
+      mouse.targetY = canvas.height / 2;
+    });
+
+    // Touch support
+    container.addEventListener('touchmove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      if (e.touches.length > 0) {
+        mouse.targetX = e.touches[0].clientX - rect.left;
+        mouse.targetY = e.touches[0].clientY - rect.top;
+      }
+    }, {passive: true});
+
+    function animate() {
+      // Smooth lerp for mouse follow
+      mouse.x += (mouse.targetX - mouse.x) * 0.08;
+      mouse.y += (mouse.targetY - mouse.y) * 0.08;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Pulsing effect
+      orb.angle += orb.pulseSpeed;
+      const currentRadius = orb.baseRadius + Math.sin(orb.angle) * 12;
+
+      // Draw background ambient glow
+      const bgGradient = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, currentRadius * 3.5);
+      bgGradient.addColorStop(0, 'rgba(139, 92, 246, 0.25)');
+      bgGradient.addColorStop(0.5, 'rgba(109, 40, 217, 0.08)');
+      bgGradient.addColorStop(1, 'rgba(3, 7, 18, 0)');
+      
+      ctx.fillStyle = bgGradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw glowing radial-gradient orb following the pointer
+      const orbGradient = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, currentRadius);
+      orbGradient.addColorStop(0, '#ffffff');
+      orbGradient.addColorStop(0.2, '#c4b5fd');
+      orbGradient.addColorStop(0.5, '#8b5cf6');
+      orbGradient.addColorStop(0.8, '#6d28d9');
+      orbGradient.addColorStop(1, 'rgba(109, 40, 217, 0)');
+
+      ctx.beginPath();
+      ctx.arc(mouse.x, mouse.y, currentRadius, 0, Math.PI * 2);
+      ctx.fillStyle = orbGradient;
+      ctx.fill();
+
+      // Inner core highlight
+      const coreGradient = ctx.createRadialGradient(mouse.x - currentRadius * 0.2, mouse.y - currentRadius * 0.2, 2, mouse.x, mouse.y, currentRadius * 0.5);
+      coreGradient.addColorStop(0, '#ffffff');
+      coreGradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+      ctx.beginPath();
+      ctx.arc(mouse.x, mouse.y, currentRadius * 0.5, 0, Math.PI * 2);
+      ctx.fillStyle = coreGradient;
+      ctx.fill();
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>

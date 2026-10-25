@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECLIPSEVEX AI Streaming Response</title>
+<style>
+  :root {
+    --bg: #09090b;
+    --surface: #121215;
+    --text: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --accent: #ffe3ae;
+    --accent-dim: rgba(255, 227, 174, 0.15);
+    --border: #27272a;
+    --code-bg: #18181b;
+    --green: #4ade80;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f5;
+      --text: #09090b;
+      --text-muted: #71717a;
+      --accent: #d97706;
+      --accent-dim: rgba(217, 119, 6, 0.1);
+      --border: #e4e4e7;
+      --code-bg: #f4f4f5;
+      --green: #16a34a;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 20px 16px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: monospace;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    position: relative;
+  }
+
+  .progress-hairline {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background-color: var(--accent);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* Stream Output Area */
+  .stream-output {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 17px;
+    line-height: 1.8;
+    font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+    max-width: 66ch;
+    overflow-wrap: anywhere;
+  }
+
+  .stream-output h1, .stream-output h2, .stream-output h3 {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .stream-output h1 { font-size: 1.4rem; }
+  .stream-output h2 { font-size: 1.2rem; }
+  .stream-output h3 { font-size: 1.05rem; }
+
+  .stream-output ul, .stream-output ol {
+    padding-left: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+  }
+
+  .stream-output blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* Inline Event Loop Tool Call */
+  .inline-tool-call {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13.5px;
+    background: var(--surface);
+    padding: 8px 12px;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    margin: 4px 0;
+  }
+
+  .tool-icon {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .tool-icon.pulsing {
+    animation: pulseAlpha 1.2s infinite ease-in-out;
+  }
+
+  @keyframes pulseAlpha {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  .tool-content {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-grow: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .tool-verb {
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .tool-verb.done-weight {
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .tool-arg {
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .tool-timer {
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .tool-progress-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 1.5px;
+    background-color: var(--accent);
+    width: 0%;
+  }
+
+  /* Code Blocks */
+  .code-block-wrapper {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 8px 0;
+    font-family: monospace;
+    font-size: 13.5px;
+  }
+
+  .code-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: background 0.2s;
+  }
+
+  .copy-btn:hover {
+    background: var(--accent-dim);
+  }
+
+  .code-content {
+    padding: 12px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* Cursor */
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background-color: var(--accent);
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-family: monospace;
+  }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .ctrl-btn:hover {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="status-bar">
+    <span id="status-text">Assistant / Initializing</span>
+    <span id="status-timer">0.0s</span>
+    <div class="progress-hairline" id="global-hairline"></div>
+  </div>
+
+  <div class="stream-output" id="stream-output">
+    <!-- Streamed content rendered here -->
+  </div>
+
+  <div class="footer">
+    <span id="stats-text">0 tokens · 0.0 t/s</span>
+    <div class="controls">
+      <button class="ctrl-btn" id="speed-btn">1x</button>
+      <button class="ctrl-btn" id="replay-btn">Replay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Scripted sequence representing event-loop inline execution & text streaming
+const sequence = [
+  { type: 'text', content: '# Analyzing Requirements\n\nLet me review how Compose handles **text reveal** and smooth streaming tool-calls before answering.' },
+  { 
+    type: 'tool', 
+    id: 't1', 
+    icon: '⚲', 
+    runningLabel: 'Searching the web', 
+    doneLabel: 'Searched the web', 
+    argument: 'compose withFrameNanos text reveal', 
+    durationMs: 2200, 
+    result: '4 results' 
+  },
+  { type: 'text', content: 'Found verified patterns. Three key principles matter:' },
+  { type: 'text', content: '- Coalesce updates to **one per frame** via `withFrameNanos`\n- Fade new text using draw-phase `alpha` without recomposition\n- Keep *one Text* per block with stable keys' },
+  { 
+    type: 'tool', 
+    id: 't2', 
+    icon: '⚡', 
+    runningLabel: 'Running code', 
+    doneLabel: 'Ran code', 
+    argument: 'benchmark recomposition count', 
+    durationMs: 1800, 
+    result: '0 re-renders' 
+  },
+  { type: 'text', content: '> Earlier blocks stayed untouched during active streaming.\n\n```kotlin\nwithFrameNanos { \n    shown = reveal(backlog)\n}\n```\n\nThe streaming event loop is complete.' }
+];
+
+let currentSpeed = 1;
+let isRunning = false;
+let startTime = 0;
+let timerInterval = null;
+
+const outputEl = document.getElementById('stream-output');
+const statusText = document.getElementById('status-text');
+const statusTimer = document.getElementById('status-timer');
+const globalHairline = document.getElementById('global-hairline');
+const statsText = document.getElementById('stats-text');
+const replayBtn = document.getElementById('replay-btn');
+const speedBtn = document.getElementById('speed-btn');
+
+function formatTime(ms) {
+  return (ms / 1000).toFixed(1) + 's';
+}
+
+function startTimer() {
+  startTime = performance.now();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const elapsed = performance.now() - startTime;
+    statusTimer.textContent = formatTime(elapsed);
+  }, 100);
+}
+
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+}
+
+async function runSequence() {
+  if (isRunning) return;
+  isRunning = true;
+  outputEl.innerHTML = '';
+  startTimer();
+
+  let totalChars = 0;
+  let seqStartTime = performance.now();
+  statusText.textContent = 'Assistant / Writing';
+
+  let totalSteps = sequence.length;
+  let completedSteps = 0;
+
+  for (let i = 0; i < sequence.length; i++) {
+    const item = sequence[i];
+
+    if (item.type === 'text') {
+      const p = document.createElement('div');
+      p.innerHTML = parseMarkdown(item.content);
+      outputEl.appendChild(p);
+
+      // Simulate character reveal stream
+      const textToReveal = item.content;
+      p.innerHTML = ''; // clear for typing
+      let charIdx = 0;
+      
+      while (charIdx < textToReveal.length) {
+        const chunkSize = Math.max(3, Math.floor(textToReveal.length / 15));
+        charIdx = Math.min(textToReveal.length, charIdx + chunkSize);
+        const partial = textToReveal.substring(0, charIdx);
+        p.innerHTML = parseMarkdown(partial) + '<span class="cursor"></span>';
+        totalChars += chunkSize;
+        
+        const elapsedSec = (performance.now() - seqStartTime) / 1000;
+        const tps = elapsedSec > 0 ? (totalChars / elapsedSec).toFixed(1) : 0;
+        statsText.textContent = `${totalChars} tokens · ${tps} t/s`;
+        globalHairline.style.width = `${((i + charIdx / textToReveal.length) / totalSteps) * 100}%`;
+
+        await new Promise(r => requestAnimationFrame(r));
+        // Apply speed multiplier
+        await new Promise(r => setTimeout(r, 30 / currentSpeed));
+      }
+      // Remove cursor from finished block
+      const cursor = p.querySelector('.cursor');
+      if (cursor) cursor.remove();
+
+    } else if (item.type === 'tool') {
+      statusText.textContent = `Assistant / Using ${item.runningLabel.toLowerCase()}`;
+      
+      // Render inline tool call event
+      const toolEl = document.createElement('div');
+      toolEl.className = 'inline-tool-call';
+      
+      const iconEl = document.createElement('span');
+      iconEl.className = 'tool-icon pulsing';
+      iconEl.textContent = item.icon;
+
+      const contentEl = document.createElement('div');
+      contentEl.className = 'tool-content';
+
+      const verbEl = document.createElement('span');
+      verbEl.className = 'tool-verb';
+      verbEl.textContent = item.runningLabel;
+
+      const argEl = document.createElement('span');
+      argEl.className = 'tool-arg';
+      argEl.textContent = item.argument;
+
+      const timerEl = document.createElement('span');
+      timerEl.className = 'tool-timer';
+      timerEl.textContent = '0.0s';
+
+      const hairlineEl = document.createElement('div');
+      hairlineEl.className = 'tool-progress-line';
+
+      contentEl.appendChild(verbEl);
+      contentEl.appendChild(argEl);
+      toolEl.appendChild(iconEl);
+      toolEl.appendChild(contentEl);
+      toolEl.appendChild(timerEl);
+      toolEl.appendChild(hairlineEl);
+      outputEl.appendChild(toolEl);
+
+      // Animate tool execution
+      const toolStart = performance.now();
+      let toolProgress = 0;
+      
+      while (toolProgress < 1) {
+        const elapsed = performance.now() - toolStart;
+        toolProgress = Math.min(1, elapsed / item.durationMs);
+        
+        // Eased progress & dynamic blur sharpening
+        const oneMinusP = 1 - toolProgress;
+        const blurVal = 2 + 7 * oneMinusP * oneMinusP;
+        contentEl.style.filter = `blur(${blurVal}px)`;
+        hairlineEl.style.width = `${toolProgress * 100}%`;
+        timerEl.textContent = `${(elapsed / 1000).toFixed(1)}s`;
+
+        await new Promise(r => requestAnimationFrame(r));
+      }
+
+      // Mark tool done
+      iconEl.classList.remove('pulsing');
+      iconEl.textContent = '✓';
+      iconEl.style.color = 'var(--green)';
+      verbEl.textContent = item.doneLabel;
+      verbEl.classList.add('done-weight');
+      argEl.textContent = `${item.result} · ${(item.durationMs / 1000).toFixed(1)}s`;
+      timerEl.textContent = `${(item.durationMs / 1000).toFixed(1)}s`;
+      hairlineEl.style.width = '100%';
+      contentEl.style.filter = 'none';
+
+      statusText.textContent = 'Assistant / Writing';
+    }
+  }
+
+  stopTimer();
+  statusText.textContent = 'Assistant / Complete';
+  globalHairline.style.width = '100%';
+  isRunning = false;
+}
+
+// Simple Hand-written Markdown parser
+function parseMarkdown(md) {
+  let html = md
+    .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+    .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+    .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+    .replace(/> (.*$)/gm, '<blockquote>$1</blockquote>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`(.*?)`/g, '<code>$1</code>');
+
+  // Handle fenced code blocks
+  html = html.replace(/```([a-z]*)\n([\s\S]*?)```/g, (match, lang, code) => {
+    return `<div class="code-block-wrapper">
+      <div class="code-header">
+        <span>${lang || 'code'}</span>
+        <button class="copy-btn" onclick="navigator.clipboard.writeText(this.parentElement.nextElementSibling.innerText);this.textContent='Copied';setTimeout(()=>this.textContent='Copy',1500)">Copy</button>
+      </div>
+      <div class="code-content">${escapeHtml(code.trim())}</div>
+    </div>`;
+  });
+
+  // Handle lists
+  html = html.replace(/^- (.*$)/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+
+  return html;
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+replayBtn.addEventListener('click', () => {
+  if (!isRunning) runSequence();
+});
+
+speedBtn.addEventListener('click', () => {
+  if (currentSpeed === 1) currentSpeed = 2;
+  else if (currentSpeed === 2) currentSpeed = 4;
+  else currentSpeed = 1;
+  speedBtn.textContent = currentSpeed + 'x';
+});
+
+// Auto-run on load
+runSequence();
+</script>
+
+</body>
+</html>

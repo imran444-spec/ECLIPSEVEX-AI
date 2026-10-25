@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EclipseVex Professional Showcase</title>
+<style>
+:root {
+  --bg: #0b0f19;
+  --surface: #131c2e;
+  --surface-glow: #1d2b48;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.3);
+  --text: #f8fafc;
+  --text-dim: #94a3b8;
+  --border: rgba(56, 189, 248, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin: 0;
+  padding: 16px;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--bg);
+  padding: 16px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.logo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+.menu-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.hero {
+  margin-top: 24px;
+  background: linear-gradient(135deg, var(--surface), var(--surface-glow));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero h1 {
+  font-size: 1.8rem;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.hero p {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #0b0f19;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  box-shadow: 0 0 20px var(--accent-glow);
+  transition: transform 0.2s ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.canvas-container {
+  margin-top: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+canvas {
+  width: 100%;
+  max-width: 100%;
+  height: 180px;
+  display: block;
+  border-radius: 8px;
+}
+
+.contact-section {
+  margin-top: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.contact-section h2 {
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+
+.contact-section p {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+
+.mail-btn {
+  display: inline-block;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 10px 20px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+footer {
+  margin-top: 32px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  padding-bottom: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ECLIPSEVEX</div>
+  <button class="menu-btn" onclick="alert('Menu clicked')">Menu</button>
+</header>
+
+<section class="hero">
+  <h1>Professional Live Workspace</h1>
+  <p>Experience high-performance rendering, fluid motion graphics, and clean architecture tailored for your projects.</p>
+  <button class="btn-primary" onclick="alert('Action triggered successfully!')">Get Started</button>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value" id="stat1" data-suffix="%">0</div>
+    <div class="stat-label">Performance Target</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat2" data-suffix="ms">0</div>
+    <div class="stat-label">Response Time Target</div>
+  </div>
+</div>
+
+<div class="canvas-container">
+  <canvas id="liveCanvas"></canvas>
+</div>
+
+<section class="contact-section">
+  <h2>Get In Touch</h2>
+  <p>Reach out for inquiries, collaborations, or custom professional solutions.</p>
+  <a class="mail-btn" href="mailto:contact@example.com">Contact Us</a>
+</section>
+
+<footer>
+  &copy; 2026 EclipseVex. All rights reserved.
+</footer>
+
+<script>
+// Animated counters with IntersectionObserver
+const observerOptions = {
+  root: null,
+  threshold: 0.3
+};
+
+function animateCounter(el, target, suffix) {
+  let current = 0;
+  const step = Math.ceil(target / 40);
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) {
+      current = target;
+      clearInterval(timer);
+    }
+    el.textContent = current + suffix;
+  }, 25);
+}
+
+const observer = new IntersectionObserver((entries, obs) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const s1 = document.getElementById('stat1');
+      const s2 = document.getElementById('stat2');
+      animateCounter(s1, 99, s1.getAttribute('data-suffix'));
+      animateCounter(s2, 12, s2.getAttribute('data-suffix'));
+      obs.disconnect();
+    }
+  });
+}, observerOptions);
+
+observer.observe(document.querySelector('.stats-grid'));
+
+// Canvas animation setup with devicePixelRatio scaling
+const canvas = document.getElementById('liveCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 180 * dpr;
+  ctx.scale(dpr, dpr);
+}
+
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let particles = [];
+for (let i = 0; i < 30; i++) {
+  particles.push({
+    x: Math.random() * 350,
+    y: Math.random() * 180,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: (Math.random() - 0.5) * 1.5,
+    radius: Math.random() * 2.5 + 1
+  });
+}
+
+function drawCanvas() {
+  try {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw background grid lines
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < 350; x += 30) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 180);
+      ctx.stroke();
+    }
+    
+    // Update and draw particles
+    ctx.fillStyle = '#38bdf8';
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      
+      if (p.x < 0 || p.x > 350) p.vx *= -1;
+      if (p.y < 0 || p.y > 180) p.vy *= -1;
+      
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0, p.radius), 0, Math.PI * 2);
+      ctx.fill();
+    });
+    
+    // Draw subtle connecting lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        let dx = particles[i].x - particles[j].x;
+        let dy = particles[i].y - particles[j].y;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 60) {
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.2 * (1 - dist/60)})`;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  } catch(e) {
+    // Fallback error containment
+  }
+  requestAnimationFrame(drawCanvas);
+}
+
+requestAnimationFrame(drawCanvas);
+</script>
+
+</body>
+</html>

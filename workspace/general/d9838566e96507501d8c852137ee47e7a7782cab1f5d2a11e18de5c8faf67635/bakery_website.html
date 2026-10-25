@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artisan Bakery & Cafe</title>
+    <style>
+        :root {
+            --bg-color: #fdfbf7;
+            --card-bg: #ffffff;
+            --text-color: #2c221e;
+            --text-muted: #6b5b53;
+            --accent-color: #c88a3b;
+            --accent-hover: #b0752f;
+            --border-color: #e6dfd5;
+            --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 24px;
+            min-height: 100%;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            z-index: 100;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-color);
+            text-decoration: none;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 20px;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+        }
+
+        .hero {
+            padding: 48px 0 32px 0;
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: background-color 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        section {
+            margin-top: 48px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .menu-list {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .item-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .item-price {
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        .about-content, .contact-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .contact-content p {
+            margin-bottom: 12px;
+        }
+
+        .contact-content a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 64px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            nav a {
+                margin-left: 12px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">Artisan Bakery</a>
+        <nav>
+            <a href="#menu">Menu</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Freshly Baked Daily</h1>
+            <p>Handcrafted sourdough, delicate pastries, and artisanal coffee made with organic ingredients.</p>
+            <a href="#menu" class="btn">Explore Our Menu</a>
+        </section>
+
+        <section id="menu">
+            <h2>Our Specialties</h2>
+            <div class="menu-list">
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h3>Country Sourdough</h3>
+                        <p>Fermented for 36 hours with a crisp crust and tender crumb.</p>
+                    </div>
+                    <div class="item-price">$7.50</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h3>All-Butter Croissant</h3>
+                        <p>Flaky, golden layers baked fresh every morning.</p>
+                    </div>
+                    <div class="item-price">$4.25</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h3>Cinnamon Morning Bun</h3>
+                        <p>Laminated brioche dough rolled with organic cinnamon sugar.</p>
+                    </div>
+                    <div class="item-price">$4.75</div>
+                </div>
+                <div class="menu-item">
+                    <div class="item-info">
+                        <h3>Seasonal Fruit Tart</h3>
+                        <p>Sweet pastry crust filled with vanilla bean custard and fresh fruit.</p>
+                    </div>
+                    <div class="item-price">$6.00</div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <h2>About Us</h2>
+            <div class="about-content">
+                <p>Founded with a passion for traditional baking techniques, our bakery uses only stone-milled organic grains, pure butter, and long fermentation processes. Every loaf and pastry is crafted by hand each morning to bring warmth and authentic flavor to your table.</p>
+            </div>
+        </section>
+
+        <section id="contact">
+            <h2>Visit & Order</h2>
+            <div class="contact-content">
+                <p><strong>Hours:</strong> Tuesday – Sunday: 7:00 AM – 2:00 PM</p>
+                <p><strong>Location:</strong> 123 Baker Street, Artisan District</p>
+                <p><strong>Inquiries & Orders:</strong> <a href="mailto:orders@artisanbakery.example">orders@artisanbakery.example</a></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Artisan Bakery. All rights reserved.</p>
+    </body>
+</html>
