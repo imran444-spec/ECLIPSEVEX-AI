@@ -1,2 +1,0 @@
-[tools]
-enabled = "think,calculator,web_search,file_read,file_write,code_interpreter"

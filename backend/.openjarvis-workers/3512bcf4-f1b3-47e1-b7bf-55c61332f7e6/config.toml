@@ -1,8 +1,0 @@
-[tools]
-enabled = "apply_patch,audio_transcribe,calculator,calendar_search,calendar_upcoming,channel_list,channel_send,channel_status,code_interpreter,code_interpreter_docker,db_query,digest_collect,docker_shell_exec,file_read,file_write,render_html,get_weather,git_commit,git_diff,git_log,git_status,http_request,image_generate,kg_add_entity,kg_add_relation,kg_neighbors,kg_query,knowledge_sql,llm,memory_index,memory_manage,memory_retrieve,memory_search,memory_store,pdf_extract,repl,retrieval,scan_chunks,shell_exec,skill_manage,text_to_speech,think,user_profile_manage,web_search"
-
-[tools.weather]
-provider = "openweathermap"
-default_location = "Dhulian, West Bengal, India"
-units = "metric"
-lang = "en"

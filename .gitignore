@@ -3,3 +3,13 @@ node_modules/
 *.backup*
 backend/server.js.*
 backups/
+backend/.openjarvis-workers/
+backend/.venv-haystack/
+backend/third_party/
+backend/workspace/
+.env
+**/.env
+node_modules/
+*.bak*
+*.backup*
+backups/
