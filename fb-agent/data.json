@@ -1,0 +1,40 @@
+{
+  "paused": false,
+  "items": [
+    {
+      "id": "d2b984",
+      "type": "post",
+      "text": "Test post, do not publish",
+      "link": null,
+      "commentId": null,
+      "at": null,
+      "status": "rejected",
+      "created": "2026-11-21T16:48:33.144Z",
+      "error": null
+    },
+    {
+      "id": "653e6f",
+      "type": "post",
+      "text": "Hello from ECLIPSEVEX",
+      "link": null,
+      "commentId": null,
+      "at": null,
+      "status": "draft",
+      "created": "2026-11-21T16:55:42.705Z"
+    }
+  ],
+  "log": [
+    {
+      "t": "2026-11-21T16:48:33.144Z",
+      "msg": "drafted post d2b984"
+    },
+    {
+      "t": "2026-11-21T16:50:27.054Z",
+      "msg": "reject d2b984"
+    },
+    {
+      "t": "2026-11-21T16:55:42.705Z",
+      "msg": "drafted post 653e6f"
+    }
+  ]
+}

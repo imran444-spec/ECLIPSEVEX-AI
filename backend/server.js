@@ -102,6 +102,62 @@ const { safePath,
   readFile,
   writeFile: writeWorkspaceFile
 } = require("./services/workspace");
+// ECLIPSE_HIST_3
+function eclipseClip(t, n) {
+  const x = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
+  return x.length > n ? x.slice(0, n - 1) + "…" : x;
+}
+function eclipseCompactArgs(raw) {
+  let o = raw;
+  if (typeof raw === "string") {
+    try { o = JSON.parse(raw); } catch { return eclipseClip(raw, 200); }
+  }
+  if (!o || typeof o !== "object") return null;
+  const out = {};
+  for (const k of Object.keys(o)) {
+    if (/^(content|contents|data|html|patch|diff)$/i.test(k)) continue;
+    if (typeof o[k] === "string") out[k] = o[k].slice(0, 200);
+    else if (typeof o[k] === "number" || typeof o[k] === "boolean") out[k] = o[k];
+  }
+  return Object.keys(out).length ? JSON.stringify(out) : null;
+}
+function eclipseResLine(res, ok) {
+  if (res == null || res === "") return "";
+  let o = res;
+  if (typeof res === "string") { try { o = JSON.parse(res); } catch { o = null; } }
+  const pick = (t, first) => {
+    const ls = String(t).split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    if (!ls.length) return "";
+    return eclipseClip(first ? ls[0] : ls[ls.length - 1], 140);
+  };
+  if (o && typeof o === "object") {
+    if (Array.isArray(o)) return o.length + " result" + (o.length === 1 ? "" : "s");
+    if (!ok && (o.error || o.message)) return eclipseClip(o.error || o.message, 140);
+    if (Array.isArray(o.results)) return o.results.length + " result" + (o.results.length === 1 ? "" : "s");
+    if (typeof o.output === "string" && o.output.trim()) return pick(o.output, !ok);
+    if (typeof o.stdout === "string" && o.stdout.trim()) return pick(o.stdout, !ok);
+    if (typeof o.message === "string" && o.message.trim()) return eclipseClip(o.message, 140);
+  }
+  return pick(typeof res === "string" ? res : JSON.stringify(res), !ok);
+}
+function eclipseCollectAct(req, ev) {
+  if (!ev || !req || !req.user) return;
+  const box = global.__eclipseActs && global.__eclipseActs[req.user.id];
+  if (!box || box.list.length >= 60) return;
+  const now = Date.now();
+  const list = box.list;
+  if (ev.type === "activity") {
+    const ph = String(ev.phase || "");
+    if (ph === "planning" || ph === "thinking" || ev.tool === "retry") return;
+    if (!ev.tool && ph !== "tool") return;
+    const prev = list[list.length - 1];
+    if (prev && prev.phase === ph && prev.status === ev.status && prev.tool === (ev.tool || null)) return;
+    list.push({ id: now + "-" + list.length, phase: ph, status: eclipseClip(ev.status, 120), tool: ev.tool || null, arguments: eclipseCompactArgs(ev.arguments), timestamp: now });
+  } else if (ev.type === "tool_result") {
+    const ok = ev.success !== false;
+    list.push({ id: now + "-" + list.length, phase: ok ? "completed" : "error", status: eclipseClip(ev.status || (ok ? "✓ Completed" : "✕ Failed"), 120), tool: ev.tool || null, arguments: eclipseCompactArgs(ev.arguments), result: eclipseResLine(ev.result, ok), timestamp: now });
+  }
+}
 const conversations = require("./services/conversations");
 
 const {
@@ -161,6 +217,7 @@ ensureFiles();
 
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
+require("./services/commands").mount(app, { getRoot: () => WORKSPACE_ROOT, requireAuth: (req, res, next) => requireAuth(req, res, next) });
 app.use((req, res, next) => eclipseReqStore.run({ body: req.body }, next));
 
 const upload = multer({
@@ -170,6 +227,58 @@ const upload = multer({
     files: 11
   }
 });
+
+// ECLIPSE_FIX15_BACKEND
+const ECLIPSE_TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|js|jsx|ts|tsx|mjs|cjs|py|java|c|cpp|h|hpp|cs|go|rs|rb|php|sh|bash|sql|html|htm|css|scss|xml|yml|yaml|toml|ini|env|log|kt|swift)$/i;
+const ECLIPSE_MAX_FILE_CHARS = 30000;
+const ECLIPSE_MAX_TOTAL_CHARS = 80000;
+
+function eclipseAttachmentContents(files) {
+  let total = 0;
+  const blocks = [];
+  const skipped = [];
+  for (const item of files || []) {
+    const name = item.originalname || "file";
+    const type = item.mimetype || "";
+    const isText =
+      type.startsWith("text/") ||
+      type === "application/json" ||
+      type === "application/xml" ||
+      type === "application/javascript" ||
+      ECLIPSE_TEXT_EXT.test(name);
+    if (!isText || !Buffer.isBuffer(item.buffer)) {
+      skipped.push(`${name} (${type || "unknown type"})`);
+      continue;
+    }
+    let text = item.buffer.toString("utf8");
+    if (text.includes("\u0000")) {
+      skipped.push(`${name} (binary content)`);
+      continue;
+    }
+    const room = ECLIPSE_MAX_TOTAL_CHARS - total;
+    if (room <= 0) {
+      skipped.push(`${name} (over the combined size limit)`);
+      continue;
+    }
+    const limit = Math.min(ECLIPSE_MAX_FILE_CHARS, room);
+    let cut = false;
+    if (text.length > limit) {
+      text = text.slice(0, limit);
+      cut = true;
+    }
+    total += text.length;
+    blocks.push(`=== File: ${name} ===\n${text}${cut ? "\n[... truncated ...]" : ""}\n=== End of ${name} ===`);
+  }
+  let out = "";
+  if (blocks.length) {
+    out += "\n\nContents of the attached files:\n\n" + blocks.join("\n\n");
+  }
+  if (skipped.length) {
+    out += "\n\nThese attached files could not be read by the server (images, PDFs and Word files are not supported yet): " + skipped.join(", ") + ".";
+  }
+  return out;
+}
+
 
 
 // Authentication
@@ -643,6 +752,53 @@ app.post("/api/workspace/file", requireAuth, async (req, res) => {
 // ==================== DASHBOARD APIs ====================
 
 // Projects
+// ECLIPSE_FB_PROXY: login-protected bridge to the standalone Facebook agent (fb-agent)
+const _fbFs = require("fs");
+const _fbPath = require("path");
+function eclipseFbKey() {
+  try {
+    const t = _fbFs.readFileSync(_fbPath.join(__dirname, "..", "fb-agent", ".env"), "utf8");
+    const m = t.match(/^\s*FB_AGENT_KEY\s*=\s*(.+?)\s*$/m);
+    return m ? m[1].replace(/^["']|["']$/g, "") : "";
+  } catch { return ""; }
+}
+async function eclipseFbCall(method, p, body) {
+  const key = eclipseFbKey();
+  if (!key) throw new Error("fb-agent/.env has no FB_AGENT_KEY");
+  const r = await fetch("http://127.0.0.1:" + (process.env.FB_AGENT_PORT || 3100) + p, {
+    method,
+    headers: { "x-agent-key": key, "content-type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(35000),
+  });
+  const j = await r.json().catch(() => ({}));
+  return { status: r.status, json: j };
+}
+function eclipseFbRoute(method, route, build) {
+  app[method](route, requireAuth, async (req, res) => {
+    try {
+      const { p, body } = build(req);
+      const r = await eclipseFbCall(method.toUpperCase(), p, body);
+      res.status(r.status).json({ success: r.status < 400, data: r.json });
+    } catch (e) {
+      res.status(502).json({ success: false, error: "Facebook agent not reachable: " + (e && e.message) });
+    }
+  });
+}
+const _fbQ = (req) => { const i = req.url.indexOf("?"); return i >= 0 ? req.url.slice(i) : ""; };
+eclipseFbRoute("get", "/api/fb/status", () => ({ p: "/status" }));
+eclipseFbRoute("get", "/api/fb/items", (req) => ({ p: "/items" + _fbQ(req) }));
+eclipseFbRoute("get", "/api/fb/log", () => ({ p: "/log" }));
+eclipseFbRoute("get", "/api/fb/posts", () => ({ p: "/fb/posts" }));
+eclipseFbRoute("get", "/api/fb/scheduled", () => ({ p: "/fb/scheduled" }));
+eclipseFbRoute("get", "/api/fb/comments/:id", (req) => ({ p: "/fb/comments/" + encodeURIComponent(req.params.id) }));
+eclipseFbRoute("post", "/api/fb/draft", (req) => ({ p: "/draft", body: req.body || {} }));
+eclipseFbRoute("post", "/api/fb/approve/:id", (req) => ({ p: "/approve/" + encodeURIComponent(req.params.id) }));
+eclipseFbRoute("post", "/api/fb/reject/:id", (req) => ({ p: "/reject/" + encodeURIComponent(req.params.id) }));
+eclipseFbRoute("post", "/api/fb/retry/:id", (req) => ({ p: "/retry/" + encodeURIComponent(req.params.id) }));
+eclipseFbRoute("post", "/api/fb/pause", () => ({ p: "/pause" }));
+eclipseFbRoute("post", "/api/fb/resume", () => ({ p: "/resume" }));
+
 app.get("/api/projects", requireAuth, (req, res) => {
   try {
     res.json({
@@ -3029,9 +3185,7 @@ app.post(
           )
           .join("\n");
 
-        aiMessage = message
-          ? `${message}\n\nAttached files:\n${attachmentSummary}`
-          : `Please analyze the attached files:\n${attachmentSummary}`;
+        aiMessage = (message ? `${message}\n\nAttached files:\n${attachmentSummary}` : `Please analyze the attached files:\n${attachmentSummary}`) + eclipseAttachmentContents(files);
       }
 
       const history = conversations.getRecentMessages(
@@ -3039,12 +3193,26 @@ app.post(
         req.user.id,
         20
       ) || [];
+    eclipseAttachPageToHistory(history, conversation, message, req.user.id);
 
       
       const conversationMessage = aiMessage;
       const slashCommand = slashCommands.parseSlashCommand(message);
       const directSlashResponse =
         slashCommands.getDirectSlashResponse(slashCommand);
+      const _cp = require("./services/copilot/chat");
+      const _cpPrompt = _cp.parse(message);
+      if (_cpPrompt !== null) {
+        _cp.startSse(res);
+        conversations.addMessage(conversation.id, req.user.id, "user", eclipseSavedUserText(message, files), { model });
+        _cp.sse(res, { type: "start", conversationId: conversation.id, model, provider: "local" });
+        const _cpText = await _cp.answer(req, _cpPrompt);
+        conversations.addMessage(conversation.id, req.user.id, "assistant", _cpText, { model, provider: "local" });
+        _cp.sse(res, { type: "content", content: _cpText });
+        _cp.sse(res, { type: "done", conversationId: conversation.id, model, provider: "local", response: _cpText });
+        res.end();
+        return;
+      }
 
       if (directSlashResponse !== null) {
         res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
@@ -3060,7 +3228,7 @@ app.post(
         };
 
         conversations.addMessage(
-          conversation.id, req.user.id, "user", conversationMessage, { model }
+          conversation.id, req.user.id, "user", eclipseSavedUserText(message, files), { model }
         );
         conversations.addMessage(
           conversation.id, req.user.id, "assistant", directSlashResponse,
@@ -3482,7 +3650,10 @@ const intentResult = await classifyIntentFastFirst(aiMessage, files);
 
       let assistantText = "";
       const generatedArtifacts = [];
+      const eclipseToolLog = [];
+      const eclipseFileLog = [];
 
+      try { global.__eclipseActs = global.__eclipseActs || {}; global.__eclipseActs[req.user.id] = { at: Date.now(), list: [] }; } catch (e) {} // ECLIPSE_HIST_3
       await streamResponse({
         message: aiMessage,
         model: streamModel,
@@ -3493,18 +3664,36 @@ const intentResult = await classifyIntentFastFirst(aiMessage, files);
         projectId,
         workspace,
         onChunk: async (event) => {
+          try { eclipseCollectAct(req, event); } catch (e) {} // ECLIPSE_HIST_3
           if (event.type === "activity") {
+            // ECLIPSE_PHASE_1: label from the real order of events only
+            let eclipseStatus = event.status || "Agent working";
+            if (event.phase === "thinking" && !event.tool && res.__eclipseLastTool) {
+              eclipseStatus = "Model working after " + res.__eclipseLastTool + "…";
+            }
             sendEvent({
               type: "activity",
               phase: event.phase || "agent",
-              status: event.status || "Agent working",
+              status: eclipseStatus,
               tool: event.tool || null
             });
 
             return;
           }
 
+          if (event.type === "tool_result" && (event.tool === "render_html" || event.tool === "file_write") && eclipseWantsPromptOnly()) { console.log("[PROMPT_ONLY] skipped", event.tool); return; }
           if (event.type === "tool_result") {
+            if (event.tool) res.__eclipseLastTool = event.tool;
+            try { // ECLIPSE_HIST_1
+              const p = event.metadata && event.metadata.path;
+              eclipseToolLog.push({
+                tool: event.tool || null,
+                success: event.success !== false,
+                status: event.status || null,
+                latency: event.latency ?? null,
+                detail: typeof p === "string" ? path.basename(p) : String(event.arguments || "").slice(0, 120)
+              });
+            } catch {}
             if (event.tool === "render_html") {
               console.log("[RENDER_HTML_HANDOFF]", JSON.stringify({
                 success: event.success !== false,
@@ -3550,7 +3739,17 @@ const intentResult = await classifyIntentFastFirst(aiMessage, files);
 
             if (event.tool === "file_write") {
               eclipseBundleProject(event, generatedArtifacts, sendEvent);
-              eclipseTrackFile(event, generatedArtifacts, sendEvent);
+              // ECLIPSE_PROJECTS_LIVE
+              try {
+                const wp = event.metadata && event.metadata.path;
+                if (event.success !== false && typeof wp === "string" && path.isAbsolute(wp) && !/\/workspace\/general\/[a-f0-9]{64}\//.test(wp)) {
+                  eclipseEmitLooseHtml(wp, generatedArtifacts, sendEvent);
+                }
+              } catch {}
+              eclipseTrackFile(event, generatedArtifacts, (p) => {
+                try { if (p && p.type === "file") eclipseFileLog.push(Object.assign({}, p)); } catch {}
+                return sendEvent(p);
+              });
               console.log("[ARTIFACT_DIAG] file_write event:", JSON.stringify({
                 success: event.success !== false,
                 result: event.result || null,
@@ -3570,6 +3769,23 @@ const intentResult = await classifyIntentFastFirst(aiMessage, files);
               metadata: (event.tool === "render_html" || eclipseHideHtmlFileMeta(event)) ? null : event.metadata ?? null
             });
 
+            return;
+          }
+
+          // ECLIPSE_BUILD_PANEL
+          if (event.type === "artifact" && eclipseWantsPromptOnly()) { console.log("[PROMPT_ONLY] skipped artifact"); return; }
+          if (event.type === "artifact" && typeof event.html === "string") {
+            const bpArtifact = {
+              id: event.id,
+              title: event.title,
+              kind: "html",
+              html: eclipseGuardHtml(event.html),
+              mimeType: "text/html"
+            };
+            const bpIndex = generatedArtifacts.findIndex((item) => item.id === bpArtifact.id);
+            if (bpIndex >= 0) generatedArtifacts[bpIndex] = bpArtifact;
+            else generatedArtifacts.push(bpArtifact);
+            sendEvent({ type: "artifact", ...bpArtifact });
             return;
           }
 
@@ -3607,6 +3823,8 @@ const intentResult = await classifyIntentFastFirst(aiMessage, files);
                 complexity: event.complexity || null,
                 finishReason: event.finishReason || null,
                 incompleteResponse: event.incompleteResponse === true,
+                tools: eclipseToolLog,
+                files: eclipseFileLog,
                 fileName: file ? file.originalname : null,
                 attachment: file
                   ? {
@@ -3777,9 +3995,7 @@ app.post(
         )
         .join("\n");
 
-      aiMessage = message
-        ? `${message}\n\nAttached files:\n${attachmentSummary}`
-        : `Please analyze the attached files:\n${attachmentSummary}`;
+      aiMessage = (message ? `${message}\n\nAttached files:\n${attachmentSummary}` : `Please analyze the attached files:\n${attachmentSummary}`) + eclipseAttachmentContents(files);
     }
 
     const history = conversations.getRecentMessages(
@@ -3787,16 +4003,25 @@ app.post(
       req.user.id,
       20
     ) || [];
+    eclipseAttachPageToHistory(history, conversation, message, req.user.id);
 
     
     const conversationMessage = aiMessage;
     const slashCommand = slashCommands.parseSlashCommand(message);
     const directSlashResponse =
       slashCommands.getDirectSlashResponse(slashCommand);
+    const _cp = require("./services/copilot/chat");
+    const _cpPrompt = _cp.parse(message);
+    if (_cpPrompt !== null) {
+      const _cpText = await _cp.answer(req, _cpPrompt);
+      conversations.addMessage(conversation.id, req.user.id, "user", eclipseSavedUserText(message, files), { model });
+      conversations.addMessage(conversation.id, req.user.id, "assistant", _cpText, { model, provider: "local" });
+      return res.json({ success: true, conversationId: conversation.id, model, intent: "slash_command", response: _cpText, provider: "local", usage: null, complexity: null, file: null, attachments: [] });
+    }
 
     if (directSlashResponse !== null) {
       conversations.addMessage(
-        conversation.id, req.user.id, "user", conversationMessage, { model }
+        conversation.id, req.user.id, "user", eclipseSavedUserText(message, files), { model }
       );
       conversations.addMessage(
         conversation.id, req.user.id, "assistant", directSlashResponse,
@@ -4135,6 +4360,9 @@ app.get("/api/ai/status", async (req, res) => {
   });
 });
 
+require("./services/sandbox")(app, requireAuth); // ECLIPSE_SANDBOX_MOUNT
+
+require("./services/copilot/route")(app, requireAuth);
 const eclipsevexServer = app.listen(PORT, "0.0.0.0", () => {
   console.log("");
   console.log("======================================");
@@ -4222,6 +4450,84 @@ function eclipseGuardHtmlBase(html) {
 
 
 // ECLIPSEVEX PROJECT BUNDLE: shows multi-file web projects in the live preview.
+// ECLIPSE_PREVIEW_GATE
+function eclipseHasLocalAssets(html) {
+  const isLocal = (u) => u && !/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(u) && !/^(?:data|blob|mailto|tel|javascript):/i.test(u);
+  for (const tag of String(html || "").match(/<link\b[^>]*>/gi) || []) {
+    if (!/rel\s*=\s*["']?stylesheet/i.test(tag)) continue;
+    const m = tag.match(/href\s*=\s*["']([^"']+)["']/i);
+    if (m && isLocal(m[1])) return true;
+  }
+  for (const tag of String(html || "").match(/<script\b[^>]*>/gi) || []) {
+    const m = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+    if (m && isLocal(m[1])) return true;
+  }
+  return false;
+}
+
+// ECLIPSE_SAVED_TEXT
+function eclipseSavedUserText(message, files) {
+  const list = (files || [])
+    .map((item, i) => `${i + 1}. ${item.originalname} (${item.mimetype || "application/octet-stream"}, ${item.size} bytes)`)
+    .join("\n");
+  if (!list) return message;
+  return message ? `${message}\n\nAttached files:\n${list}` : `Please analyze the attached files:\n${list}`;
+}
+
+// ECLIPSE_PROMPT_ONLY
+function eclipseWantsPromptOnly() {
+  try {
+    const r = String(((typeof eclipseRequestText === "function" && eclipseRequestText()) || {}).request || "");
+    if (!r) return false;
+    const asksPrompt =
+      /\b(give|write|create|make|generate|draft|need|want)\b[^.?!\n]{0,80}\bprompts?\b/i.test(r) ||
+      /^\s*prompts?\b/i.test(r);
+    const asksBuild =
+      /\b(build|render|preview|run|show)\b[^.?!\n]{0,40}\b(live\s*(view|preview)|website|web\s*page|webpage|page|app|panel)\b/i.test(r);
+    return asksPrompt && !asksBuild;
+  } catch (e) {
+    return false;
+  }
+}
+
+// ECLIPSE_EDIT_CONTEXT
+function eclipseAttachPageToHistory(history, conversation, message, userId) {
+  try {
+    if (!Array.isArray(history)) return;
+    const text = String(message || "");
+    if (!text) return;
+    if (typeof eclipseWantsPromptOnly === "function" && eclipseWantsPromptOnly()) return;
+    const editVerb = /\b(add|fix|change|update|upgrade|improve|modify|edit|remove|redesign|enhance|adjust|tweak|continue|extend|replace|apply)\b|\b(badal|badlo|sudhar|theek|jod|hata)/i;
+    const refersToPage = /\b(this|that|it|same|current|existing|above|previous|last|isme|isko|iss|isse|ismein)\b|\b(page|app|website|site|ui|design|panel|preview|dashboard|toggle|button|section)\b/i;
+    const startsNew = /\b(build|create|make|generate)\s+(me\s+)?(a|an|new)\b/i;
+    const pointsAtExisting = /\b(this|that|same|existing|current|above)\b/i;
+    if (!editVerb.test(text) || !refersToPage.test(text)) return;
+    if (startsNew.test(text) && !pointsAtExisting.test(text)) return;
+    const conv = conversations.getConversation(conversation.id, userId);
+    const msgs = (conv && conv.messages) || [];
+    let art = null;
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const m = msgs[i];
+      if (m && m.role === "artifact") {
+        const a = m.artifact || (m.metadata && m.metadata.artifact);
+        if (a && typeof a.html === "string" && a.html) { art = a; break; }
+      }
+    }
+    if (!art) return;
+    const html = art.html.replace(/<meta[^>]+Content-Security-Policy[^>]*>/gi, "");
+    if (html.length > 45000) { console.log("[EDIT_CONTEXT] page too large, skipped", html.length); return; }
+    history.push({
+      id: "eclipse-page-context",
+      role: "assistant",
+      content: "The page I built earlier in this chat is below. Apply the user's next request to THIS page: keep every existing feature, section, text and style unless they ask to change it, and return the complete updated page with render_html. Do not design a new page.\n\nTitle: " + (art.title || "page") + "\n```html\n" + html + "\n```",
+      createdAt: new Date().toISOString()
+    });
+    console.log("[EDIT_CONTEXT] attached", art.title || "page", html.length, "chars");
+  } catch (e) {
+    console.log("[EDIT_CONTEXT] error:", e && e.message);
+  }
+}
+
 function eclipseBundleProject(event, generatedArtifacts, sendEvent) {
   try {
     if (event.success === false) return;
@@ -4240,6 +4546,19 @@ function eclipseBundleProject(event, generatedArtifacts, sendEvent) {
       dir = path.dirname(dir);
     }
     if (!found) return;
+    // ECLIPSE_PREVIEW_GATE: only bundle when the file written belongs to the page.
+    {
+      const writtenAbs = path.resolve(written);
+      if (writtenAbs !== path.join(found, "index.html")) {
+        let indexRaw = "";
+        try { indexRaw = fs.readFileSync(path.join(found, "index.html"), "utf8"); } catch (e) { return; }
+        const refs = [];
+        for (const mm of indexRaw.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+          refs.push(path.resolve(found, mm[1].split(/[?#]/)[0]));
+        }
+        if (!refs.includes(writtenAbs)) return;
+      }
+    }
 
     let missing = false;
     const readLocal = (ref) => {
@@ -4290,6 +4609,32 @@ function eclipseBundleProject(event, generatedArtifacts, sendEvent) {
 }
 
 // ECLIPSEVEX HTML LIVE: a single generated web page opens in the existing Live preview panel.
+function eclipseEmitLooseHtml(written, generatedArtifacts, sendEvent) {
+  try {
+    if (!/\.html?$/i.test(written)) return null;
+    const fs = require("fs");
+    const crypto = require("crypto");
+    if (eclipseHasLocalAssets(fs.readFileSync(written, "utf8"))) return null;
+    // ECLIPSE_LOOSE_GATE
+    if (eclipseHasLocalAssets(fs.readFileSync(written, "utf8"))) return null;
+    const html = eclipseGuardHtml(fs.readFileSync(written, "utf8"));
+    if (Buffer.byteLength(html, "utf8") > 200000) return null;
+    const tm = html.match(/<title>([^<]*)<\/title>/i);
+    const artifact = {
+      id: crypto.createHash("md5").update(written).digest("hex"),
+      title: ((tm && tm[1].trim()) || path.basename(written)).slice(0, 160),
+      kind: "html",
+      html,
+      mimeType: "text/html"
+    };
+    const i = generatedArtifacts.findIndex((item) => item.id === artifact.id);
+    if (i >= 0) generatedArtifacts[i] = artifact; else generatedArtifacts.push(artifact);
+    sendEvent({ type: "artifact", ...artifact });
+    console.log("[HTML_LIVE_LOOSE]", path.basename(written));
+    return artifact.id;
+  } catch (err) { console.log("[HTML_LIVE_LOOSE] error:", err && err.message); return null; }
+}
+
 function eclipseEmitHtmlArtifact(written, generatedArtifacts, sendEvent) {
   try {
     if (!/\.html?$/i.test(written)) return null;
@@ -4438,3 +4783,5 @@ function eclipseTrackFile(event, generatedArtifacts, sendEvent) {
     console.log("[FILE_CARDS]", rel);
   } catch (err) { console.log("[FILE_CARDS] error:", err && err.message); }
 }
+
+// Intent check moved inside request handler where userQuery exists

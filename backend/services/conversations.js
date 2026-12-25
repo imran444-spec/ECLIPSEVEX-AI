@@ -90,6 +90,17 @@ function addMessage(
     createdAt: new Date().toISOString()
   };
 
+  // ECLIPSE_HIST_3: attach the tool steps collected during streaming
+  if (role === "assistant" && !metadata.activity) {
+    try {
+      const box = global.__eclipseActs && global.__eclipseActs[userId];
+      if (box && box.list.length && Date.now() - box.at < 15 * 60 * 1000) {
+        message.activity = box.list.slice();
+        delete global.__eclipseActs[userId];
+      }
+    } catch (e) {}
+  }
+
   if (metadata.model) {
     message.model = metadata.model;
     conversation.model = metadata.model;
@@ -117,6 +128,27 @@ function addMessage(
 
   if (metadata.attachment) {
     message.attachment = metadata.attachment;
+  }
+
+  // ECLIPSE_HIST_2: keep tool rows and file cards with the message (names and status only)
+  if (Array.isArray(metadata.tools) && metadata.tools.length > 0) {
+    message.tools = metadata.tools.slice(0, 40).map((t) => ({
+      tool: String((t && t.tool) || "").slice(0, 60),
+      success: !(t && t.success === false),
+      status: t && t.status ? String(t.status).slice(0, 40) : null,
+      latency: t && t.latency != null && Number.isFinite(Number(t.latency)) ? Number(t.latency) : null,
+      detail: t && t.detail ? String(t.detail).slice(0, 120) : ""
+    })).filter((t) => t.tool);
+  }
+
+  if (Array.isArray(metadata.files) && metadata.files.length > 0) {
+    message.files = metadata.files.slice(0, 20).map((x) => ({
+      name: String((x && x.name) || "").slice(0, 120),
+      path: String((x && x.path) || "").slice(0, 300),
+      absolutePath: x && x.absolutePath ? String(x.absolutePath).slice(0, 400) : null,
+      size: x && Number.isFinite(Number(x.size)) ? Number(x.size) : 0,
+      mimeType: String((x && x.mimeType) || "").slice(0, 80)
+    })).filter((x) => x.name);
   }
 
   if (metadata.artifact && typeof metadata.artifact === "object") {

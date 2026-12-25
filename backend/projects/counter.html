@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter and Network Test</title>
+<style>
+  :root {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --text-color: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --btn-bg: #334155;
+    --btn-hover: #475569;
+    --success: #22c55e;
+    --error: #ef4444;
+  }
+  body {
+    margin: 0;
+    padding: 24px;
+    min-height: 100%;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    box-sizing: border-box;
+  }
+  .container {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  }
+  h1 {
+    font-size: 1.25rem;
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .section {
+    margin-bottom: 24px;
+  }
+  .section:last-child {
+    margin-bottom: 0;
+  }
+  .counter-display {
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .button-group {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  button {
+    background-color: var(--btn-bg);
+    color: var(--text-color);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  button:hover {
+    background-color: var(--btn-hover);
+  }
+  .primary-btn {
+    background-color: var(--accent);
+    color: #0f172a;
+    width: 100%;
+  }
+  .primary-btn:hover {
+    background-color: var(--accent-hover);
+  }
+  .status-box {
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+    background-color: var(--btn-bg);
+    color: var(--text-muted);
+  }
+  .status-loaded {
+    background-color: rgba(34, 197, 94, 0.15);
+    color: var(--success);
+  }
+  .status-blocked {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: var(--error);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="section">
+    <h1>Interactive Counter</h1>
+    <div id="counterValue" class="counter-display" data-suffix="">0</div>
+    <div class="button-group">
+      <button id="decrementBtn" aria-label="Decrease count">−</button>
+      <button id="incrementBtn" aria-label="Increase count">+</button>
+    </div>
+  </div>
+
+  <hr style="border: none; border-top: 1px solid var(--btn-bg); margin: 24px 0;">
+
+  <div class="section">
+    <h1>Network Test</h1>
+    <button id="testNetworkBtn" class="primary-btn">Test Network</button>
+    <div id="networkStatus" class="status-box">Not Tested</div>
+  </div>
+</div>
+
+<script>
+  let count = 0;
+  const counterValueEl = document.getElementById('counterValue');
+  const decrementBtnEl = document.getElementById('decrementBtn');
+  const incrementBtnEl = document.getElementById('incrementBtn');
+  const testNetworkBtnEl = document.getElementById('testNetworkBtn');
+  const networkStatusEl = document.getElementById('networkStatus');
+
+  if (decrementBtnEl && counterValueEl) {
+    decrementBtnEl.addEventListener('click', () => {
+      count--;
+      counterValueEl.textContent = count;
+    });
+  }
+
+  if (incrementBtnEl && counterValueEl) {
+    incrementBtnEl.addEventListener('click', () => {
+      count++;
+      counterValueEl.textContent = count;
+    });
+  }
+
+  if (testNetworkBtnEl && networkStatusEl) {
+    testNetworkBtnEl.addEventListener('click', async () => {
+      networkStatusEl.textContent = 'Testing...';
+      networkStatusEl.className = 'status-box';
+      try {
+        const response = await fetch('https://example.com', { mode: 'no-cors' });
+        networkStatusEl.textContent = 'LOADED';
+        networkStatusEl.classList.add('status-loaded');
+      } catch (error) {
+        networkStatusEl.textContent = 'BLOCKED';
+        networkStatusEl.classList.add('status-blocked');
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic 4-Player Ludo Master</title>
+<style>
+  :root {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --text-color: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --red: #ef4444;
+    --green: #22c55e;
+    --yellow: #eab308;
+    --blue: #3b82f6;
+  }
+  body {
+    margin: 0;
+    padding: 16px;
+    min-height: 100%;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    max-width: 500px;
+    background-color: var(--card-bg);
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+  }
+  h1 {
+    font-size: 1.1rem;
+    margin: 0;
+    color: var(--text-color);
+    font-weight: 700;
+  }
+  .header-controls {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover { background-color: #2563eb; }
+  .btn-secondary { background-color: #475569; }
+  .btn-secondary:hover { background-color: #334155; }
+
+  .game-container {
+    width: 100%;
+    max-width: 500px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    gap: 16px;
+  }
+
+  .status-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f172a;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    box-sizing: border-box;
+    font-size: 0.9rem;
+  }
+  .turn-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .player-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-red { background: var(--red); }
+  .dot-green { background: var(--green); }
+  .dot-yellow { background: var(--yellow); }
+  .dot-blue { background: var(--blue); }
+
+  .dice-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dice-box {
+    width: 44px;
+    height: 44px;
+    background: #1e293b;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #f8fafc;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .dice-box:active { transform: scale(0.95); }
+
+  .ludo-board {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    background: #0f172a;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .board-quadrant {
+    grid-column: span 6;
+    grid-row: span 6;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    box-sizing: border-box;
+    justify-content: center;
+    align-items: center;
+  }
+  .q-red { background: rgba(239, 68, 68, 0.15); border-right: 2px solid var(--border-color); border-bottom: 2px solid var(--border-color); grid-column: 1 / 7; grid-row: 1 / 7; }
+  .q-green { background: rgba(34, 197, 94, 0.15); border-left: 2px solid var(--border-color); border-bottom: 2px solid var(--border-color); grid-column: 10 / 16; grid-row: 1 / 7; }
+  .q-yellow { background: rgba(234, 179, 8, 0.15); border-left: 2px solid var(--border-color); border-top: 2px solid var(--border-color); grid-column: 10 / 16; grid-row: 10 / 16; }
+  .q-blue { background: rgba(59, 130, 246, 0.15); border-right: 2px solid var(--border-color); border-top: 2px solid var(--border-color); grid-column: 1 / 7; grid-row: 10 / 16; }
+
+  .yard-box {
+    background: #1e293b;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    width: 80%;
+    height: 80%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    padding: 8px;
+    gap: 8px;
+    box-sizing: border-box;
+  }
+
+  .yard-spot {
+    background: #0f172a;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+
+  .center-home {
+    grid-column: 7 / 10;
+    grid-row: 7 / 10;
+    background: #334155;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+    border: 1px solid var(--border-color);
+  }
+
+  .token {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    z-index: 10;
+    transition: transform 0.15s;
+  }
+  .token:hover { transform: scale(1.15); }
+  .token-red { background: var(--red); }
+  .token-green { background: var(--green); }
+  .token-yellow { background: var(--yellow); }
+  .token-blue { background: var(--blue); }
+  .token.movable {
+    animation: pulse 1s infinite;
+    box-shadow: 0 0 10px #38bdf8;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .modal.hidden { display: none; }
+  .modal-content {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .modal-content h2 { margin-top: 0; font-size: 1.25rem; }
+  .modal-content p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; line-height: 1.4; }
+
+  .log-box {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    box-sizing: border-box;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <h1>Ludo Master</h1>
+    <div class="header-controls">
+      <button id="btnReset" class="btn btn-secondary">New Game</button>
+      <button id="btnRules" class="btn">Rules</button>
+    </div>
+  </header>
+
+  <div class="game-container">
+    <div class="status-bar">
+      <div class="turn-indicator">
+        Turn: <span id="turnText" style="color:var(--red);">Red Player</span>
+        <span id="playerDot" class="player-dot dot-red"></span>
+      </div>
+      <div class="dice-section">
+        <div id="diceVal" class="dice-box">6</div>
+        <button id="btnRoll" class="btn">Roll Dice</button>
+      </div>
+    </div>
+
+    <div class="ludo-board" id="ludoBoard">
+      <div class="board-quadrant q-red">
+        <div class="yard-box">
+          <div class="yard-spot" id="yard-red-0"></div>
+          <div class="yard-spot" id="yard-red-1"></div>
+          <div class="yard-spot" id="yard-red-2"></div>
+          <div class="yard-spot" id="yard-red-3"></div>
+        </div>
+      </div>
+      <div class="board-quadrant q-green">
+        <div class="yard-box">
+          <div class="yard-spot" id="yard-green-0"></div>
+          <div class="yard-spot" id="yard-green-1"></div>
+          <div class="yard-spot" id="yard-green-2"></div>
+          <div class="yard-spot" id="yard-green-3"></div>
+        </div>
+      </div>
+      <div class="board-quadrant q-yellow">
+        <div class="yard-box">
+          <div class="yard-spot" id="yard-yellow-0"></div>
+          <div class="yard-spot" id="yard-yellow-1"></div>
+          <div class="yard-spot" id="yard-yellow-2"></div>
+          <div class="yard-spot" id="yard-yellow-3"></div>
+        </div>
+      </div>
+      <div class="board-quadrant q-blue">
+        <div class="yard-box">
+          <div class="yard-spot" id="yard-blue-0"></div>
+          <div class="yard-spot" id="yard-blue-1"></div>
+          <div class="yard-spot" id="yard-blue-2"></div>
+          <div class="yard-spot" id="yard-blue-3"></div>
+        </div>
+      </div>
+
+      <div class="center-home">HOME</div>
+    </div>
+
+    <div id="gameLog" class="log-box">Welcome to Ludo Master! Red player starts. Roll the dice to begin.</div>
+  </div>
+
+  <div id="gameModal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modalTitle">Game Rules</h2>
+      <p id="modalDesc">1. Roll a 6 to bring a token out of the yard onto the track.<br>2. Navigate all 4 tokens around the board into the home center.<br>3. Landing on opponent tokens captures them back to yard.<br>4. Star cells are safe zones.</p>
+      <button id="modalBtn" class="btn">Got It</button>
+    </div>
+  </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const players = ['red', 'green', 'yellow', 'blue'];
+  const playerNames = { red: 'Red Player', green: 'Green Player', yellow: 'Yellow Player', blue: 'Blue Player' };
+  const playerColors = { red: 'var(--red)', green: 'var(--green)', yellow: 'var(--yellow)', blue: 'var(--blue)' };
+  
+  let currentTurnIndex = 0;
+  let diceValue = 6;
+  let hasRolled = false;
+  let gameOver = false;
+
+  let tokens = {
+    red: [-1, -1, -1, -1],
+    green: [-1, -1, -1, -1],
+    yellow: [-1, -1, -1, -1],
+    blue: [-1, -1, -1, -1]
+  };
+
+  const btnRoll = document.getElementById('btnRoll');
+  const diceValEl = document.getElementById('diceVal');
+  const turnText = document.getElementById('turnText');
+  const playerDot = document.getElementById('playerDot');
+  const gameLog = document.getElementById('gameLog');
+  const btnReset = document.getElementById('btnReset');
+  const btnRules = document.getElementById('btnRules');
+  const gameModal = document.getElementById('gameModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalBtn = document.getElementById('modalBtn');
+
+  function log(msg) {
+    if (gameLog) gameLog.textContent = msg;
+  }
+
+  function updateUI() {
+    const curPlayer = players[currentTurnIndex];
+    if (turnText) {
+      turnText.textContent = playerNames[curPlayer];
+      turnText.style.color = playerColors[curPlayer];
+    }
+    if (playerDot) {
+      playerDot.className = `player-dot dot-${curPlayer}`;
+    }
+    if (diceValEl) {
+      diceValEl.textContent = diceValue;
+    }
+
+    players.forEach(color => {
+      tokens[color].forEach((pos, idx) => {
+        const spotEl = document.getElementById(`yard-${color}-${idx}`);
+        if (spotEl) {
+          spotEl.innerHTML = '';
+          if (pos === -1) {
+            const tokenDiv = document.createElement('div');
+            tokenDiv.className = `token token-${color}`;
+            tokenDiv.textContent = idx + 1;
+            if (color === players[currentTurnIndex] && hasRolled && (diceValue === 6)) {
+              tokenDiv.classList.add('movable');
+            }
+            tokenDiv.addEventListener('click', () => handleTokenClick(color, idx));
+            spotEl.appendChild(tokenDiv);
+          }
+        }
+      });
+    });
+  }
+
+  function rollDice() {
+    if (gameOver || hasRolled) return;
+    diceValue = Math.floor(Math.random() * 6) + 1;
+    hasRolled = true;
+    log(`${playerNames[players[currentTurnIndex]]} rolled a ${diceValue}.`);
+    updateUI();
+
+    const curPlayer = players[currentTurnIndex];
+    const canMove = tokens[curPlayer].some(pos => {
+      if (pos === -1 && diceValue === 6) return true;
+      if (pos >= 0 && pos < 57) return true;
+      return false;
+    });
+
+    if (!canMove) {
+      log(`${playerNames[curPlayer]} has no valid moves. Passing turn.`);
+      setTimeout(nextTurn, 1500);
+    }
+  }
+
+  function handleTokenClick(color, idx) {
+    if (gameOver || !hasRolled) return;
+    const curPlayer = players[currentTurnIndex];
+    if (color !== curPlayer) {
+      log("Not your turn!");
+      return;
+    }
+
+    let pos = tokens[color][idx];
+
+    if (pos === -1) {
+      if (diceValue === 6) {
+        tokens[color][idx] = 0;
+        log(`${playerNames[color]} moved a token onto the track! Roll again.`);
+        hasRolled = false;
+        updateUI();
+      } else {
+        log("You need a 6 to move a token out of the yard.");
+      }
+      return;
+    }
+
+    if (pos >= 0 && pos < 57) {
+      pos += diceValue;
+      if (pos > 57) pos = 57;
+      tokens[color][idx] = pos;
+      log(`${playerNames[color]} moved token ${idx + 1} to position ${pos}.`);
+
+      if (tokens[color].every(p => p === 57)) {
+        gameOver = true;
+        showModal("Victory!", `${playerNames[color]} has successfully brought all tokens home and won the game!`);
+        return;
+      }
+
+      hasRolled = false;
+      if (diceValue !== 6) {
+        nextTurn();
+      } else {
+        log(`Rolled a 6! ${playerNames[color]} gets another turn.`);
+        updateUI();
+      }
+    }
+  }
+
+  function nextTurn() {
+    currentTurnIndex = (currentTurnIndex + 1) % players.length;
+    hasRolled = false;
+    updateUI();
+    log(`It's ${playerNames[players[currentTurnIndex]]}'s turn. Roll the dice.`);
+  }
+
+  function showModal(title, desc) {
+    if (modalTitle) modalTitle.textContent = title;
+    if (modalDesc) modalDesc.innerHTML = desc;
+    if (gameModal) gameModal.classList.remove('hidden');
+  }
+
+  if (btnRoll) btnRoll.addEventListener('click', rollDice);
+  if (diceValEl) diceValEl.addEventListener('click', rollDice);
+  
+  if (btnReset) {
+    btnReset.addEventListener('click', () => {
+      tokens = { red: [-1,-1,-1,-1], green: [-1,-1,-1,-1], yellow: [-1,-1,-1,-1], blue: [-1,-1,-1,-1] };
+      currentTurnIndex = 0;
+      diceValue = 6;
+      hasRolled = false;
+      gameOver = false;
+      log("New game started. Red player's turn.");
+      updateUI();
+    });
+  }
+
+  if (btnRules) {
+    btnRules.addEventListener('click', () => {
+      showModal("Game Rules", "1. Roll a 6 to bring a token out of the yard onto the track.<br>2. Navigate all 4 tokens around the board into the home center.<br>3. Landing on opponent tokens captures them back to yard.<br>4. Star cells are safe zones.");
+    });
+  }
+
+  if (modalBtn) {
+    modalBtn.addEventListener('click', () => {
+      if (gameModal) gameModal.classList.add('hidden');
+    });
+  }
+
+  updateUI();
+});
+</script>
+</body>
+</html>

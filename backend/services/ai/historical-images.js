@@ -105,7 +105,12 @@ async function searchHistoricalImages(query, limit = 6) {
       if (!info?.thumburl || !info?.descriptionurl) return null;
 
       const metadata = info.extmetadata || {};
-      const title = cleanText(page.title?.replace(/^File:/, ""));
+      const title = cleanText(
+        page.title
+          ?.replace(/^File:/, "")
+          .replace(/\.(jpe?g|png|svg|gif|webp|tiff?)$/i, "")
+          .replace(/_/g, " ")
+      );
       const relevance = scoreRelevance(title, text);
 
       if (relevance < 1) return null;

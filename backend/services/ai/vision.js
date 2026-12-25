@@ -1,6 +1,6 @@
-const DEFAULT_VISION_MODEL = "llama-3.2-11b-vision";
+const DEFAULT_VISION_MODEL = process.env.VISION_MODEL || "qwen3.8-27b";
 
-async function analyzeImages({
+async function analyzeImagesBase({
   images = [],
   prompt = "Analyze the attached image carefully. Describe what is visible, read relevant text, explain important details, and answer the user's request. Do not invent details that cannot be determined from the image.",
 }) {
@@ -57,6 +57,7 @@ async function analyzeImages({
     },
     body: JSON.stringify({
       model: DEFAULT_VISION_MODEL,
+      max_tokens: 2500,
       messages: [
         {
           role: "system",
@@ -107,6 +108,13 @@ async function analyzeImages({
     provider: "freellmapi-vision",
     model: data?.model || DEFAULT_VISION_MODEL,
   };
+}
+
+// ECLIPSE_UI_SPEC
+const UI_SPEC_RULE = "If this image shows an app screen, UI, poster, logo or other visual design, end your answer with a DESIGN SPEC for rebuilding it: canvas size and aspect; background (hex colors, gradients, or what the photo shows); layout with column count and positions as percentages of width and height; every element in reading order with its text exactly as shown, its size as a percentage of width, shape, corner radius and hex colors; typography (size, weight, color, shadow); badges, dots and bars with positions; and anything you could not read clearly. Give numbers, not adjectives. Do not invent elements.";
+async function analyzeImages(args = {}) {
+  const p = String(args.prompt || "Analyze the attached image carefully. Describe what is visible, read relevant text, explain important details, and answer the user's request. Do not invent details that cannot be determined from the image.");
+  return analyzeImagesBase({ ...args, prompt: p + "\n\n" + UI_SPEC_RULE });
 }
 
 async function getStatus() {

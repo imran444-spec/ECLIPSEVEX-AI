@@ -1,0 +1,841 @@
+const freellmapiProvider = require("./services/ai/freellmapi");
+const pollinationsProvider = require("./services/ai/pollinations");
+const {
+  createProject,
+  listProjects,
+  getProject,
+  deleteProject
+} = require("./services/dashboard/projects");
+const {
+  addImage,
+  listImages,
+  deleteImage
+} = require("./services/dashboard/images");
+const {
+  createResearch,
+  listResearch
+} = require("./services/dashboard/research");
+const {
+  register,
+  login,
+  googleLogin,
+  logout,
+  requireAuth
+} = require("./services/auth/auth");
+
+
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const multer = require("multer");
+const { generateResponse, getProviderStatus } = require("./services/ai");
+const { listFiles, readFile } = require("./services/workspace");
+const conversations = require("./services/conversations");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json({ limit: "10mb" }));
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+    files: 11
+  }
+});
+
+
+// Authentication
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    const user = await register({
+      name,
+      email,
+      password
+    });
+
+    res.status(201).json({
+      success: true,
+      user
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const result = await login({
+      email,
+      password
+    });
+
+    res.json({
+      success: true,
+      token: result.token,
+      expiresAt: result.expiresAt,
+      user: result.user
+    });
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.post("/api/auth/google", async (req, res) => {
+  try {
+    const { idToken } = req.body;
+
+    const result = await googleLogin({ idToken });
+
+    res.json({
+      success: true,
+      token: result.token,
+      expiresAt: result.expiresAt,
+      user: result.user
+    });
+  } catch (error) {
+    res.status(401).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.post("/api/auth/logout", (req, res) => {
+  try {
+    const token =
+      req.headers.authorization?.startsWith("Bearer ")
+        ? req.headers.authorization.slice(7).trim()
+        : null;
+
+    logout(token);
+
+    res.json({
+      success: true
+    });
+  } catch {
+    res.status(500).json({
+      success: false,
+      error: "Logout failed"
+    });
+  }
+});
+
+app.get("/api/auth/me", requireAuth, (req, res) => {
+  res.json({
+    success: true,
+    user: req.user
+  });
+});
+
+// Controlled ECLIPSEVEX workspace
+app.get("/api/workspace/files", requireAuth, async (req, res) => {
+  try {
+    const files = await listFiles(req.query.path || "");
+
+    res.json({
+      success: true,
+      files
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+app.get("/api/workspace/file", requireAuth, async (req, res) => {
+  try {
+    const filePath = typeof req.query.path === "string"
+      ? req.query.path
+      : "";
+
+    if (!filePath) {
+      return res.status(400).json({
+        success: false,
+        error: "File path is required"
+      });
+    }
+
+    const content = await readFile(filePath);
+
+    res.json({
+      success: true,
+      path: filePath,
+      content
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Controlled workspace file write
+app.post("/api/workspace/file", requireAuth, async (req, res) => {
+  try {
+    const filePath =
+      typeof req.body.path === "string"
+        ? req.body.path
+        : "";
+
+    const content =
+      typeof req.body.content === "string"
+        ? req.body.content
+        : null;
+
+    if (!filePath) {
+      return res.status(400).json({
+        success: false,
+        error: "File path is required"
+      });
+    }
+
+    if (content === null) {
+      return res.status(400).json({
+        success: false,
+        error: "File content is required"
+      });
+    }
+
+    const { safePath } = require("./services/workspace");
+    const fs = require("fs/promises");
+    const path = require("path");
+
+    const target = safePath(filePath);
+    const workspaceRoot = require("./services/workspace").WORKSPACE_ROOT;
+
+    const relative = path.relative(workspaceRoot, target);
+
+    if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+      throw new Error("Invalid workspace path");
+    }
+
+    if (Buffer.byteLength(content, "utf8") > 1024 * 1024) {
+      return res.status(413).json({
+        success: false,
+        error: "File content exceeds 1 MB limit"
+      });
+    }
+
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    await fs.writeFile(target, content, "utf8");
+
+    res.json({
+      success: true,
+      path: filePath,
+      bytes: Buffer.byteLength(content, "utf8")
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Health check
+
+// ==================== DASHBOARD APIs ====================
+
+// Projects
+app.get("/api/projects", requireAuth, (req, res) => {
+  try {
+    res.json({
+      success: true,
+      projects: listProjects(req.user.id)
+    });
+  } catch (error) {
+    console.error("List projects error:", error);
+    res.status(500).json({ success: false, error: "Failed to load projects" });
+  }
+});
+
+app.post("/api/projects", requireAuth, (req, res) => {
+  try {
+    const name = String(req.body?.name || "").trim();
+    const description = String(req.body?.description || "").trim();
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        error: "Project name is required"
+      });
+    }
+
+    const project = createProject(req.user.id, {
+      name,
+      description
+    });
+
+    res.status(201).json({
+      success: true,
+      project
+    });
+  } catch (error) {
+    console.error("Create project error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to create project"
+    });
+  }
+});
+
+app.get("/api/projects/:id", requireAuth, (req, res) => {
+  try {
+    const project = getProject(req.user.id, req.params.id);
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        error: "Project not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      project
+    });
+  } catch (error) {
+    console.error("Get project error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to load project"
+    });
+  }
+});
+
+app.delete("/api/projects/:id", requireAuth, (req, res) => {
+  try {
+    const deleted = deleteProject(req.user.id, req.params.id);
+
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        error: "Project not found"
+      });
+    }
+
+    res.json({
+      success: true
+    });
+  } catch (error) {
+    console.error("Delete project error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to delete project"
+    });
+  }
+});
+
+// Generated images/history
+app.get("/api/images", requireAuth, (req, res) => {
+  try {
+    res.json({
+      success: true,
+      images: listImages(req.user.id)
+    });
+  } catch (error) {
+    console.error("List images error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to load images"
+    });
+  }
+});
+
+app.post("/api/images", requireAuth, (req, res) => {
+  try {
+    const image = addImage(req.user.id, {
+      name: String(req.body?.name || "Generated Image"),
+      path: String(req.body?.path || ""),
+      url: String(req.body?.url || ""),
+      prompt: String(req.body?.prompt || ""),
+      model: String(req.body?.model || "")
+    });
+
+    res.status(201).json({
+      success: true,
+      image
+    });
+  } catch (error) {
+    console.error("Add image error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to save image"
+    });
+  }
+});
+
+app.delete("/api/images/:id", requireAuth, (req, res) => {
+  try {
+    const deleted = deleteImage(req.user.id, req.params.id);
+
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        error: "Image not found"
+      });
+    }
+
+    res.json({
+      success: true
+    });
+  } catch (error) {
+    console.error("Delete image error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to delete image"
+    });
+  }
+});
+
+// Research
+app.get("/api/research", requireAuth, (req, res) => {
+  try {
+    res.json({
+      success: true,
+      research: listResearch(req.user.id)
+    });
+  } catch (error) {
+    console.error("List research error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to load research"
+    });
+  }
+});
+
+app.post("/api/research", requireAuth, (req, res) => {
+  try {
+    const query = String(req.body?.query || "").trim();
+
+    if (!query) {
+      return res.status(400).json({
+        success: false,
+        error: "Research query is required"
+      });
+    }
+
+    const research = createResearch(req.user.id, {
+      query
+    });
+
+    res.status(201).json({
+      success: true,
+      research
+    });
+  } catch (error) {
+    console.error("Create research error:", error);
+    res.status(500).json({
+      success: false,
+      error: "Failed to create research"
+    });
+  }
+});
+
+app.get("/api/health", async (req, res) => {
+  const status = await getProviderStatus();
+
+  let connected = false;
+
+  if (status.active === "freellmapi") {
+    try {
+      const providerStatus = await freellmapiProvider.checkConnection();
+      connected = providerStatus.connected;
+    } catch (error) {
+      console.error("FreeLLMAPI health check failed:", error);
+    }
+  }
+
+  res.json({
+    status: "ok",
+    app: "ECLIPSEVEX AI",
+    version: "1.0.0",
+    ai: {
+      provider: status.active,
+      connected
+    }
+  });
+});
+
+// Conversation History API
+
+app.get("/api/conversations", requireAuth, (req, res) => {
+  try {
+    const history =
+      conversations.listConversations(req.user.id);
+
+    res.json({
+      success: true,
+      conversations: history
+    });
+  } catch (error) {
+    console.error(
+      "Conversation history error:",
+      error?.stack || error
+    );
+
+    res.status(500).json({
+      success: false,
+      error: "Failed to load conversation history"
+    });
+  }
+});
+
+app.get("/api/conversations/:id", requireAuth, (req, res) => {
+  try {
+    const conversation =
+      conversations.getConversation(
+        req.params.id,
+        req.user.id
+      );
+
+    if (!conversation) {
+      return res.status(404).json({
+        success: false,
+        error: "Conversation not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      conversation
+    });
+  } catch (error) {
+    console.error(
+      "Conversation load error:",
+      error?.stack || error
+    );
+
+    res.status(500).json({
+      success: false,
+      error: "Failed to load conversation"
+    });
+  }
+});
+
+app.delete("/api/conversations/:id", requireAuth, (req, res) => {
+  try {
+    const deleted =
+      conversations.deleteConversation(
+        req.params.id,
+        req.user.id
+      );
+
+    if (!deleted) {
+      return res.status(404).json({
+        success: false,
+        error: "Conversation not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      conversationId: req.params.id
+    });
+  } catch (error) {
+    console.error(
+      "Conversation delete error:",
+      error?.stack || error
+    );
+
+    res.status(500).json({
+      success: false,
+      error: "Failed to delete conversation"
+    });
+  }
+});
+
+// Pollinations image generation
+app.post("/api/images/generate", requireAuth, async (req, res) => {
+  try {
+    const prompt =
+      typeof req.body?.prompt === "string"
+        ? req.body.prompt.trim()
+        : "";
+
+    const model =
+      typeof req.body?.model === "string" && req.body.model.trim()
+        ? req.body.model.trim()
+        : "flux";
+
+    const width = Number(req.body?.width) || 1024;
+    const height = Number(req.body?.height) || 1024;
+
+    if (!prompt) {
+      return res.status(400).json({
+        success: false,
+        error: "Image prompt is required"
+      });
+    }
+
+    if (
+      width < 256 ||
+      width > 2048 ||
+      height < 256 ||
+      height > 2048
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: "Image dimensions must be between 256 and 2048"
+      });
+    }
+
+    const result = await pollinationsProvider.generateImage({
+      prompt,
+      model,
+      width,
+      height
+    });
+
+    const generated = result?.data?.[0];
+
+    if (!generated) {
+      throw new Error("Pollinations returned no image");
+    }
+
+    let imageDataUrl = null;
+
+    if (generated.b64_json) {
+      imageDataUrl = `data:image/png;base64,${generated.b64_json}`;
+    } else if (generated.url) {
+      imageDataUrl = generated.url;
+    }
+
+    if (!imageDataUrl) {
+      throw new Error("Pollinations returned no usable image");
+    }
+
+    const image = addImage(req.user.id, {
+      name: "ECLIPSEVEX Generated Image",
+      path: "",
+      url: imageDataUrl,
+      prompt,
+      model
+    });
+
+    res.json({
+      success: true,
+      image: {
+        id: image.id,
+        name: image.name,
+        url: imageDataUrl,
+        prompt,
+        model
+      }
+    });
+  } catch (error) {
+    console.error(
+      "Pollinations image generation error:",
+      error?.stack || error
+    );
+
+    res.status(500).json({
+      success: false,
+      error:
+        error?.response?.data?.error?.message ||
+        error?.message ||
+        "Image generation failed"
+    });
+  }
+});
+
+// Chat API
+app.post(
+  "/api/chat",
+  requireAuth,
+  upload.fields([
+    { name: "files", maxCount: 10 },
+    { name: "file", maxCount: 1 }
+  ]),
+  async (req, res) => {
+  const message = typeof req.body.message === "string"
+    ? req.body.message.trim()
+    : "";
+
+  const model = req.body.model || "ECLIPSEVEX Auto";
+
+  const uploadedFiles = [
+    ...(req.files?.files || []),
+    ...(req.files?.file || [])
+  ];
+
+  if (uploadedFiles.length > 10) {
+    return res.status(400).json({
+      success: false,
+      error: "Maximum 10 attachments are allowed per message"
+    });
+  }
+
+  const files = uploadedFiles;
+  const file = files[0] || null;
+  const requestedConversationId =
+    typeof req.body.conversationId === "string"
+      ? req.body.conversationId.trim()
+      : "";
+
+  if (!message && files.length === 0) {
+    return res.status(400).json({
+      error: "Message or file is required",
+    });
+  }
+
+  try {
+    let conversation;
+
+    if (requestedConversationId) {
+      conversation = conversations.getConversation(
+        requestedConversationId,
+        req.user.id
+      );
+
+      if (!conversation) {
+        return res.status(404).json({
+          success: false,
+          error: "Conversation not found",
+        });
+      }
+    } else {
+      conversation = conversations.createConversation(req.user.id);
+    }
+
+    let aiMessage = message;
+
+    if (files.length > 0) {
+      const attachmentSummary = files
+        .map(
+          (item, index) =>
+            `${index + 1}. ${item.originalname} (${item.mimetype || "application/octet-stream"}, ${item.size} bytes)`
+        )
+        .join("\n");
+
+      aiMessage = message
+        ? `${message}\n\nAttached files:\n${attachmentSummary}`
+        : `Please analyze the attached files:\n${attachmentSummary}`;
+    }
+
+    const history = conversations.getRecentMessages(
+      conversation.id,
+      req.user.id,
+      20
+    ) || [];
+
+    const provider =
+      req.body.provider ||
+      (["OpenJarvis", "ECLIPSEVEX Fast", "ECLIPSEVEX Code", "ECLIPSEVEX Debug", "ECLIPSEVEX Builder"].includes(model)
+        ? "openjarvis"
+        : "freellmapi");
+    console.log("[PROVIDER_DIAGNOSTIC]", {
+      model,
+      requestedProvider: req.body.provider || null,
+      selectedProvider: provider,
+    });
+
+    const result = await generateResponse({
+      message: aiMessage,
+      model:
+        provider === "openjarvis"
+          ? (process.env.OPENJARVIS_MODEL || "gemini-flash-latest")
+          : model,
+      provider,
+      file,
+      files,
+      history,
+    });
+
+    conversations.addMessage(
+      conversation.id,
+      req.user.id,
+      "user",
+      aiMessage
+    );
+
+    conversations.addMessage(
+      conversation.id,
+      req.user.id,
+      "assistant",
+      result.response
+    );
+
+    res.json({
+      success: true,
+      conversationId: conversation.id,
+      model,
+      response: result.response,
+      provider: result.provider,
+      usage: result.usage || null,
+      complexity: result.complexity || null,
+      file: file
+        ? {
+            name: file.originalname,
+            type: file.mimetype,
+            size: file.size,
+          }
+        : null,
+      attachments: files.map((item) => ({
+        name: item.originalname,
+        type: item.mimetype || "application/octet-stream",
+        size: item.size,
+      })),
+    });
+  } catch (error) {
+    console.error("AI provider error:", error?.stack || error);
+
+    res.status(500).json({
+      success: false,
+      error: "AI provider failed",
+    });
+  }
+});
+
+// AI provider status
+app.get("/api/ai/status", async (req, res) => {
+  const status = await getProviderStatus();
+
+  let freellmapi = {
+    configured: false,
+    connected: false,
+  };
+
+  try {
+    freellmapi = await freellmapiProvider.checkConnection();
+  } catch (error) {
+    console.error("FreeLLMAPI status check failed:", error);
+  }
+
+  res.json({
+    active: status.active,
+    available: status.available,
+    freellmapi,
+    openjarvis: status.openjarvis || {
+      configured: false,
+      connected: false,
+    },
+  });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log("");
+  console.log("======================================");
+  console.log("      ECLIPSEVEX AI BACKEND");
+  console.log("======================================");
+  console.log(`Server: http://127.0.0.1:${PORT}`);
+  console.log(`Health: http://127.0.0.1:${PORT}/api/health`);
+  console.log("======================================");
+  console.log("");
+});

@@ -1,0 +1,8 @@
+@media (min-width: 900px) {
+  html:not(#d) .chat-page.chat-page { position: relative !important; display: flex !important; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  html:not(#d) .chat-page.chat-page .chat-header { position: relative !important; inset: auto !important; flex: 0 0 auto; z-index: 5; }
+  html:not(#d) .chat-page.chat-page .chat-messages { position: relative !important; inset: auto !important; height: auto !important; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px max(24px, calc((100% - 900px) / 2)) 24px !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  html:not(#d) .chat-page.chat-page .composer-wrapper { position: relative !important; inset: auto !important; transform: none !important; flex: 0 0 auto; width: auto !important; max-width: none !important; margin: 0 !important; padding-left: max(24px, calc((100% - 900px) / 2)) !important; padding-right: max(24px, calc((100% - 900px) / 2)) !important; pointer-events: auto !important; }
+  html:not(#d) .chat-page.chat-page .chat-disclaimer { position: static !important; text-align: center; margin: 6px 0 10px; }
+  html:not(#d) .chat-messages pre { max-width: 100%; overflow-x: auto; }
+}

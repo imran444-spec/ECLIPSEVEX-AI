@@ -98,6 +98,17 @@ async function extractAttachmentText(file) {
 }
 
 const { eclipseExtractZip } = require("./zip-extract");
+// ECLIPSE_TEXT_FALLBACK
+function eclipseLooksLikeText(file) {
+  const name = String(file.originalname || "").toLowerCase();
+  const mime = String(file.mimetype || "").toLowerCase();
+  if (/\.(js|mjs|cjs|jsx|ts|tsx|json|html?|css|scss|md|txt|csv|tsv|xml|ya?ml|toml|ini|log|sh|bash|py|rb|php|java|kt|kts|gradle|c|h|cpp|hpp|cs|go|rs|swift|sql|vue|svelte|env)$/.test(name)) return true;
+  if (mime.startsWith("text/") || /json|javascript|xml|yaml|x-sh/.test(mime)) return true;
+  const head = file.buffer.subarray(0, 4000);
+  for (let i = 0; i < head.length; i++) if (head[i] === 0) return false;
+  return head.length > 0;
+}
+
 async function buildAttachmentContent(files = []) {
   const content = [];
   let combinedTextLength = 0;
@@ -125,6 +136,9 @@ async function buildAttachmentContent(files = []) {
 
     const isZip = mime === "application/zip" || mime === "application/x-zip-compressed" || /\.zip$/i.test(file.originalname || "");
     let extractedText = isZip ? await eclipseExtractZip(file) : await extractAttachmentText(file);
+    if (!extractedText && file.buffer && eclipseLooksLikeText(file)) {
+      extractedText = "[Attachment: " + (file.originalname || "pasted code") + "]\n" + file.buffer.toString("utf8");
+    }
 
     if (!extractedText) {
       extractedText =
@@ -184,7 +198,7 @@ async function generateResponse({
     );
 
   const providerModel = hasImageAttachment
-    ? "llama-3.2-11b-vision"
+    ? (process.env.VISION_MODEL || "qwen3.8-27b")
     : model === "ECLIPSEVEX Fast"
       ? "auto:fast"
       : "auto";
@@ -192,6 +206,10 @@ async function generateResponse({
   const attachmentContent =
     await buildAttachmentContent(attachments);
 
+  // ECLIPSE_DESIGN_SPEC
+  if (hasImageAttachment && /(make|build|create|recreate|replicate|clone|animat|design|exact|same|like this|orb|logo|ui\b)/i.test(message || "")) {
+    message = (message || "") + "\n\n[Reference-image rules] First write a DESIGN SPEC from the attached image only: (1) background color; (2) main shape, size and position; (3) rim or outline: thickness, color, glow; (4) interior: transparent, solid or gradient, with colors; (5) ribbons, bands or rings: count, color, opacity, angle; (6) particles: count, size, colors, where they cluster; (7) outer glow: color and radius; (8) motion you would infer. Give approximate hex colors for everything. Describe only what is visible. Then build exactly that spec. Do not add elements that are not in the image and do not fall back to a generic template.";
+  }
   let requestContent = message || "";
 
   if (attachmentContent.length > 0) {

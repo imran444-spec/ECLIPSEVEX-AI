@@ -1,5 +1,0 @@
-com.eclipsevex.ai
-string app_name
-string google_web_client_id
-style Theme_Eclipsevex
-xml file_paths

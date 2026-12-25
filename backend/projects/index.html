@@ -1,155 +1,301 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ECLIPSEVEX | Premium Design Agency</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[Your Business Name] - Modern Platform</title>
+<style>
+  :root {
+    --bg-color: #0f172a;
+    --text-color: #ffffff;
+    --accent-color: #ffe3ae;
+    --accent-hover: #fcd994;
+    --card-bg: #1e293b;
+    --border-color: #334155;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 24px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    background-color: var(--bg-color);
+    z-index: 100;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .logo {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--text-color);
+    text-decoration: none;
+  }
+
+  nav {
+    display: flex;
+    gap: 24px;
+  }
+
+  nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s;
+  }
+
+  nav a:hover {
+    color: var(--accent-color);
+  }
+
+  .menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--text-color);
+    cursor: pointer;
+    font-size: 1.5rem;
+  }
+
+  .hero {
+    padding: 80px 0 60px 0;
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+
+  .hero p {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .btn {
+    display: inline-block;
+    background-color: var(--accent-color);
+    color: #0f172a;
+    font-weight: 600;
+    padding: 14px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  .btn:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .features {
+    padding: 60px 0;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .feature-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .icon-container {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(255, 227, 174, 0.1);
+    border-radius: 8px;
+  }
+
+  .icon-container svg {
+    width: 24px;
+    height: 24px;
+    stroke: var(--accent-color);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .feature-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+
+  .feature-card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .contact {
+    padding: 60px 0;
+    text-align: center;
+    border-top: 1px solid var(--border-color);
+    margin-top: 40px;
+  }
+
+  .contact h2 {
+    font-size: 2rem;
+    margin-bottom: 16px;
+  }
+
+  .contact p {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    font-size: 1.05rem;
+  }
+
+  footer {
+    padding: 24px 0;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border-color);
+    width: 100%;
+    margin-top: auto;
+  }
+
+  @media (max-width: 600px) {
+    nav {
+      display: none;
+      flex-direction: column;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      background-color: var(--card-bg);
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border-color);
+      gap: 16px;
+    }
+
+    nav.active {
+      display: flex;
+    }
+
+    .menu-btn {
+      display: block;
+    }
+  }
+</style>
 </head>
 <body>
-    <header class="header">
-        <div class="nav-container">
-            <a href="#" class="logo">ECLIPSE<span>VEX</span></a>
-            <nav class="nav-links">
-                <a href="#services">Services</a>
-                <a href="#portfolio">Portfolio</a>
-                <a href="#about">About</a>
-                <a href="#contact" class="nav-btn">Start Project</a>
-            </nav>
-            <div class="menu-toggle" id="menuToggle">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        </div>
+
+  <div class="wrapper">
+    <header>
+      <a href="#" class="logo">[Your Business Name]</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">&#9776;</button>
+      <nav id="navMenu">
+        <a href="#features">Features</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </header>
 
     <main>
-        <section class="hero">
-            <div class="hero-glow"></div>
-            <div class="container hero-container">
-                <div class="badge">Next-Gen Digital Studio</div>
-                <h1>We Craft Digital <span class="gradient-text">Masterpieces</span> with Neon Precision</h1>
-                <p class="hero-subtitle">Elite Digital Engineering & Immersive UI/UX Design</p>
-                <p>ECLIPSEVEX AI is an elite design agency fusing cutting-edge aesthetics, immersive UI/UX, and high-performance digital engineering for visionary brands.</p>
-                <div class="hero-actions">
-                    <a href="#contact" class="btn btn-primary">Let's Talk Agency</a>
-                    <a href="#portfolio" class="btn btn-secondary">Explore Work</a>
-                </div>
-                <div class="hero-stats">
-                    <div class="stat-item">
-                        <h3>98%</h3>
-                        <p>Client Success</p>
-                    </div>
-                    <div class="stat-item">
-                        <h3>140+</h3>
-                        <p>Projects Launched</p>
-                    </div>
-                    <div class="stat-item">
-                        <h3>15+</h3>
-                        <p>Global Awards</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+      <section class="hero">
+        <h1>Transform the way you work with our modern platform</h1>
+        <p>A modern platform providing [describe your product or service in one short sentence].</p>
+        <a href="#contact" class="btn">Get Started</a>
+      </section>
 
-        <section id="services" class="services">
-            <div class="container">
-                <div class="section-header">
-                    <h2>Our Expertise</h2>
-                    <p>Engineered for impact, designed for the future.</p>
-                </div>
-                <div class="services-grid">
-                    <div class="service-card">
-                        <div class="service-icon">⚡</div>
-                        <h3>Immersive UI/UX</h3>
-                        <p>Crafting intuitive, high-conversion interfaces with striking dark mode aesthetics and fluid micro-interactions.</p>
-                    </div>
-                    <div class="service-card">
-                        <div class="service-icon">✦</div>
-                        <h3>Brand Identity</h3>
-                        <p>Developing bold, unforgettable brand systems, neon visual languages, and comprehensive design systems.</p>
-                    </div>
-                    <div class="service-card">
-                        <div class="service-icon">❖</div>
-                        <h3>Web Engineering</h3>
-                        <p>Building lightning-fast, scalable web applications utilizing modern frameworks and immaculate code standards.</p>
-                    </div>
-                </div>
+      <section class="features" id="features">
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="icon-container">
+              <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
             </div>
-        </section>
+            <h3>High Performance</h3>
+            <p>Optimized architecture designed for speed and reliability at scale.</p>
+          </div>
 
-        <section id="portfolio" class="portfolio">
-            <div class="container">
-                <div class="section-header">
-                    <h2>Featured Work</h2>
-                    <p>A glimpse into our digital universe.</p>
-                </div>
-                <div class="portfolio-grid">
-                    <div class="portfolio-item">
-                        <div class="portfolio-image placeholder-1"></div>
-                        <div class="portfolio-info">
-                            <span class="tag">UI/UX & Web3</span>
-                            <h3>CyberPulse Dashboard</h3>
-                            <p>Real-time analytics platform with neon telemetry and custom data visualization.</p>
-                        </div>
-                    </div>
-                    <div class="portfolio-item">
-                        <div class="portfolio-image placeholder-2"></div>
-                        <div class="portfolio-info">
-                            <span class="tag">Branding & App</span>
-                            <h3>Nova OS Interface</h3>
-                            <p>Next-generation mobile operating system design and tactile interaction model.</p>
-                        </div>
-                    </div>
-                </div>
+          <div class="feature-card">
+            <div class="icon-container">
+              <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             </div>
-        </section>
+            <h3>Secure & Reliable</h3>
+            <p>Enterprise-grade security controls to protect your critical data.</p>
+          </div>
 
-        <section id="contact" class="contact">
-            <div class="container contact-container">
-                <div class="contact-text">
-                    <h2>Ready to Elevate Your Brand?</h2>
-                    <p>Let’s collaborate on your next breakthrough project. Get in touch with our creative directors today.</p>
-                    <div class="contact-info">
-                        <p>📧 contact@eclipsevex.ai</p>
-                        <p>📍 San Francisco & Tokyo</p>
-                    </div>
-                </div>
-                <form class="contact-form" id="contactForm">
-                    <div class="form-group">
-                        <label for="name">Your Name</label>
-                        <input type="text" id="name" required placeholder="Alex Mercer">
-                    </div>
-                    <div class="form-group">
-                        <label for="email">Email Address</label>
-                        <input type="email" id="email" required placeholder="alex@mercer.com">
-                    </div>
-                    <div class="form-group">
-                        <label for="message">Project Details</label>
-                        <textarea id="message" rows="4" required placeholder="Tell us about your vision..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary full-width">Send Message</button>
-                </form>
+          <div class="feature-card">
+            <div class="icon-container">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
             </div>
-        </section>
+            <h3>Seamless Integration</h3>
+            <p>Connect effortlessly with your existing workflows and tools.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="contact" id="contact">
+        <h2>Get in Touch</h2>
+        <p>Have questions or ready to begin? Reach out to our team directly.</p>
+        <a href="mailto:[your email]" class="btn">Email Us</a>
+      </section>
     </main>
 
-    <footer class="footer">
-        <div class="container footer-container">
-            <div class="footer-logo">ECLIPSE<span>VEX</span></div>
-            <p>&copy; 2025 ECLIPSEVEX AI. All rights reserved.</p>
-            <div class="social-links">
-                <a href="#">Twitter</a>
-                <a href="#">Dribbble</a>
-                <a href="#">GitHub</a>
-            </div>
-        </div>
+    <footer>
+      &copy; 2026 [Your Business Name]. All rights reserved.
     </footer>
+  </div>
 
-    <script src="app.js"></script>
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const navMenu = document.getElementById('navMenu');
+
+    if (menuBtn && navMenu) {
+      menuBtn.addEventListener('click', () => {
+        navMenu.classList.toggle('active');
+      });
+    }
+  </script>
+
 </body>
 </html>

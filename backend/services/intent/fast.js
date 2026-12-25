@@ -34,7 +34,7 @@ function classifyFast(message, files = []) {
 
   // Explicit video generation.
   if (
-    /\b(generate|render|produce|create|make)\b.{0,70}\b(video|animation|clip)\b/i.test(text) &&
+    /\b(generate|render|produce|create|make)\b.{0,70}\b(video|clip|mp4|movie)\b/i.test(text) && /* ECLIPSE_VIDEO_1 */
     !/\b(how to|how can i|how do i|ideas|plan|planning|strategy|workflow|script|schedule|advice|tips)\b/i.test(text)
   ) {
     return "video_generation";
@@ -48,7 +48,12 @@ function classifyFast(message, files = []) {
     return "video_planning";
   }
 
-  // Image generation.
+    // Image search / photo viewing / Banglish intents (photo, chobi, dekhao, image, picture)
+  if (/\b(photo|chobi|dekhao|image|picture|pic|pics)\b/i.test(text)) {
+    return "image_generation";
+  }
+
+// Image generation.
   if (
     /\b(generate|create|make|draw)\b.{0,60}\b(image|picture|illustration|artwork)\b/i.test(text)
   ) {

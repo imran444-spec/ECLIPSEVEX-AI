@@ -1,4 +1,5 @@
 package com.eclipsevex.ai
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.semantics.contentDescription
@@ -224,6 +225,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        eclipseStartCommandApproval(this) // ECLIPSE_CMD_APPROVAL
         // ECLIPSE_CRASH_LOGGER: saves an app crash stack trace to Downloads/ECLIPSEVEX
         run {
             val eclipsePrevHandler = Thread.getDefaultUncaughtExceptionHandler()
@@ -1878,12 +1880,22 @@ private fun ChatScreen(
         mutableStateOf(false)
     }
 
+    // ECLIPSE_VOICE_ENTRY
+    var voiceOpen by remember { mutableStateOf(false) }
+    if (voiceOpen) {
+        VoiceModeOverlay(onClose = { voiceOpen = false })
+    }
+
     var fullScreenImage by remember {
         mutableStateOf<String?>(null)
     }
 
     var fullScreenImagePrompt by remember {
         mutableStateOf<String?>(null)
+    }
+
+    var fullScreenHistoricalImage by remember {
+        mutableStateOf<EclipseHistoricalImage?>(null)
     }
 
     var imageBeingEdited by remember {
@@ -1938,6 +1950,15 @@ private fun ChatScreen(
     }
 
     val chatListState = rememberLazyListState()
+
+    // ECLIPSE_INLINE_APPROVAL_V2: bring a new approval card into view.
+    LaunchedEffect(eclipseApprovalCards.size) {
+        if (eclipseApprovalCards.isNotEmpty()) {
+            kotlinx.coroutines.delay(200)
+            val total = chatListState.layoutInfo.totalItemsCount
+            if (total > 0) chatListState.animateScrollToItem(total - 1)
+        }
+    }
 
     var activePromptOverlay by remember {
         mutableStateOf<PromptActionOverlayState?>(null)
@@ -2372,8 +2393,18 @@ private fun ChatScreen(
                         onOpenImage = { imageData, prompt ->
                             fullScreenImage = imageData
                             fullScreenImagePrompt = prompt
+                        },
+                        onOpenHistoricalImage = { historicalImage ->
+                            fullScreenHistoricalImage = historicalImage
                         }
                     )
+                }
+
+                // ECLIPSE_INLINE_APPROVAL: pending command cards sit at the end of the chat.
+                eclipseApprovalCards.toList().forEach { approvalCard ->
+                    item(key = "approval-" + approvalCard.id) {
+                        EclipseApprovalCardView(approvalCard)
+                    }
                 }
 
             }
@@ -2607,10 +2638,7 @@ private fun ChatScreen(
                         .size(44.dp)
                         .align(Alignment.BottomStart)
                 ) {
-                    Text(
-                        text = "📎",
-                        fontSize = 19.sp
-                    )
+                    Box(modifier = Modifier, contentAlignment = Alignment.Center) { ExClipIcon() }
                 }
 
                 Column(
@@ -2729,6 +2757,17 @@ private fun ChatScreen(
                     )
                 }
 
+                if (!canSend && !isSending) {
+                    TextButton(
+                        onClick = { voiceOpen = true },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(end = 48.dp)
+                            .size(44.dp)
+                    ) {
+                        ExMicIcon()
+                    }
+                }
                 TextButton(
                     onClick = {
                         if (!canSend) return@TextButton
@@ -4048,40 +4087,7 @@ private fun ChatScreen(
                         .size(44.dp)
                         .align(Alignment.BottomEnd)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(RoundedCornerShape(17.dp))
-                            .background(
-                                if (canSend)
-                                    EclipsePurple
-                                else
-                                    EclipseBorder
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (isSending) {
-                            Text(
-                                text = "…",
-                                color = if (canSend)
-                                    Color.White
-                                else
-                                    EclipseMuted,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        } else {
-                            Text(
-                                text = "➤",
-                                color = if (canSend)
-                                    Color.White
-                                else
-                                    EclipseMuted,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
+                    ExSendOrb(active = canSend || isSending, busy = isSending)
                 }
             }
         }
@@ -4964,7 +4970,7 @@ private fun ChatScreen(
         }
 
         if (attachmentChooserOpen) {
-            AttachmentChooserPanel(
+            ExAttachmentSheet(
                 onClose = {
                     attachmentChooserOpen = false
                 },
@@ -5139,6 +5145,14 @@ private fun ChatScreen(
                 imageEditDialogOpen = true
             }
         )
+
+        val histImg = fullScreenHistoricalImage
+        if (histImg != null) {
+            EclipseHistoricalImageViewer(
+                image = histImg,
+                onClose = { fullScreenHistoricalImage = null }
+            )
+        }
     }
 }
 
@@ -6085,7 +6099,7 @@ private fun PremiumListCard(
 }
 
 @Composable
-private fun AttachmentChooserPanel(
+private fun AttachmentChooserPanelOld(
     onClose: () -> Unit,
     onImages: () -> Unit,
     onDocuments: () -> Unit,
@@ -6170,6 +6184,98 @@ private fun AttachmentChooserPanel(
                 subtitle = "Choose any supported file",
                 onClick = onAllFiles
             )
+        }
+    }
+}
+
+// ECLIPSE_SEND_GLOW
+@Composable
+private fun EclipseSendOrbOld(active: Boolean, busy: Boolean) {
+    val transition = rememberInfiniteTransition(label = "sendGlow")
+    val breathe by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.9f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = if (busy) 700 else 1800, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "sendBreathe"
+    )
+    val spin by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1100, easing = LinearEasing)
+        ),
+        label = "sendSpin"
+    )
+    val plane = remember {
+        androidx.compose.ui.graphics.vector.PathParser()
+            .parsePathString("m22 2-7 20-4-9-9-4z M22 2 11 13")
+            .toPath()
+    }
+    val iconColor = if (active) Color.White else EclipseMuted
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .drawBehind {
+                if (active) {
+                    drawCircle(
+                        brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                            colors = listOf(
+                                EclipsePurple.copy(alpha = 0.55f * breathe),
+                                Color.Transparent
+                            ),
+                            center = center,
+                            radius = size.minDimension / 2f
+                        )
+                    )
+                }
+            }
+            .padding(6.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(
+                if (active)
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(Color(0xFF8B5CF6), Color(0xFF5B21B6))
+                    )
+                else
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(EclipseBorder, EclipseBorder)
+                    )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (busy) {
+            androidx.compose.foundation.Canvas(
+                modifier = Modifier.fillMaxSize().padding(4.dp)
+            ) {
+                drawArc(
+                    color = Color.White.copy(alpha = 0.92f),
+                    startAngle = spin,
+                    sweepAngle = 90f,
+                    useCenter = false,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 2.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                )
+            }
+        } else {
+            androidx.compose.foundation.Canvas(modifier = Modifier.size(20.dp)) {
+                val k = size.minDimension / 24f
+                scale(scale = k, pivot = androidx.compose.ui.geometry.Offset.Zero) {
+                    drawPath(
+                        path = plane,
+                        color = iconColor,
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(
+                            width = 1.9f,
+                            cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                            join = androidx.compose.ui.graphics.StrokeJoin.Round
+                        )
+                    )
+                }
+            }
         }
     }
 }
@@ -6580,34 +6686,18 @@ private fun authorizedGet(
 
 private fun eclipseRequestsHistoricalImages(message: String): Boolean {
     val q = message.lowercase()
-
-    val wantsImages = listOf(
-        "with image", "with images", "with picture", "with pictures",
-        "with photo", "with photos", "show image", "show images",
-        "show me image", "show me images", "show picture",
-        "show me picture", "show photo", "include image",
-        "include images", "include picture", "include pictures",
-        "include photo", "include photos", "images of",
-        "pictures of", "photos of", "image references",
-        "visual references"
+    val imageWord = listOf(
+        "photo", "photos", "picture", "pictures", "image", "images",
+        "chobi", "chhobi", "chhabi", "ছবি"
     ).any { q.contains(it) }
-
-    val historicalTopic = listOf(
-        "history", "historical", "construction", "built",
-        "ancient", "monument", "architecture", "archaeology",
-        "taj mahal", "pyramid", "colosseum", "great wall",
-        "historical figure", "historical event",
-        "old photograph", "old painting"
-    ).any { q.contains(it) }
-
-    return wantsImages && historicalTopic
+    return imageWord
 }
 
 private fun eclipseHistoricalImageQuery(message: String): String {
     return message
         .replace(
             Regex(
-                """(?i)\b(tell me about|show me|with images?|with pictures?|with photos?|include images?|include pictures?|include photos?)\b"""
+                """(?i)\b(tell me about|show me|with images?|with pictures?|with photos?|include images?|include pictures?|include photos?|dekhao|dekha|chai|dao|photo|photos|picture|pictures|image|images|chobi|chhobi|chhabi|er|এর|দেখাও|ছবি)\b"""
             ),
             " "
         )
@@ -6650,6 +6740,7 @@ private fun searchEclipseHistoricalImages(
                 title = item.optString("title", "Historical image"),
                 thumbnailUrl = thumbnail,
                 sourceUrl = source,
+                originalUrl = item.optString("originalUrl").trim(),
                 artist = item.optString("artist"),
                 license = item.optString("license"),
                 attribution = item.optString("attribution"),
@@ -6793,6 +6884,7 @@ private data class EclipseHistoricalImage(
     val title: String,
     val thumbnailUrl: String,
     val sourceUrl: String,
+    val originalUrl: String = "",
     val artist: String = "",
     val license: String = "",
     val attribution: String = "",
@@ -7636,6 +7728,62 @@ private fun EclipseArtifactCard(
 
     val extension = name.substringAfterLast('.', "").uppercase()
         .ifBlank { "FILE" }
+
+    if (mimeType.startsWith("image/")) {
+        val context2 = context
+        var previewBitmap by remember(uriString) {
+            mutableStateOf<android.graphics.Bitmap?>(null)
+        }
+        LaunchedEffect(uriString) {
+            previewBitmap = withContext(Dispatchers.IO) {
+                try {
+                    context2.contentResolver.openInputStream(uri)?.use { input ->
+                        android.graphics.BitmapFactory.decodeStream(input)
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+        ) {
+            if (previewBitmap != null) {
+                androidx.compose.foundation.Image(
+                    bitmap = previewBitmap!!.asImageBitmap(),
+                    contentDescription = name,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 280.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(160.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(EclipseCard),
+                    contentAlignment = Alignment.Center
+                ) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = name,
+                color = EclipseMuted,
+                fontSize = 11.sp
+            )
+        }
+        return
+    }
 
     Row(
         modifier = Modifier
@@ -8976,6 +9124,7 @@ private fun ChatBubble(
     message: ChatMessage,
     onRegenerate: () -> Unit,
     onOpenImage: (String, String?) -> Unit = { _, _ -> },
+    onOpenHistoricalImage: (EclipseHistoricalImage) -> Unit = {},
     onEditPrompt: (String) -> Unit = {},
     dismissActionsVersion: Int = 0,
     onPromptActionsRequested: (String, Rect, () -> Unit) -> Unit =
@@ -9572,86 +9721,46 @@ private fun ChatBubble(
             }
         }
 
-        message.historicalImages.forEach { historicalImage ->
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+        if (message.historicalImages.isNotEmpty()) {
+            androidx.compose.foundation.lazy.LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = historicalImage.title,
-                    color = EclipseText,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                items(message.historicalImages) { historicalImage ->
+                    var thumbBitmap by remember(historicalImage.thumbnailUrl) {
+                        mutableStateOf<android.graphics.Bitmap?>(null)
+                    }
+                    LaunchedEffect(historicalImage.thumbnailUrl) {
+                        thumbBitmap = decodeEclipseImage(historicalImage.thumbnailUrl)
+                    }
 
-                EclipseGeneratedImage(
-                    imageData = historicalImage.thumbnailUrl,
-                    onOpen = {
-                        try {
-                            context.startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(historicalImage.sourceUrl)
-                                )
+                    Box(
+                        modifier = Modifier
+                            .size(104.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(EclipseCard)
+                            .clickable { onOpenHistoricalImage(historicalImage) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val bmp = thumbBitmap
+                        if (bmp != null) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = historicalImage.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
                             )
-                        } catch (e: Exception) {
-                            android.util.Log.w(
-                                "ECLIPSEVEX_HISTORY_IMAGES",
-                                "Unable to open image source"
-                            )
+                        } else {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp))
                         }
                     }
-                )
-
-                val creditText = listOf(
-                    historicalImage.artist,
-                    historicalImage.attribution,
-                    historicalImage.credit
-                ).filter { it.isNotBlank() }
-                    .distinct()
-                    .joinToString(" · ")
-
-                if (creditText.isNotBlank()) {
-                    Text(
-                        text = creditText,
-                        color = EclipseMuted,
-                        fontSize = 12.sp
-                    )
                 }
-
-                if (historicalImage.license.isNotBlank()) {
-                    Text(
-                        text = "Licence: ${historicalImage.license}",
-                        color = EclipseMuted,
-                        fontSize = 12.sp
-                    )
-                }
-
-                Text(
-                    text = "Open original source ↗",
-                    color = EclipsePurple,
-                    fontSize = 13.sp,
-                    modifier = Modifier.clickable {
-                        try {
-                            context.startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(historicalImage.sourceUrl)
-                                )
-                            )
-                        } catch (e: Exception) {
-                            android.util.Log.w(
-                                "ECLIPSEVEX_HISTORY_IMAGES",
-                                "Unable to open image source"
-                            )
-                        }
-                    }
-                )
             }
         }
 
         message.generatedFiles.forEach { file ->
-            EclipseArtifactCard(
+            androidx.compose.runtime.SideEffect { if (eclipseOpenableFiles[file.name] != file.uri) eclipseOpenableFiles[file.name] = file.uri }
+                EclipseArtifactCard(
                 uriString = file.uri.toString(),
                 name = file.name,
                 mimeType = file.mimeType
@@ -9769,6 +9878,212 @@ private suspend fun decodeEclipseImage(
             null
         }
     }
+
+@Composable
+private fun EclipseHistoricalImageViewer(
+    image: EclipseHistoricalImage,
+    onClose: () -> Unit
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var bitmap by remember(image.originalUrl) {
+        mutableStateOf<android.graphics.Bitmap?>(null)
+    }
+    var downloading by remember { mutableStateOf(false) }
+
+    LaunchedEffect(image.thumbnailUrl) {
+        bitmap = decodeEclipseImage(
+            image.originalUrl.ifBlank { image.thumbnailUrl }
+        ) ?: decodeEclipseImage(image.thumbnailUrl)
+    }
+
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        ) {
+            val bmp = bitmap
+            if (bmp != null) {
+                Image(
+                    bitmap = bmp.asImageBitmap(),
+                    contentDescription = image.title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(start = 12.dp, end = 12.dp, top = 72.dp, bottom = 120.dp)
+                )
+            } else {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color.White
+                )
+            }
+
+            TextButton(
+                onClick = onClose,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(16.dp)
+            ) {
+                EclipseGlyph("close", Color.White, 22.dp)
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .background(Color(0xCC000000))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = image.title,
+                    color = Color.White,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                val creditText = listOf(image.artist, image.attribution, image.credit)
+                    .filter { it.isNotBlank() }.distinct().joinToString(" · ")
+                if (creditText.isNotBlank()) {
+                    Text(text = creditText, color = Color(0xFFBBBBBB), fontSize = 12.sp)
+                }
+                if (image.license.isNotBlank()) {
+                    Text(
+                        text = "Licence: " + image.license,
+                        color = Color(0xFFBBBBBB),
+                        fontSize = 12.sp
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    Text(
+                        text = "Open source \u2197",
+                        color = EclipsePurple,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clickable {
+                            try {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse(image.sourceUrl))
+                                )
+                            } catch (_: Exception) { }
+                        }
+                    )
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable(enabled = !downloading) {
+                            downloading = true
+                            eclipseDownloadHistoricalImage(
+                                context = context,
+                                image = image,
+                                onDone = { success ->
+                                    downloading = false
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        if (success) "Saved to Downloads/ECLIPSEVEX"
+                                        else "Download failed",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            )
+                        }
+                    ) {
+                        EclipseGlyph("download", EclipsePink, 18.dp)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = if (downloading) "Saving..." else "Download",
+                            color = EclipsePink,
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun eclipseDownloadHistoricalImage(
+    context: android.content.Context,
+    image: EclipseHistoricalImage,
+    onDone: (Boolean) -> Unit
+) {
+    kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
+        var success = false
+        try {
+            val sourceUrl = image.originalUrl.ifBlank { image.thumbnailUrl }
+            val connection = java.net.URL(sourceUrl).openConnection()
+                as java.net.HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.connectTimeout = 15000
+            connection.readTimeout = 30000
+            connection.setRequestProperty(
+                "User-Agent", "ECLIPSEVEX-AI/1.0 (historical image download)"
+            )
+
+            if (connection.responseCode in 200..299) {
+                val safeName = eclipseSafeFileName(image.title.ifBlank { "image" } + ".jpg")
+                val resolver = context.contentResolver
+
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                    val values = android.content.ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, safeName)
+                        put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/jpeg")
+                        put(
+                            android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                            android.os.Environment.DIRECTORY_DOWNLOADS + "/ECLIPSEVEX"
+                        )
+                        put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+                    }
+                    val destUri = resolver.insert(
+                        android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values
+                    )
+                    if (destUri != null) {
+                        connection.inputStream.use { input ->
+                            resolver.openOutputStream(destUri)?.use { output ->
+                                input.copyTo(output)
+                            }
+                        }
+                        val done = android.content.ContentValues().apply {
+                            put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+                        }
+                        resolver.update(destUri, done, null, null)
+                        success = true
+                    }
+                } else {
+                    val base = context.getExternalFilesDir(
+                        android.os.Environment.DIRECTORY_DOWNLOADS
+                    )
+                    if (base != null) {
+                        val dir = java.io.File(base, "ECLIPSEVEX")
+                        if (dir.exists() || dir.mkdirs()) {
+                            val dest = java.io.File(dir, safeName)
+                            connection.inputStream.use { input ->
+                                dest.outputStream().use { output -> input.copyTo(output) }
+                            }
+                            success = true
+                        }
+                    }
+                }
+            }
+            connection.disconnect()
+        } catch (_: Exception) {
+            success = false
+        }
+
+        withContext(Dispatchers.Main) { onDone(success) }
+    }
+}
 
 @Composable
 private fun EclipseGeneratedImage(
@@ -10781,18 +11096,335 @@ private fun EclipseCodeCopyButton(
 }
 
 
+// ECLIPSE_CODE_COLORS: real syntax colours for fenced code blocks.
+private typealias EclipseSpan = androidx.compose.ui.text.SpanStyle
+
+private val EclipseCodePlain = Color(0xFF26364A)
+private val EclipseCodeKeyword = Color(0xFF7C3AED)
+private val EclipseCodeString = Color(0xFF15803D)
+private val EclipseCodeComment = Color(0xFF6B7A90)
+private val EclipseCodeNumber = Color(0xFFC2410C)
+private val EclipseCodeFunction = Color(0xFF1D4ED8)
+private val EclipseCodeType = Color(0xFF0F766E)
+private val EclipseCodeConstant = Color(0xFFB45309)
+private val EclipseCodeVariable = Color(0xFFBE185D)
+
+private val EclipseCodeKeywords: Set<String> = setOf(
+    "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
+    "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in",
+    "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
+    "with", "yield", "const", "let", "var", "val", "fun", "function", "switch", "case",
+    "default", "new", "delete", "typeof", "instanceof", "void", "throw", "throws", "catch",
+    "do", "extends", "implements", "super", "export", "interface", "enum", "static",
+    "public", "private", "protected", "readonly", "abstract", "final", "override",
+    "sealed", "lateinit", "suspend", "internal", "inline", "companion", "when", "package",
+    "struct", "union", "typedef", "sizeof", "extern", "func", "defer", "fallthrough",
+    "fn", "mut", "pub", "use", "mod", "impl", "trait", "match", "loop", "move", "ref",
+    "where", "unsafe", "crate", "then", "fi", "done", "esac", "local", "source", "alias",
+    "unset"
+)
+
+private val EclipseCodeConstants: Set<String> = setOf(
+    "true", "false", "null", "None", "True", "False", "nil", "undefined", "NaN",
+    "self", "this", "cls"
+)
+
+private val EclipseCodeTypes: Set<String> = setOf(
+    "int", "float", "double", "char", "bool", "boolean", "byte", "short", "long",
+    "string", "str", "list", "dict", "tuple", "set", "any", "number", "u8", "u16",
+    "u32", "u64", "i32", "i64", "usize", "f32", "f64"
+)
+
+private val EclipseSqlKeywords: Set<String> = setOf(
+    "select", "insert", "update", "delete", "from", "where", "join", "left", "right",
+    "inner", "outer", "full", "on", "group", "by", "order", "having", "limit", "offset",
+    "as", "and", "or", "not", "null", "create", "table", "alter", "drop", "index",
+    "values", "set", "into", "distinct", "union", "all", "case", "when", "then", "else",
+    "end", "like", "in", "is", "between", "exists", "primary", "key", "foreign",
+    "references", "default", "constraint", "unique", "asc", "desc", "with"
+)
+
+private val EclipseHashLangs: Set<String> = setOf(
+    "python", "py", "bash", "sh", "shell", "zsh", "yaml", "yml", "toml", "ruby", "rb",
+    "dockerfile", "makefile", "make", "r", "perl", "pl", "ini", "env", "conf",
+    "properties", "powershell", "ps1", "gitignore"
+)
+
+private val EclipsePlainLangs: Set<String> = setOf(
+    "text", "txt", "plaintext", "plain", "output", "log", "console", "markdown", "md",
+    "csv", "tsv", "diff", "patch", "shell-session", "terminal"
+)
+
+private fun eclipseAtCommandStart(code: String, index: Int): Boolean {
+    var k = index - 1
+    while (k >= 0 && (code[k] == ' ' || code[k] == '\t')) k--
+    if (k < 0) return true
+    val p = code[k]
+    return p == '\n' || p == '|' || p == ';' || p == '&' || p == '(' || p == '{'
+}
+
 private fun eclipseHighlightedCode(
-    code: String
+    code: String,
+    language: String? = null
 ): androidx.compose.ui.text.AnnotatedString {
+    val lang = (language ?: "").lowercase().trim()
+    val medium = FontWeight.Medium
+
+    if (lang in EclipsePlainLangs || code.length > 60000) {
+        return androidx.compose.ui.text.buildAnnotatedString {
+            pushStyle(EclipseSpan(color = EclipseCodePlain, fontWeight = medium))
+            append(code)
+            pop()
+        }
+    }
+
+    val n = code.length
+    val hash = lang in EclipseHashLangs
+    val html = lang == "html" || lang == "xml" || lang == "svg" || lang == "vue"
+    val css = lang == "css"
+    val json = lang == "json" || lang == "jsonc" || lang == "json5"
+    val bash = lang == "bash" || lang == "sh" || lang == "shell" || lang == "zsh"
+    val sql = lang == "sql"
+    val dash = sql || lang == "lua" || lang == "haskell"
+    val slash = !hash && !html && !json && !dash && !css
+    val block = !hash && !json && !html
+
     return androidx.compose.ui.text.buildAnnotatedString {
-        pushStyle(
-            androidx.compose.ui.text.SpanStyle(
-                color = Color(0xFF26364A),
-                fontWeight = FontWeight.Medium
+        var plainStart = 0
+
+        fun flush(upTo: Int) {
+            if (upTo > plainStart) {
+                pushStyle(EclipseSpan(color = EclipseCodePlain, fontWeight = medium))
+                append(code.substring(plainStart, upTo))
+                pop()
+                plainStart = upTo
+            }
+        }
+
+        fun emit(start: Int, end: Int, color: Color, italic: Boolean = false) {
+            flush(start)
+            pushStyle(
+                EclipseSpan(
+                    color = color,
+                    fontWeight = medium,
+                    fontStyle = if (italic) androidx.compose.ui.text.font.FontStyle.Italic else null
+                )
             )
-        )
-        append(code)
-        pop()
+            append(code.substring(start, end))
+            pop()
+            plainStart = end
+        }
+
+        fun lineEnd(from: Int): Int {
+            val e = code.indexOf('\n', from)
+            return if (e == -1) n else e
+        }
+
+        fun isIdentChar(ch: Char): Boolean =
+            ch.isLetterOrDigit() || ch == '_' || (css && ch == '-')
+
+        fun nextNonSpace(from: Int): Char {
+            var k = from
+            while (k < n && (code[k] == ' ' || code[k] == '\t')) k++
+            return if (k < n) code[k] else '\n'
+        }
+
+        var i = 0
+        while (i < n) {
+            val c = code[i]
+
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+                i++
+                continue
+            }
+
+            if (html) {
+                if (code.startsWith("<!--", i)) {
+                    val e = code.indexOf("-->", i + 4)
+                    val end = if (e == -1) n else e + 3
+                    emit(i, end, EclipseCodeComment, true)
+                    i = end
+                    continue
+                }
+                if (c == '<' && i + 1 < n &&
+                    (code[i + 1].isLetter() || code[i + 1] == '/' || code[i + 1] == '!')
+                ) {
+                    var j = i + 1
+                    if (code[j] == '/' || code[j] == '!') j++
+                    while (j < n && (code[j].isLetterOrDigit() || code[j] == '-' || code[j] == ':')) j++
+                    emit(i, j, EclipseCodeKeyword)
+                    while (j < n && code[j] != '>') {
+                        val d = code[j]
+                        if (d == '"' || d == '\'') {
+                            val e = code.indexOf(d, j + 1)
+                            val end = if (e == -1) n else e + 1
+                            emit(j, end, EclipseCodeString)
+                            j = end
+                        } else if (d.isLetter() || d == '_' || d == '@' || d == ':') {
+                            var k = j + 1
+                            while (k < n && (code[k].isLetterOrDigit() || code[k] == '-' ||
+                                    code[k] == '_' || code[k] == ':' || code[k] == '.')
+                            ) k++
+                            emit(j, k, EclipseCodeType)
+                            j = k
+                        } else {
+                            j++
+                        }
+                    }
+                    if (j < n) {
+                        emit(j, j + 1, EclipseCodeKeyword)
+                        j++
+                    }
+                    i = j
+                    continue
+                }
+                i++
+                continue
+            }
+
+            if (hash && c == '#' && (i == 0 || code[i - 1].isWhitespace())) {
+                val end = lineEnd(i)
+                emit(i, end, EclipseCodeComment, true)
+                i = end
+                continue
+            }
+            if (dash && c == '-' && code.startsWith("--", i)) {
+                val end = lineEnd(i)
+                emit(i, end, EclipseCodeComment, true)
+                i = end
+                continue
+            }
+            if (slash && c == '/' && code.startsWith("//", i) && (i == 0 || code[i - 1] != ':')) {
+                val end = lineEnd(i)
+                emit(i, end, EclipseCodeComment, true)
+                i = end
+                continue
+            }
+            if (block && c == '/' && code.startsWith("/*", i)) {
+                val e = code.indexOf("*/", i + 2)
+                val end = if (e == -1) n else e + 2
+                emit(i, end, EclipseCodeComment, true)
+                i = end
+                continue
+            }
+
+            if (c == '"' || c == '\'' || c == '`') {
+                val triple = c != '`' && i + 2 < n && code[i + 1] == c && code[i + 2] == c
+                if (triple) {
+                    val e = code.indexOf("" + c + c + c, i + 3)
+                    val end = if (e == -1) n else e + 3
+                    emit(i, end, EclipseCodeString)
+                    i = end
+                    continue
+                }
+                var j = i + 1
+                var closed = false
+                while (j < n && code[j] != '\n') {
+                    val d = code[j]
+                    if (d == '\\') {
+                        j += 2
+                    } else if (d == c) {
+                        closed = true
+                        break
+                    } else {
+                        j++
+                    }
+                }
+                if (closed) {
+                    val end = j + 1
+                    val isKey = json && nextNonSpace(end) == ':'
+                    emit(i, end, if (isKey) EclipseCodeType else EclipseCodeString)
+                    i = end
+                    continue
+                }
+                i++
+                continue
+            }
+
+            if (bash && c == '$') {
+                var j = i + 1
+                if (j < n && code[j] == '{') {
+                    val e = code.indexOf('}', j)
+                    j = if (e == -1) n else e + 1
+                } else if (j < n && (code[j].isLetterOrDigit() || code[j] == '_')) {
+                    while (j < n && (code[j].isLetterOrDigit() || code[j] == '_')) j++
+                } else if (j < n && "@*#?!-".indexOf(code[j]) >= 0) {
+                    j++
+                }
+                if (j > i + 1) {
+                    emit(i, j, EclipseCodeVariable)
+                    i = j
+                    continue
+                }
+            }
+
+            if (c == '@' && !bash && !json && !sql && i + 1 < n && code[i + 1].isLetter() &&
+                (i == 0 || !code[i - 1].isLetterOrDigit())
+            ) {
+                var j = i + 1
+                while (j < n && (code[j].isLetterOrDigit() || code[j] == '_' || code[j] == '.')) j++
+                emit(i, j, EclipseCodeVariable)
+                i = j
+                continue
+            }
+
+            if (css && c == '#') {
+                var j = i + 1
+                while (j < n && code[j].isLetterOrDigit()) j++
+                val hex = code.substring(i + 1, j)
+                if (hex.length in 3..8 && hex.all { it in "0123456789abcdefABCDEF" }) {
+                    emit(i, j, EclipseCodeNumber)
+                    i = j
+                    continue
+                }
+            }
+
+            if (c.isDigit()) {
+                var j = i + 1
+                while (j < n && (code[j].isLetterOrDigit() || code[j] == '_' ||
+                        (code[j] == '.' && j + 1 < n && code[j + 1].isDigit()))
+                ) j++
+                emit(i, j, EclipseCodeNumber)
+                i = j
+                continue
+            }
+
+            if (bash && c == '-' && i + 1 < n && (code[i + 1].isLetter() || code[i + 1] == '-') &&
+                (i == 0 || code[i - 1] == ' ' || code[i - 1] == '\t' || code[i - 1] == '\n')
+            ) {
+                var j = i + 1
+                while (j < n && (code[j].isLetterOrDigit() || code[j] == '-' || code[j] == '_')) j++
+                emit(i, j, EclipseCodeType)
+                i = j
+                continue
+            }
+
+            val identStart = c.isLetter() || c == '_' || (c == '$' && !bash) ||
+                (css && c == '-' && i + 1 < n && code[i + 1].isLetter())
+            if (identStart) {
+                var j = i + 1
+                while (j < n && isIdentChar(code[j])) j++
+                val word = code.substring(i, j)
+                val nxt = nextNonSpace(j)
+                val color: Color? = when {
+                    css -> if (nxt == ':') EclipseCodeType else null
+                    sql && word.lowercase() in EclipseSqlKeywords -> EclipseCodeKeyword
+                    !sql && word in EclipseCodeKeywords -> EclipseCodeKeyword
+                    word in EclipseCodeConstants -> EclipseCodeConstant
+                    nxt == '(' -> if (word[0].isUpperCase()) EclipseCodeType else EclipseCodeFunction
+                    bash && eclipseAtCommandStart(code, i) -> EclipseCodeFunction
+                    word in EclipseCodeTypes -> EclipseCodeType
+                    word.length > 1 && word[0].isUpperCase() -> EclipseCodeType
+                    else -> null
+                }
+                if (color != null) emit(i, j, color)
+                i = j
+                continue
+            }
+
+            i++
+        }
+        flush(n)
     }
 }
 
@@ -10983,7 +11615,7 @@ private fun RenderAssistantContent(
                             }
 
                             Text(
-                                text = eclipseHighlightedCode(code),
+                                text = eclipseHighlightedCode(code, language),
                                 color = Color(0xFF26364A),
                                 fontSize = 14.sp,
                                 lineHeight = 22.sp,
@@ -14501,6 +15133,8 @@ private fun eclipseDebugToast(context: android.content.Context, msg: String) {
 
 
 // ECLIPSE_INLINE_TOOLS
+private val eclipseOpenableFiles = androidx.compose.runtime.mutableStateMapOf<String, android.net.Uri>()
+
 private data class EclipseToolInfo(val icon: String, val running: String, val done: String)
 
 private fun eclipseToolInfo(tool: String): EclipseToolInfo = when (tool) {
@@ -14612,6 +15246,9 @@ private fun EclipseToolGlyph(kind: String, tint: Color, progress: Float = 1f) {
             "cross" -> {
                 seg(6f, 6f, 18f, 18f); seg(18f, 6f, 6f, 18f)
             }
+            "chevron" -> {
+                seg(9f, 5f, 16f, 12f); seg(16f, 12f, 9f, 19f)
+            }
             else -> {
                 drawCircle(tint, radius = 3f / 24f * w, center = pt(12f, 12f))
             }
@@ -14705,12 +15342,13 @@ private fun EclipseToolRow(message: ChatMessage) {
     }
 
     val label = when {
-        !realTool -> message.text.ifBlank { "Working…" }
+        !realTool -> if (running && message.processId == "thinking") "" else message.text.ifBlank { "Working…" } // ECLIPSE_DOTS_ONLY
         running -> info.running
         failed -> "Failed: " + info.running.lowercase()
         else -> info.done
     }
     val timeText: String? = when {
+        !realTool && running && message.processId == "thinking" -> null
         running ->
             if (startMs > 0L) {
                 eclipseFormatDuration((nowMs - startMs).coerceAtLeast(0L))
@@ -14723,10 +15361,11 @@ private fun EclipseToolRow(message: ChatMessage) {
     val detail = message.toolDetail
     val iconKind = when {
         failed -> "cross"
-        !running -> "check"
+        !running -> if (realTool && (info.icon == "file" || info.icon == "save")) "file" else "check"
         realTool -> info.icon
         else -> "dot"
     }
+    val useOrbit = running && (iconKind == "dot" || ECLIPSE_ORBIT_ON_TOOLS)
 
     Row(
         modifier = Modifier
@@ -14749,13 +15388,17 @@ private fun EclipseToolRow(message: ChatMessage) {
         Box(
             modifier = Modifier
                 .size(16.dp)
-                .graphicsLayer { alpha = if (running) (pulseState?.value ?: 1f) else 1f }
+                .graphicsLayer { alpha = if (running && !useOrbit) (pulseState?.value ?: 1f) else 1f }
         ) {
-            EclipseToolGlyph(
-                kind = iconKind,
-                tint = accent,
-                progress = if (iconKind == "check") checkProgress.value else 1f
-            )
+            if (useOrbit) {
+                EclipseOrbitDots()
+            } else {
+                EclipseToolGlyph(
+                    kind = iconKind,
+                    tint = accent,
+                    progress = if (iconKind == "check") checkProgress.value else 1f
+                )
+            }
         }
         val labelMod = (if (!realTool) Modifier.weight(1f) else Modifier)
             .graphicsLayer { alpha = 0.7f + 0.3f * sharpness }
@@ -14799,11 +15442,32 @@ private fun EclipseToolRow(message: ChatMessage) {
                     fontSize = 13.sp,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f, fill = false)
                 )
-            } else {
-                Spacer(modifier = Modifier.weight(1f))
-            }
+            
+                            val chevName = detail.orEmpty().substringAfterLast('/')
+                            val chevExt = chevName.substringAfterLast('.', "").lowercase()
+                            val chevUri = if (!running && !failed && realTool &&
+                                (info.icon == "file" || info.icon == "save") &&
+                                chevExt in setOf("txt", "text", "log", "md", "markdown", "csv", "json", "html", "htm", "xml", "py", "js", "ts", "kt", "java", "css", "yml", "yaml", "sh")
+                            ) eclipseOpenableFiles[chevName] else null
+                            if (chevUri != null) {
+                                var showChevViewer by remember { mutableStateOf(false) }
+                                TextButton(
+                                    onClick = { showChevViewer = true },
+                                    contentPadding = PaddingValues(0.dp),
+                                    modifier = Modifier.size(28.dp)
+                                ) {
+                                    EclipseToolGlyph("chevron", EclipseMuted)
+                                }
+                                if (showChevViewer) {
+                                    EclipseFileViewerDialog(name = chevName, uri = chevUri, ext = chevExt) { showChevViewer = false }
+                                }
+                            }
+                            Spacer(modifier = Modifier.weight(1f))
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
         }
         if (timeText != null) {
             Text(
@@ -14812,6 +15476,312 @@ private fun EclipseToolRow(message: ChatMessage) {
                 fontSize = 12.sp,
                 maxLines = 1
             )
+        }
+    }
+}
+
+// ECLIPSE_CMD_APPROVAL: Allow / Deny window for commands the AI wants to run.
+private var eclipseApprovalGeneration = 0
+private val eclipseApprovalSeen: MutableSet<String> =
+    java.util.Collections.synchronizedSet(HashSet<String>())
+
+// ECLIPSE_CMD_APPROVAL_V2: own request helper (does not depend on authorizedGet) + visible status toasts.
+private fun eclipseApprovalToast(activity: android.app.Activity, text: String) {
+    activity.runOnUiThread {
+        try {
+            android.widget.Toast.makeText(activity, text, android.widget.Toast.LENGTH_LONG).show()
+        } catch (_: Exception) {
+        }
+    }
+}
+
+private fun eclipseCmdRequest(token: String, method: String, path: String): JSONObject {
+    val connection = java.net.URL(API_BASE_URL + path).openConnection() as java.net.HttpURLConnection
+    try {
+        connection.requestMethod = method
+        connection.connectTimeout = 8000
+        connection.readTimeout = 15000
+        connection.setRequestProperty("Authorization", "Bearer " + token)
+        connection.setRequestProperty("Accept", "application/json")
+        if (method == "POST") {
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            connection.outputStream.use { it.write("{}".toByteArray(Charsets.UTF_8)) }
+        }
+        val code = connection.responseCode
+        val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+        val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
+        if (code !in 200..299) throw Exception("HTTP " + code + " " + text.take(100))
+        return if (text.isBlank()) JSONObject() else JSONObject(text)
+    } finally {
+        connection.disconnect()
+    }
+}
+
+private fun eclipseJobText(job: JSONObject, vararg keys: String): String {
+    for (key in keys) {
+        val value = job.opt(key)
+        if (value != null && value != JSONObject.NULL) {
+            val text = value.toString().trim()
+            if (text.isNotEmpty()) return text
+        }
+    }
+    return ""
+}
+
+// ECLIPSE_INLINE_APPROVAL: approval card shown inside the chat while the reply streams.
+private class EclipseApprovalCard(
+    val id: String,
+    val token: String,
+    val command: String,
+    val cwd: String,
+    val canAllow: Boolean
+) {
+    var status by mutableStateOf("pending")
+    var detail by mutableStateOf("")
+    var tracking = false
+}
+
+private val eclipseApprovalCards = mutableStateListOf<EclipseApprovalCard>()
+private val eclipseMainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+
+// ECLIPSE_INLINE_APPROVAL_V2: compact premium approval card; it disappears once you decide.
+private fun eclipseDecideCard(card: EclipseApprovalCard, allow: Boolean) {
+    card.detail = ""
+    card.status = "sending"
+    Thread {
+        try {
+            val action = if (allow) "/approve" else "/deny"
+            eclipseCmdRequest(card.token, "POST", "/api/commands/" + java.net.URLEncoder.encode(card.id, "UTF-8") + action)
+            eclipseMainHandler.post { eclipseApprovalCards.remove(card) }
+        } catch (e: Exception) {
+            eclipseMainHandler.post {
+                card.detail = (e.message ?: "Could not send").take(80)
+                card.status = "pending"
+            }
+        }
+    }.apply { isDaemon = true }.start()
+}
+
+private fun eclipseStartCommandApproval(activity: android.app.Activity) {
+    val generation = ++eclipseApprovalGeneration
+    Thread {
+        while (generation == eclipseApprovalGeneration && !activity.isFinishing && !activity.isDestroyed) {
+            try {
+                Thread.sleep(1200)
+                val token = loadSession(activity)
+                if (token.isNullOrBlank()) continue
+                val jobs = eclipseCmdRequest(token, "GET", "/api/commands/pending").optJSONArray("jobs") ?: continue
+                val pendingIds = HashSet<String>()
+                for (i in 0 until jobs.length()) {
+                    val job = jobs.optJSONObject(i) ?: continue
+                    val id = eclipseJobText(job, "id")
+                    if (id.isEmpty()) continue
+                    pendingIds.add(id)
+                    if (!eclipseApprovalSeen.add(id)) continue
+                    val command = eclipseJobText(job, "command", "cmd", "commandLine", "line").ifEmpty { job.toString() }
+                    val cwd = eclipseJobText(job, "cwd")
+                    val tooLong = command.length > 2000
+                    val shown = if (tooLong) command.take(2000) + "\n... (cut off)" else command
+                    eclipseMainHandler.post {
+                        eclipseApprovalCards.add(EclipseApprovalCard(id, token, shown, cwd, !tooLong))
+                    }
+                }
+                eclipseMainHandler.post {
+                    for (card in eclipseApprovalCards.toList()) {
+                        if (card.status == "pending" && !pendingIds.contains(card.id)) eclipseApprovalCards.remove(card)
+                    }
+                }
+            } catch (_: InterruptedException) {
+                return@Thread
+            } catch (_: Exception) {
+            }
+        }
+    }.apply { isDaemon = true; name = "eclipse-approval" }.start()
+}
+
+@Composable
+private fun EclipseApprovalCardView(card: EclipseApprovalCard) {
+    if (card.status != "pending") return
+    val violet = androidx.compose.ui.graphics.Color(0xFF4A2BC4)
+    val violetDark = androidx.compose.ui.graphics.Color(0xFF26215C)
+    val violetLight = androidx.compose.ui.graphics.Color(0xFF7F77DD)
+    val violetSoft = androidx.compose.ui.graphics.Color(0xFFCECBF6)
+    val folder = card.cwd.trimEnd('/').split("/").takeLast(2).joinToString("/")
+    androidx.compose.material3.Surface(
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 2.dp, bottom = 6.dp),
+        color = EclipseCard,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 2.dp,
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, violetSoft)
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(3.dp)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            listOf(violetDark, violet, violetLight)
+                        )
+                    )
+            )
+            Column(
+                modifier = Modifier.padding(13.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(9.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(violetDark),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = ">_",
+                            color = violetSoft,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Run this command?",
+                            color = EclipseText,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                        Text(
+                            text = "Your approval is required",
+                            color = EclipseMuted,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(violet.copy(alpha = 0.12f))
+                            .padding(horizontal = 9.dp, vertical = 3.dp)
+                    ) {
+                        Text(
+                            text = "WAITING",
+                            color = violet,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(EclipseBackground),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.width(2.dp).height(34.dp).background(violet))
+                    Text(
+                        text = "\$",
+                        color = violet,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        modifier = Modifier.padding(start = 9.dp)
+                    )
+                    Text(
+                        text = card.command,
+                        color = EclipseText,
+                        fontSize = 12.sp,
+                        maxLines = 3,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 9.dp)
+                    )
+                }
+                if (folder.isNotEmpty()) {
+                    Text("in " + folder, color = EclipseMuted, fontSize = 11.sp)
+                }
+                if (!card.canAllow) {
+                    Text("Too long to review here, so it can only be denied.", color = EclipseMuted, fontSize = 11.sp)
+                }
+                if (card.detail.isNotEmpty()) {
+                    Text("Could not send: " + card.detail, color = MaterialTheme.colorScheme.error, fontSize = 11.sp)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { eclipseDecideCard(card, false) },
+                        modifier = Modifier.weight(1f).height(38.dp),
+                        shape = RoundedCornerShape(11.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, violetLight.copy(alpha = 0.7f)),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = violet),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+                    ) { Text("Deny", fontSize = 13.sp, fontWeight = FontWeight.Medium) }
+                    androidx.compose.material3.Button(
+                        onClick = { eclipseDecideCard(card, true) },
+                        enabled = card.canAllow,
+                        modifier = Modifier.weight(1f).height(38.dp),
+                        shape = RoundedCornerShape(11.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = violet,
+                            contentColor = androidx.compose.ui.graphics.Color.White
+                        )
+                    ) { Text("Allow", fontSize = 13.sp, fontWeight = FontWeight.Medium) }
+                }
+            }
+        }
+    }
+}
+
+// ECLIPSE_ORBIT_DOTS: three dots orbiting a tilted ring, used as the "working" indicator icon.
+private val ECLIPSE_ORBIT_COLOR = Color(0xFF00BFFF)
+private const val ECLIPSE_ORBIT_ON_TOOLS = false
+
+private fun eclipseOrbitEase(x: Double): Double {
+    val c = Math.max(0.0, Math.min(1.0, x))
+    return 1.0 - Math.pow(1.0 - c, 3.0)
+}
+
+@Composable
+private fun EclipseOrbitDots(tint: Color = ECLIPSE_ORBIT_COLOR) {
+    var seconds by remember { mutableStateOf(0f) }
+    LaunchedEffect(Unit) {
+        val start = androidx.compose.runtime.withFrameNanos { it }
+        while (true) {
+            androidx.compose.runtime.withFrameNanos { now -> seconds = (now - start) / 1_000_000_000f }
+        }
+    }
+    androidx.compose.foundation.Canvas(modifier = Modifier.size(16.dp)) {
+        val t = seconds.toDouble()
+        val u = 1.dp.toPx()
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        val spread = eclipseOrbitEase((t - 0.4) / 0.12)
+        val clock = t + 0.5026
+        val tilt = Math.max(0.0, Math.sin(2.0 * Math.PI * clock / 1.8346 + 0.0301) + 0.1384) / 1.1384
+        val pop = 1.0 + 0.45 * (1.0 - Math.min(1.0, Math.max(0.0, t / 0.2))) * (1.0 - spread)
+        val dots = ArrayList<FloatArray>(3)
+        for (i in 0 until 3) {
+            val th = 2.359 - 3.843 * clock + 2.0 * Math.PI * i / 3.0
+            val z = Math.sin(th)
+            val px = 5.86 * Math.cos(th) * spread
+            val py = 3.48 * tilt * z * spread
+            val d = (3.2 + (2.8 + 0.95 * z - 3.2) * spread) * pop
+            dots.add(floatArrayOf(z.toFloat(), px.toFloat(), py.toFloat(), d.toFloat()))
+        }
+        dots.sortBy { it[0] }
+        for (dot in dots) {
+            val center = androidx.compose.ui.geometry.Offset(cx + dot[1] * u, cy + dot[2] * u)
+            drawCircle(color = tint.copy(alpha = 0.18f), radius = (dot[3] / 2f + 2.5f) * u, center = center)
+            drawCircle(color = tint, radius = dot[3] / 2f * u, center = center)
         }
     }
 }

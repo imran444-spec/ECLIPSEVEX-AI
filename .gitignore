@@ -1,20 +1,30 @@
 node_modules/
-*.bak*
-*.backup*
-backend/server.js.*
-backups/
-backend/.openjarvis-workers/
-backend/.venv-haystack/
-backend/third_party/
-backend/workspace/
+dist/
+build/
 .env
-**/.env
-node_modules/
-*.bak*
-*.backup*
+.env.*
+!.env.example
+*.log
+
+# Backups & temp patch scripts
 backups/
-workspace/
-backend/.env.*
-!backend/.env.example
-frontend/.env
+backend/backups/
+*.bak
+*.bak*
+*.backup
+*.backup*
+*.pre-*
+*.before-*
+patch_*.py
+frontend/patch_*.py
+backend/patch_*.py
+
+# Local runtime data & workers
 backend/data/
+backend/.openjarvis-workers/
+workspace/
+
+# Android build outputs
+android/.gradle/
+android/app/build/
+android/build/
